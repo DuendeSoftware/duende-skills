@@ -58,6 +58,13 @@ for f in "$CODEX_JSON" "$CURSOR_JSON"; do
     fi
 done
 
+# OpenAI/Codex listing accepts at most three default prompts
+prompt_count=$(jq '.interface.defaultPrompt // [] | length' "$CODEX_JSON")
+if [ "$prompt_count" -gt 3 ]; then
+    echo -e "${RED}ERROR: .codex-plugin/plugin.json has $prompt_count interface.defaultPrompt entries (OpenAI allows at most 3)${NC}"
+    ((++errors))
+fi
+
 # Versions must match across all manifests
 expected_version=$(jq -r '.version' "$PLUGIN_JSON")
 for f in "$MARKETPLACE_JSON:.plugins[0].version" "$CODEX_JSON:.version" "$CURSOR_JSON:.version"; do

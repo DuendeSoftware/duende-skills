@@ -37,7 +37,6 @@
     "capabilities": ["Read"],
     "defaultPrompt": [
       "My IdentityServer is deployed behind an nginx reverse proxy. How do I fix the wrong URL schema used?",
-      "Configure the IdentityServerOptions for my project. Also configure data protection for a multi-instance deployment.",
       "Show me a CI step using the Duende CLI to migrate and verify the Duende Storage schema before deploy.",
       "Give me a complete checklist of everything I need to do to upgrade from IdentityServer v7.4 to the latest."
     ],

@@ -78,7 +78,7 @@ color: purple  # optional
 2. Add evals for the new skill (see [Adding Evals](#adding-evals) below)
 3. Update all plugin manifests:
    - `.claude-plugin/plugin.json`: add the skill path to the `skills` array (this file is also read by GitHub Copilot CLI and VS Code, and by `npx skills` for manifest discovery)
-   - `.codex-plugin/plugin.json`: skills are discovered from `./skills/`, but review and update `interface.longDescription`, `keywords`, and `defaultPrompt` so the Codex listing reflects the new coverage
+   - `.codex-plugin/plugin.json`: skills are discovered from `./skills/`, but review and update `interface.longDescription`, `keywords`, and `defaultPrompt` (max 3 prompts, OpenAI limit) so the Codex listing reflects the new coverage
    - `.cursor-plugin/plugin.json`: skills are discovered from `./skills/`; review `description` and `keywords` if coverage changes
    - `npx skills add` needs no manifest: it discovers `skills/<name>/SKILL.md` (the directory name must equal the frontmatter `name`; `validate-marketplace.sh` checks this)
 4. Run `./scripts/validate-marketplace.sh` to verify
