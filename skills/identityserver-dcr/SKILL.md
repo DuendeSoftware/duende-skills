@@ -18,16 +18,23 @@ invocable: false
 ## Core Principles
 
 - DCR requires the `Duende.IdentityServer.Configuration` NuGet package
-- Requires **Business Edition** or higher license
+- Requires **Standard Edition** or higher (Business (legacy), Enterprise (legacy), Standard, Advanced, Custom); legacy customers need a [compatible license key](https://docs.duendesoftware.com/general/licensing/#new-license-key-file-format)
 - Always secure the `/connect/dcr` endpoint with an authorization policy — never expose it unauthenticated
 - Enforce PKCE and restrict allowed grant types in the DCR validator
 - Use persistent stores (database) for dynamically registered clients in production
 
-Docs: https://docs.duendesoftware.com/identityserver/configuration/dcr
+Docs:
+- DCR: https://docs.duendesoftware.com/identityserver/configuration/dcr/
+- Options (v8): https://docs.duendesoftware.com/identityserver/reference/v8/dcr/options/
+- Validation (v8): https://docs.duendesoftware.com/identityserver/reference/v8/dcr/validation/
+- Request processing (v8): https://docs.duendesoftware.com/identityserver/reference/v8/dcr/processing/
+- Response (v8): https://docs.duendesoftware.com/identityserver/reference/v8/dcr/response/
+- Client store (v8): https://docs.duendesoftware.com/identityserver/reference/v8/dcr/store/
+- Models (v8): https://docs.duendesoftware.com/identityserver/reference/v8/dcr/models/
 
 ## Overview
 
-Dynamic Client Registration allows clients to register themselves at the `/connect/dcr` endpoint per RFC 7591. This feature requires the **Business Edition** or higher and has been available since version 6.3.
+Dynamic Client Registration allows clients to register themselves at the `/connect/dcr` endpoint per RFC 7591. This feature is part of the Business (legacy), Enterprise (legacy), Standard, Advanced and Custom editions and has been available since version 6.3. Legacy-edition customers need a compatible (new-format) license key to enable it; contact Duende to get one. Use the same license key for IdentityServer and the DCR Configuration API (no additional license).
 
 DCR uses a separate NuGet package and can be hosted in the same application as IdentityServer or in a separate host.
 
@@ -104,20 +111,7 @@ Authorization: Bearer <access_token>
 }
 ```
 
-**Registration response:**
-
-```json
-{
-  "client_id": "generated-client-id",
-  "client_secret": "generated-secret",
-  "client_name": "My Dynamic App",
-  "redirect_uris": ["https://app.example.com/callback"],
-  "grant_types": ["authorization_code"],
-  "response_types": ["code"],
-  "registration_client_uri": "https://identity.example.com/connect/dcr?client_id=generated-client-id",
-  "registration_access_token": "..."
-}
-```
+**Registration response:** RFC 7591 JSON with `client_id`, generated `client_secret`, echoed metadata, `registration_client_uri` and `registration_access_token`. Details: [DCR response](https://docs.duendesoftware.com/identityserver/reference/v8/dcr/response/).
 
 ### Customizing DCR Validation
 
@@ -177,14 +171,7 @@ builder.Services.AddIdentityServerConfiguration()
 
 ### DynamicClientRegistrationContext
 
-The context object passed to validation methods contains:
-
-| Property  | Purpose                                               |
-| --------- | ----------------------------------------------------- |
-| `Client`  | The IdentityServer `Client` being built               |
-| `Request` | The raw DCR request                                   |
-| `Caller`  | The `ClaimsPrincipal` of the authenticated DCR caller |
-| `Items`   | Dictionary for passing data between validation steps  |
+Validation methods receive a context with `Client` (the `Client` being built), `Request` (raw DCR request), `Caller` (authenticated `ClaimsPrincipal`) and `Items` (data shared between steps). See [DCR validation (v8)](https://docs.duendesoftware.com/identityserver/reference/v8/dcr/validation/).
 
 ### Software Statements
 
@@ -312,7 +299,7 @@ app.Run();
 
 ## Common Pitfalls
 
-1. **Business Edition requirement**: `AddIdentityServerConfiguration()` requires a Business Edition or higher license. Community Edition does not support DCR.
+1. **Edition requirement**: `AddIdentityServerConfiguration()` requires a Standard (or legacy Business/Enterprise), Advanced or Custom edition license. Community Edition does not support DCR. Legacy Business/Enterprise customers need a compatible new-format license key. The same key is used for IdentityServer and the Configuration API.
 
 2. **Client secrets**: Dynamically registered clients receive generated secrets. Ensure your `IClientConfigurationStore` stores these securely (hashed, not plaintext).
 

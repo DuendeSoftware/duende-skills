@@ -18,12 +18,18 @@ invocable: false
 ## Core Principles
 
 - Duende User Management is **passwordless-first** — OTP email/SMS is the default flow
-- Requires `Duende.UserManagement.IdentityServer8` NuGet package + .NET 10
+- Requires .NET 10. With IdentityServer 8.1+, User Management is included in `Duende.IdentityServer` (no extra package); on 8.0 add `Duende.UserManagement.IdentityServer8`
 - Storage is **document-based** (no EF migrations) but the schema is **not** auto-created — call `IStorageInstanceSchema.MigrateAsync()` at startup or as a deployment step
 - Select the storage provider with `AddStorage(...)` on the IdentityServer builder, not inside `AddUserManagement()`; OTP/authentication options go inside `AddUserManagement(options => options.Authentication(...))`
 - Use `app.UseIdentityServer()` (not `UseAuthentication()` separately)
 
-Docs: https://docs.duendesoftware.com/identityserver/usermanagement
+Docs (User Management, IdentityServer 8.x):
+- Overview: https://docs.duendesoftware.com/identityserver/identity/user-management/
+- Getting started: https://docs.duendesoftware.com/identityserver/identity/user-management/getting-started/
+- IdentityServer integration: https://docs.duendesoftware.com/identityserver/identity/user-management/identityserver-integration/
+- Authentication: https://docs.duendesoftware.com/identityserver/identity/user-management/authentication/overview/ (OTP `authentication/otp/`, passkeys `authentication/passkeys/`, TOTP `authentication/totp/`)
+- Profiles / roles & groups / lifecycle: https://docs.duendesoftware.com/identityserver/identity/user-management/fundamentals/profiles/, `fundamentals/roles-and-groups/`, `fundamentals/user-lifecycle/`
+- Configuration reference: https://docs.duendesoftware.com/identityserver/identity/user-management/reference/configuration/ ; SMTP sender: https://docs.duendesoftware.com/identityserver/identity/user-management/reference/smtp-otp-sender/
 
 ## Setup
 
@@ -31,8 +37,9 @@ Docs: https://docs.duendesoftware.com/identityserver/usermanagement
 
 ```bash
 dotnet add package Duende.IdentityServer
+# IdentityServer 8.0 only (8.1+ includes User Management in Duende.IdentityServer):
 dotnet add package Duende.UserManagement.IdentityServer8
-dotnet add package Duende.Storage.Sqlite  # or Duende.Storage.PostgreSql, Duende.Storage.MsSql
+dotnet add package Duende.Storage.Sqlite  # or Duende.Storage.PostgreSql, Duende.Storage.MsSql, Duende.Storage.Oracle (8.1+)
 ```
 
 ### 2. Configure Program.cs
@@ -104,8 +111,7 @@ builder.Services.AddSingleton<IOtpDispatcher, ConsoleOtpDispatcher>();
     x.EnableSsl = true;                // default true
     x.FromEmail = "noreply@example.com"; // required
     x.FromName = "MyApp";              // required
-    x.Domain = "app.example.com";      // optional, used in security warning
-    // optional: PlainTextTemplate, HtmlTemplate, SubjectTemplate
+    // optional: Domain, PlainTextTemplate, HtmlTemplate, SubjectTemplate (see SMTP sender reference)
 })));
 ```
 
@@ -145,6 +151,9 @@ User Management uses the **Duende Storage** layer (document-based, in a relation
 | SQLite | `Duende.Storage.Sqlite` | `storage.AddSqlite(o => o.ConnectionString = "...")`; `AddSqliteInMemory()` for tests only |
 | PostgreSQL (recommended for production, native JSONB) | `Duende.Storage.PostgreSql` | `storage.AddPostgreSql()` with an `NpgsqlDataSource` singleton in DI; `SchemaName` option |
 | SQL Server | `Duende.Storage.MsSql` | `storage.AddMsSql(o => { })` with a `CreateSqlConnection` singleton in DI |
+| Oracle (8.1+) | `Duende.Storage.Oracle` | production database; see Duende Storage Oracle docs |
+
+In 8.1 production-grade databases are SQL Server, PostgreSQL and Oracle; SQLite is for development/tests. Calling `MigrateAsync()` at startup is a dev convenience; in production run migrations as a single deployment step (e.g. the Duende CLI `storage migrate`), never concurrently with startup migration. On 8.0 the provider is registered inside `AddUserManagement` (`um.AddPostgreSqlStore()`, `AddMsSqlStore`, `AddSqliteStore`, `AddSqliteInMemoryStore`) and migrated via `IDatabaseSchema.MigrateAsync`. Docs: https://docs.duendesoftware.com/identityserver/identity/user-management/fundamentals/storage/
 
 - No EF Core migrations, but the common storage schema must be created: `IStorageInstanceSchema.MigrateAsync` (from `IStorageInstanceSchemaFactory.GetStorageInstanceSchema(ct)`). It's idempotent (advisory locks on PostgreSQL). In production run it as a separate deployment step. `CheckVersionAsync` returns `IsCompatible`/`CurrentVersion`/`RequiredVersion` for a startup compatibility check.
 - **Shared instance**: if `AddStorage(...)` already registered a provider for the default instance (with `AddConfigurationStorage()`/`AddOperationalStorage()`), call `AddUserManagement(...)` **without** registering the provider again; IdentityServer and User Management share the DB and schema (different entity types). Selecting a second provider for the same instance throws `InvalidOperationException`.
@@ -169,17 +178,19 @@ builder.Services.AddIdentityServer()
     .AddInMemoryDataExtensionSchemas([BuiltInSchemas.UserProfile.Extend(department)]);
 ```
 
+- Attribute definitions have `ScalarAttributeType.Casing` (`AttributeCasing.Insensitive` default, or `Sensitive`; only String attributes may be Sensitive). Unique values follow casing (8.1: `Alice` and `alice` collide for Insensitive); upgrading from UM 1.0 requires the storage migrations (schema V004) and re-indexing unique attributes. 8.1 validates nested properties/list elements on save and omits non-conforming stored values on read.
 - `Extend(attributes, groups)` also adds `AttributeGroup`s; attributes get `GroupCode`/`Order` (not unique; apply a secondary sort). There is no dedicated reorder API: build/replace the schema.
 - **Replace**: register a full `SchemaConfiguration` with `SchemaId.UserProfile` (e.g. login by a custom `username` attribute); none of the built-in attributes remain unless re-added. A schema with the same `SchemaId` as the built-in always wins; registration order relative to `AddUserManagement` doesn't matter; the last registered wins.
 - **Runtime editing**: `AddDynamicSchemas()` gives you `ISchemaAdmin` (get-modify-`UpdateAsync` with the version for optimistic concurrency). In that mode in-memory schemas (including the built-in profile) are **not used or seeded**; `GetAsync(SchemaId.UserProfile)` returns not-found until you create it.
 - `OidcStandardAttributes.*` (e.g. `MiddleName`, `Nickname`) can be passed to `Extend`; `Email`/`Name`/`GivenName`/`FamilyName` are already included.
 - Removing an attribute from the schema does not purge stored values (validated on write only). `IUserProfileSchemaAdmin` was removed; use `ISchemaAdmin`.
 - `profile.ToUpdate()` returns a mutable `AttributeValueCollection` for read-modify-write with `IUserProfileSelfService.TryUpdateAsync(subjectId, update.Validate(), ct)`.
+- 8.1 role/group types: `CreateRole`/`UpdateRole`/`RoleConfiguration` and `CreateGroup`/`UpdateGroup`/`GroupConfiguration` (adds `ExternalId`) replace the 8.0 `Role`/`Group` records; `GroupFilter.SearchExpression` is gone. See https://docs.duendesoftware.com/identityserver/identity/user-management/fundamentals/roles-and-groups/
 - Membership is managed through the single `IMembershipAdmin` (replaces `IRoleMembershipAdmin`/`IGroupMembershipAdmin`) alongside `IRoleAdmin`/`IGroupAdmin`.
 
 ## Passkeys
 
-`AddUserManagement(...)` registers the passkey services automatically (ES/RS/PS signature algorithms, WebAuthn ceremonies, credential storage, challenge management). Passkey endpoints (incl. `/passkeys/js`) require `app.MapUserManagement()`. `ChallengeSize` defaults to 32 bytes (min 16). Stored `Transports` are client-reported hints, not verified. Passkeys can also be a second factor.
+`AddUserManagement(...)` registers the passkey services automatically (ES/RS/PS signature algorithms, WebAuthn ceremonies, credential storage, challenge management). Passkey endpoints (incl. `/passkeys/js`) require `app.MapUserManagement()`. `ChallengeSize` defaults to 32 bytes (min 16; smaller fails startup validation; set `options.Passkeys.ChallengeSize = 64` inside `auth.Configure(...)`). 8.1 adds `ISignatureVerifier` + `auth.AddPasskeySignatureVerifier<T>()` for extra COSE algorithms (exactly one verifier per algorithm; duplicates fail at startup). Stored `Transports` are client-reported hints, not verified. Passkeys can also be a second factor. Docs: https://docs.duendesoftware.com/identityserver/identity/user-management/authentication/passkeys/
 
 ## User Lifecycle
 
@@ -187,6 +198,33 @@ builder.Services.AddIdentityServer()
 - **Profiles**: Custom attributes stored as key-value pairs, organized in attribute groups
 - **Roles & Groups**: RBAC support with group membership and role inheritance
 - **Deletion**: Full user deletion with cascade
+- **Deactivation (8.1)**: `IUserAdmin.TrySetIsActiveAsync/TryGetIsActiveAsync`. Inactive users can't sign in with any authenticator and `UserManagementProfileService.IsActiveAsync` reports inactive (refresh tokens refused). Deactivation does NOT end sessions or revoke grants, and reactivating makes unexpired refresh tokens work again; for permanent deactivation also remove grants (`IPersistedGrantService.RemoveAllGrantsAsync`) and end sessions.
+
+## SCIM Provisioning (8.1+)
+
+User Management includes an inbound SCIM 2.0 service provider (RFC 7643/7644; Advanced/Custom edition; experimental with `duende_experimental` diagnostic in UM 1.0/IS 8.0). Provisioning clients (Entra ID, Okta, HR systems) call your IdentityServer to create/update/delete users and groups.
+
+```csharp
+// Profile schema must define userName (SCIM requires it): use DefaultScimUserSchema
+var profileSchema = new SchemaConfiguration
+{
+    SchemaId = SchemaId.UserProfile, DisplayName = "User Profile",
+    Groups = [.. DefaultScimUserSchema.Groups],
+    AttributeDefinitions = [.. DefaultScimUserSchema.AttributeDefinitions]
+};
+identityServer.AddInMemoryDataExtensionSchemas([profileSchema])
+    .AddInMemoryApiResources([ScimResources.ApiResource])
+    .AddInMemoryApiScopes([ScimResources.FullAccessScope, ScimResources.ReadOnlyScope])  // scim, scim.read
+    .AddUserManagement(users => users.EnableScim(o => { o.MaxResults = 50; }));
+app.MapScim();   // requires EnableScim; endpoints under /scim (Users, Groups, Bulk, ServiceProviderConfig, ResourceTypes, Schemas)
+```
+
+- Routes are configurable via `ScimEndpointOptions` (2nd arg of `EnableScim`); limits via `ScimOptions` (`MaxResults` default/cap 200, `MaxBulkOperations` 100, `MaxBulkPayloadSize` 1 MB, `CursorTimeout` 1h; full list in the SCIM docs).
+- Data endpoints require a bearer token for audience `urn:duende:scim` with scope `scim` (read/write) or `scim.read`; clients use `client_credentials`. Leave `ScimOAuthOptions.Authority` unset to validate in-process against the current space; configure via `ConfigureScimOAuth`. Custom policies via `AuthorizationPolicyName`/`ReadAuthorizationPolicyName`/`WriteAuthorizationPolicyName` replace the built-in ones (`.search` = read, `/Bulk` = write). Path-based Spaces need `UseSpaceResolution()` before routing/auth; fixed `Authority` with Spaces fails startup for built-in policies.
+- SCIM `id` = subject id; `active` maps to the native user active state (omitted `active` on PUT reactivates); user `groups` is read-only; group `externalId` is case-exact (`GroupConfiguration.ExternalId`); a valid `password` on create registers a password authenticator.
+- Claims: `UserManagementProfileService` only issues claims for **scalar** attributes, so complex SCIM `emails`/`name` are not issued as `email`/`given_name`; add scalar `email`, `given_name`, `family_name` attributes and map provider fields (Entra: `mail`/`givenName`/`surname`; Okta: custom app-profile attributes) or use a custom `IProfileService`.
+- Okta stores a fixed bearer token (set a long access-token lifetime and rotate it); Entra uses OAuth2 client credentials itself. Cursors use Data Protection: share the key ring across instances. Don't auto-retry SCIM `POST`s. Logging category `Duende.UserManagement.Scim` (can contain personal data at Information/Trace).
+- Docs: https://docs.duendesoftware.com/identityserver/identity/user-management/scim/ (8.1+)
 
 ## Migration from ASP.NET Identity
 
@@ -261,9 +299,9 @@ Key points:
 - Each record is imported independently; one failure doesn't affect others. Import is idempotent for new users (existing records are skipped by default); register an `IUserImportConflictResolver` to overwrite.
 - Passwords: store the original hash as-is via `PasswordImport(HashedPasswordData)`; the custom `IPasswordHashAlgorithm` verifies it and User Management re-hashes with its preferred algorithm on the first successful login.
 - Claims from `AspNetUserClaims` map to profile attributes; `name`, `emails`, `phoneNumbers`, `addresses` are complex attributes (dictionaries), and attributes missing from the schema cause import failure, so guard with `schema.AttributeDefinitions.ContainsKey(...)`.
-- `AuthenticatorImport` also supports `OtpAddresses`, `Passkeys`, `TotpAuthenticators`, `ExternalAuthenticatorAddresses`, `RecoveryCodes`; `MembershipImport` (groups/roles must already exist).
+- `AuthenticatorImport` also supports OTP addresses, passkeys, TOTP, external and recovery codes; `MembershipImport` (groups/roles must already exist). See import reference.
 - After migration, users can enroll in passwordless methods. Test with a small batch first.
-- Full guide: user-management/import/aspnet-identity and import/reference docs.
+- Full guide: https://docs.duendesoftware.com/identityserver/identity/user-management/import/aspnet-identity/ ; import reference: https://docs.duendesoftware.com/identityserver/identity/user-management/import/reference/
 
 ## Common Anti-Patterns
 
@@ -287,5 +325,6 @@ Key points:
 - `identityserver-spaces` — per-space user isolation
 - `identityserver-configuration` — IdentityServer host configuration and options
 - `identityserver-ui-flows` — Login/logout UI flows
+- `identityserver-saml` / `identityserver-sessions-providers` — other IdentityServer 8 areas
 - `identityserver-upgrade-v7-to-v8` — Migration guide for v8 (includes User Management as new feature)
 - `aspnetcore-authentication` — ASP.NET Core authentication fundamentals

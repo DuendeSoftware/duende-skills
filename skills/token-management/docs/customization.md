@@ -109,6 +109,19 @@ services.AddHttpClient<ApiClient>()
     });
 ```
 
+## Concurrency Control With Token Request Parameters (v4.3+)
+
+`IUserTokenRequestConcurrencyControl` has an overload `ExecuteWithConcurrencyControlAsync(UserRefreshToken key, UserTokenRequestParameters parameters, Func<Task<TokenResult<UserToken>>> tokenRetriever, CancellationToken ct)`. It is a default interface method (calls the original overload and ignores parameters), so existing implementations keep compiling, but they can't distinguish requests for different `Resource`/`Scope`. Since v4.3 Duende.AccessTokenManagement calls the overload with parameters, and the default implementation only lets concurrent requests share a refresh when refresh token, DPoP key, resource, scope, challenge scheme, sign-in scheme, caller-supplied client assertion and additional parameters all match.
+
+For a distributed lock implementation, override the parameters overload and build the lock key from a hash of ALL of those values (length-prefix each value, SHA-256, e.g. `token-refresh:{hash}`), not just the refresh token and not `string.GetHashCode()` (not stable across servers).
+
+> ⚠️ Requests with different parameters hit the token endpoint concurrently with the same refresh token. This works with reusable refresh tokens (IdentityServer default `RefreshTokenUsage.ReUse`), but combining resource isolation with one-time-use rotating refresh tokens is not supported.
+
+## Per-Client Cache Settings and Token Length Limits (v4.3+)
+
+- `ConfigureClientCache("client-name", cache => { ... })` (or `services.Configure<ClientCredentialsClientCacheOptions>("client-name", config)`) overrides `UseCacheAutoTuning`, `DefaultCacheLifetime`, `CacheLifetimeBuffer` (seconds) and `LocalCacheExpiration` for one client; `null` properties fall back to the global `ClientCredentialsTokenManagementOptions`. For `LocalCacheExpiration`, `null` means "use the global value".
+- `MaxAccessTokenLength` (client credentials and user options; default `AccessToken.MaxLength` = 32768), `MaxIdentityTokenLength` (32768) and `MaxRefreshTokenLength` (4096) raise the token size limits (user token options). A token over the limit throws `InvalidOperationException` naming the option; values must be > 0. In custom `IUserTokenStore` implementations, pass the same limit to `AccessToken.Parse(value, maxLength)` / `RefreshToken.Parse(value, maxLength)`. Larger tokens enlarge the auth cookie; consider a server-side `TicketStore`.
+
 ### Related Resources
 
 - [Advanced: Extensibility](https://docs.duendesoftware.com/accesstokenmanagement/advanced/extensibility/)

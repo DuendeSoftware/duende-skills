@@ -6,6 +6,8 @@ invocable: false
 
 # Identity Security Hardening
 
+Docs: [Security best practices](https://docs.duendesoftware.com/general/security-best-practices/) · [Key management](https://docs.duendesoftware.com/identityserver/fundamentals/key-management/) · [Options (v8 reference)](https://docs.duendesoftware.com/identityserver/reference/v8/options/)
+
 ## When to Use This Skill
 
 Use this skill when:
@@ -704,32 +706,7 @@ Enable server-side sessions via `idsvrBuilder.AddServerSideSessions()`. Set `Coo
 
 IdentityServer validates all incoming request parameters against configurable length limits. Tighten these to reduce injection and memory exhaustion risks.
 
-```csharp
-// ✅ Tightened input length restrictions
-builder.Services.AddIdentityServer(options =>
-{
-    // Scope values — tighten to your longest actual scope name
-    options.InputLengthRestrictions.Scope = 300;         // default: 300
-
-    // Client ID — match your longest client ID
-    options.InputLengthRestrictions.ClientId = 100;      // default: 100
-
-    // Client secret — limit to prevent memory abuse
-    options.InputLengthRestrictions.ClientSecret = 100;  // default: 100
-
-    // Redirect URI — match your longest registered URI
-    options.InputLengthRestrictions.RedirectUri = 400;   // default: 400
-
-    // Nonce — OpenID Connect replay protection
-    options.InputLengthRestrictions.Nonce = 300;         // default: 300
-
-    // Code challenge for PKCE — use the correct min/max length properties
-    // (verify exact property names against current Duende IdentityServer source,
-    //  e.g. CodeChallengeMinLength / CodeChallengeMaxLength)
-    options.InputLengthRestrictions.CodeChallengeMinLength = 43;  // RFC 7636 minimum
-    options.InputLengthRestrictions.CodeChallengeMaxLength = 128; // RFC 7636 maximum
-});
-```
+Set `options.InputLengthRestrictions.*` (e.g. `Scope`, `ClientId`, `ClientSecret`, `RedirectUri`, `Nonce`, `CodeChallengeMinLength`/`CodeChallengeMaxLength`) to just above your longest legitimate values. The defaults are already conservative (e.g. `Scope` 300, `ClientId` 100, `RedirectUri` 400, `Nonce` 300; PKCE code challenge 43–128 per RFC 7636), so only tighten when you have measured real values. Full list: [IdentityServerOptions — InputLengthRestrictions (v8 reference)](https://docs.duendesoftware.com/identityserver/reference/v8/options/).
 
 ---
 
@@ -919,6 +896,7 @@ options.KeyManagement.DataProtectKeys = true;
 | Sessions | `CoordinateClientLifetimesWithUserSession = true` | Recommended |
 | Rate Limiting | Token endpoint rate-limited per client IP | Required |
 | Events | `RaiseErrorEvents`, `RaiseFailureEvents` both `true` | Required |
+| Supply chain | Import the CycloneDX SBOM (`sbom/bom.cdx.json` inside the `.nupkg`, packages from Dec 2026 incl. IdentityServer 8.1) into your SCA/vulnerability scanner | Recommended |
 
 ---
 

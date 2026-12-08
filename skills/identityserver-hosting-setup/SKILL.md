@@ -17,7 +17,16 @@ invocable: false
 - Configuring data protection for production deployments
 - Understanding the IdentityServer middleware pipeline ordering
 
-Docs: https://docs.duendesoftware.com/identityserver/fundamentals
+Docs:
+- Fundamentals: https://docs.duendesoftware.com/identityserver/fundamentals/
+- Hosting: https://docs.duendesoftware.com/identityserver/fundamentals/hosting/
+- Templates: https://docs.duendesoftware.com/identityserver/overview/templates/
+- Options reference (v8): https://docs.duendesoftware.com/identityserver/reference/v8/options/
+- DI extensions (v8): https://docs.duendesoftware.com/identityserver/reference/v8/di/
+- ASP.NET Identity: https://docs.duendesoftware.com/identityserver/identity/aspnet-identity/
+- Licensing: https://docs.duendesoftware.com/general/licensing/
+- Data protection: https://docs.duendesoftware.com/general/data-protection/
+- Deployment: https://docs.duendesoftware.com/identityserver/deployment/
 
 ## Core Concepts
 
@@ -41,6 +50,10 @@ dotnet new duende-is-empty -n IdentityServer
 ```
 
 The `duende-is-empty` template creates a minimal project with the IdentityServer NuGet package installed and basic configuration.
+
+Other templates (`dotnet new list duende`): `duende-is` (IdentityServer), `duende-is-ui` (quickstart UI assets only), `duende-is-inmem` (in-memory stores + test users), `duende-is-ef` (Entity Framework stores), `duende-is-aspid` (ASP.NET Core Identity), plus BFF templates (`duende-bff-remoteapi`, `duende-bff-localapi`, `duende-bff-blazor`). The templates are described on their own page (moved out of the packaging page): https://docs.duendesoftware.com/identityserver/overview/templates/ . They currently target .NET 8 (retarget after creation), and are a starting point you own.
+
+> **HostAbortedException:** the current `duende-is-empty` template already excludes `HostAbortedException` from fatal-error logging (`catch (Exception ex) when (ex is not HostAbortedException)`, needed so EF migration tooling doesn't log a fatal error). If your `Program.cs` uses the older `StopTheHostException` name check, update it.
 
 ## Step 2: Register IdentityServer Services (DI)
 
@@ -69,7 +82,8 @@ var idsvrBuilder = builder.Services.AddIdentityServer()
 **Store options:**
 
 - **In-memory stores** - good for development, demos, and static configuration
-- **EntityFramework stores** - production-ready, supports dynamic configuration
+- **EntityFramework stores** - production-ready, supports dynamic configuration (IdentityServer 8.1 names: `AddEntityFrameworkConfigurationStore`/`AddEntityFrameworkOperationalStore`; `AddConfigurationStore`/`AddOperationalStore` still work but are `[Obsolete]`)
+- **Duende Storage** - first-party provider (8.1, see `identityserver-duende-storage`); required for Spaces; schema created with `duende storage migrate` / `IStorageInstanceSchema.MigrateAsync`
 - **Custom stores** - implement the store interfaces for any backing store
 
 ### Minimal Working Example
@@ -173,6 +187,8 @@ var idsvrBuilder = builder.Services.AddIdentityServer(options =>
 ```
 
 ### Key Configuration Properties
+
+Only the pitfall-prone defaults are listed; see the [options reference (v8)](https://docs.duendesoftware.com/identityserver/reference/v8/options/) for the rest.
 
 | Property                                    | Default           | Purpose                                           |
 | ------------------------------------------- | ----------------- | ------------------------------------------------- |
@@ -349,6 +365,8 @@ These are completely separate:
 6. **Shared hosting with APIs/clients** - Co-hosting IdentityServer with other applications increases the attack surface. Use a dedicated host.
 
 7. **Not calling `AddAspNetIdentity` after `AddIdentity`** - When using ASP.NET Identity, you must call both. `AddIdentity` configures ASP.NET Identity; `AddAspNetIdentity` bridges it to IdentityServer.
+
+8. **Duende Storage "table does not exist" (8.1):** an `InvalidOperationException` ("The database reports that a Duende Storage table does not exist...") means the Storage schema is missing or the connection string/`SchemaName` points to another database. Run `duende storage migrate` (or `IStorageInstanceSchema.MigrateAsync`); use `duende storage verify` to detect missing tables/drift before traffic arrives. It is raised when an operation needs the table, not as a startup check. See https://docs.duendesoftware.com/identityserver/troubleshooting/
 
 ---
 

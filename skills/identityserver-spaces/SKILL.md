@@ -1,10 +1,10 @@
 ---
 name: identityserver-spaces
-description: "IdentityServer Spaces (preview, licensed add-on) for multi-tenancy: isolated configuration and operational data per space using Duende Storage pools, Duende.Spaces setup, ISpaceAdmin, origin/path space resolution, FallbackToDefault, IssuerUri constraints, what Spaces do not isolate, and how Spaces differ from Multi-Issuer and tenant acr_values hints."
+description: "IdentityServer Spaces (Multi-Tenancy add-on, IdentityServer 8.1) for multi-tenancy: isolated configuration and operational data per space using Duende Storage pools, AddSpaces setup, ISpaceAdmin (create/update/delete/undelete/purge), origin/path space resolution, ISpaceContextAccessor/ISpaceStore, cookies and Data Protection per space, FallbackToDefault, IssuerUri constraints, what Spaces do not isolate, and how Spaces differ from Multi-Issuer and tenant acr_values hints."
 invocable: false
 ---
 
-# IdentityServer Spaces (Preview)
+# IdentityServer Spaces
 
 ## When to Use This Skill
 
@@ -12,13 +12,14 @@ invocable: false
 - Installing/configuring `Duende.Spaces`, creating spaces with `ISpaceAdmin`, choosing origin vs path matching
 - Deciding between Spaces, Multi-Issuer and the `tenant:` acr hint
 - Reviewing what Spaces do and do not isolate
+- Updating, soft-deleting, undeleting or purging spaces; reading/setting the current space; cookies and Data Protection per space
 
 ## Core Principles
 
-- A **space** is an isolated IdentityServer environment inside one deployment: own configuration + operational data (own clients, resources, grants, sessions, issuer), same process/code/database infrastructure. **Licensed add-on; preview.**
-- Built on **Duende Storage** pools: each space maps to a storage pool (numeric pool ID) in the same database. The **default space uses data pool `0`**; configured spaces normally use positive IDs. A separate reserved **management pool** stores space definitions (match rules + assigned pool); normal requests never use it as data pool. Spaces require Duende Storage (see `identityserver-duende-storage`).
+- A **space** is an isolated IdentityServer environment inside one deployment: own configuration + operational data (own clients, resources, grants, sessions, issuer), same process/code/database infrastructure. **Part of the licensed Multi-Tenancy add-on** (introduced in IdentityServer 8.1, no longer called preview; all spaces in one deployment count as one deployment, each active space counts toward the space entitlement as a soft check).
+- Built on **Duende Storage** pools: each space maps to a storage pool (numeric pool ID) in the same database. The **default space uses data pool `0`**; configured spaces normally use positive IDs. A separate reserved **management pool** stores space definitions (match rules + assigned pool); normal requests never use it as data pool. Spaces require Duende Storage (see `identityserver-duende-storage`). **The EF Core configuration/operational stores are not space-aware: registering them with `AddSpaces` fails at startup with `OptionsValidationException`.** With in-memory operational stores (no `AddOperationalStorage()`), data is partitioned per space too.
 - IdentityServer resolves the space at the start of each request and routes all store operations to that pool.
-- Docs: https://docs.duendesoftware.com/identityserver/spaces/
+- Docs (v8.1): [overview](https://docs.duendesoftware.com/identityserver/spaces/), [getting started](https://docs.duendesoftware.com/identityserver/spaces/getting-started/), [manage spaces](https://docs.duendesoftware.com/identityserver/spaces/manage-spaces/), [space context](https://docs.duendesoftware.com/identityserver/spaces/space-context/), [cookies](https://docs.duendesoftware.com/identityserver/spaces/cookies/), [data protection](https://docs.duendesoftware.com/identityserver/spaces/data-protection/)
 
 ## Spaces vs Multi-Issuer vs Tenant Hint
 
@@ -35,10 +36,11 @@ A client **cannot** select a space via `acr_values`. To target a space, set the 
 ## Setup
 
 ```bash
-dotnet add package Duende.IdentityServer --prerelease
-dotnet add package Duende.Storage.Sqlite --prerelease
-dotnet add package Duende.Spaces --prerelease
+dotnet add package Duende.IdentityServer
+dotnet add package Duende.Storage.Sqlite
 ```
+
+`Duende.IdentityServer` includes Spaces (no separate `Duende.Spaces` package).
 
 ```csharp
 // Program.cs
@@ -47,14 +49,12 @@ builder.Services
     .AddServerSideSessions()
     .AddStorage(storage => storage.AddSqlite(o => o.ConnectionString = connectionString))
     .AddConfigurationStorage()
-    .AddOperationalStorage();
-
-builder.Services.AddSpaces();
-builder.Services.Configure<SpacesOptions>(options =>
-{
-    options.SpacePathPrefix = "/t";        // default
-    options.FallbackToDefault = false;     // default
-});
+    .AddOperationalStorage()
+    .AddSpaces(options =>               // extension on IIdentityServerBuilder
+    {
+        options.SpacePathPrefix = "/t";        // default, must be lowercase
+        options.FallbackToDefault = false;     // default
+    });
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto;
@@ -63,7 +63,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 var app = builder.Build();
-await app.Services.GetRequiredService<IStorageInstanceSchema>().MigrateAsync(CancellationToken.None);
+await app.Services.GetRequiredService<IStorageInstanceSchema>().MigrateAsync(CancellationToken.None); // dev only; in production migrate as a deployment step
 
 app.UseForwardedHeaders();   // BEFORE space resolution: resolver must see public scheme/host
 app.UseSpaceResolution();    // BEFORE UseRouting: path matches rewrite PathBase/Path
@@ -71,7 +71,7 @@ app.UseRouting();
 app.UseIdentityServer();
 ```
 
-Middleware placed after `UseSpaceResolution` can use `ISpaceContextAccessor.GetSpaceId()`.
+Middleware placed after `UseSpaceResolution` can use `ISpaceContextAccessor.GetSpaceId()`. `UseSpaceResolution()` must also precede `UseIdentityServer()` (cookie paths depend on it). With multiple storage instances `AddSpaces(...)` maps the `spaces` category (`AddSpaces(instanceId, ...)`).
 
 ## Creating Spaces
 
@@ -82,9 +82,9 @@ var spaces = app.Services.GetRequiredService<ISpaceAdmin>();
 var existing = await spaces.QueryAsync(
     QueryRequest.Create<SpaceFilter, SpaceSortField>(new SpaceFilter { Name = "Acme" }), ct);
 
-if (!existing.Items.Any(s => string.Equals(s.Name, "Acme", StringComparison.Ordinal)))
+if (!existing.Results.Any(s => string.Equals(s.Name, "Acme", StringComparison.Ordinal)))
 {
-    var result = await spaces.CreateAsync(new CreateSpaceConfiguration
+    var result = await spaces.CreateAsync(new CreateSpace
     {
         Name = "Acme",
         MatchPatterns = [ new SpaceMatchPattern { Origin = "https://login.example.com", Path = "/acme" } ]
@@ -95,7 +95,14 @@ if (!existing.Items.Any(s => string.Equals(s.Name, "Acme", StringComparison.Ordi
 
 This space requires **both** origin and path to match: `https://login.example.com/t/acme/.well-known/openid-configuration` resolves to Acme's pool.
 
-- Moving a space to another pool changes which data it sees; deleting is a **soft delete** (pool data blocked but retained; `ISpaceAdmin.UndeleteAsync` restores the space and its rules). Authorize and audit pool reassignment/deletion as security-boundary changes (break-glass).
+Match patterns must be **lowercase**: path = `/` + one segment of `a-z`, digits, hyphens; origin = `http(s)://` + lowercase host (+ non-default port), no trailing slash, punycode for IDN. `ISpaceAdmin` rejects violations (`validation_failed`); `/t/Contoso` is a 404, not resolved to `/t/contoso`.
+
+### Managing Spaces (`ISpaceAdmin`)
+
+Docs: [manage spaces](https://docs.duendesoftware.com/identityserver/spaces/manage-spaces/). Authorize and audit all of this as security-boundary changes.
+- **Update**: `var cur = await admin.GetAsync(id, ct); var u = cur.Item.ToUpdate(); u.Enabled = false; await admin.UpdateAsync(id, u, cur.Version, ct);` (name, enabled, match patterns, extended properties; `version_conflict` on stale version). **A space's pool can't change after creation** (`UpdateSpace` has no `PoolId`; `CreateSpace` has an optional `PoolId`).
+- **Delete** = soft delete (pool data blocked but retained; match patterns and pool stay reserved; idempotent). **`UndeleteAsync`** restores space and rules; can fail (space stays deleted) on conflicts with other spaces (`eav_conflict`, `validation_failed`) or `version_conflict`.
+- **`PurgeAsync`** permanently removes a *deleted* space (its pool in every storage instance, then the record, releasing match patterns). Irreversible; `purge_incomplete` means the record is kept: retry. Other failure codes in the manage-spaces docs.
 
 ## Resolving Requests
 
@@ -107,7 +114,9 @@ Match by **origin** (dedicated host; include scheme and non-default port), **pat
 
 ## Issuer
 
-Spaces rely on issuer inference from request origin + path base, which gives each space its own `iss`. **Leave `IdentityServerOptions.IssuerUri` unset**: a fixed value makes every space return the same `issuer`/`iss` (data and discovery endpoints still differ). Same rule for Multi-Issuer.
+Spaces rely on issuer inference from request origin + path base, which gives each space its own `iss`. **Leave `IdentityServerOptions.IssuerUri` unset**: a fixed value makes every space return the same `issuer`/`iss` (data and discovery endpoints still differ). **The host fails to start when Spaces is registered and `IssuerUri` is set**, unless you deliberately opt in with `SpacesOptions.AllowSharedIssuerUri = true` (default `false`). Same rule for Multi-Issuer.
+
+**Signing keys**: static credentials (`AddSigningCredential`/`AddDeveloperSigningCredential`) and automatic key management with the file-system key store (default without `AddOperationalStorage()`) are shared across spaces (startup warning); automatic key management with `AddOperationalStorage()` stores keys per space; a custom `ISigningKeyStore` must partition by space itself (Default space when none). Shared keys + distinct issuers is a valid trade-off.
 
 ## UI and Application Services
 
@@ -117,7 +126,19 @@ Login/consent/logout/error pages are shared and run within the resolved space (r
 
 ## What Spaces Do NOT Isolate
 
-Spaces isolate persisted data only. Review and decide separately for: signing credentials (shared credentials reduce cryptographic separation; scope them per space if your trust model requires), ASP.NET Core Data Protection, external caches, telemetry, rate limits, custom services, email delivery, user databases not using `IStorageFactory`.
+Spaces isolate persisted data, Data Protection, `HybridCache` (via `IHybridCacheFactory`) and cookies. Review separately: signing credentials (see Issuer), external caches, telemetry, rate limits, custom services, email delivery, user databases not using `IStorageFactory`.
+
+## Cookies In Spaces
+
+Docs: [cookies](https://docs.duendesoftware.com/identityserver/spaces/cookies/). In path-based spaces IdentityServer sets cookie `Path` to base path (hosting `PathBase` + space path): session, external, message and check-session cookies. Origin-only spaces use the hosting `PathBase` (or `/`). Requires `UseSpaceResolution()` before `UseIdentityServer()`. IdentityServer wraps `options.Cookie`, overriding only `Path` (a `Path` you set is ignored; assigning a new `CookieBuilder` afterwards loses the wrapping). **A `__Host-` cookie name throws `InvalidOperationException`** whenever the resolved path isn't `/` (any path-based space, or any non-empty hosting `PathBase`): use `__Secure-`. Existing `Path=/` cookies aren't migrated or removed. Path scoping isn't a security boundary: don't host untrusted apps on the same host.
+
+## Data Protection In Spaces
+
+Docs: [data protection](https://docs.duendesoftware.com/identityserver/spaces/data-protection/). `SpacesOptions.PartitionDataProtection` (default `true`) wraps the non-keyed `IDataProtectionProvider`: purpose chain `space`, space ID, then yours, so values from one space can't be unprotected in another. Register your own provider **before** `AddSpaces` (singleton; scoped throws; `UseSpaceResolution()` validates at startup). Use `GetUnpartitioned()` for data every space or non-Spaces app must read (IdentityServer does this for signing keys). Decorators must implement `IUnpartitionedDataProtectionSource` and forward `GetUnpartitioned()`. Protecting with no resolved space throws; background work calls `ISpaceContextAccessor.SetSpace(...)`. The Default space retries a failed unprotect with the unpartitioned chain (read-only fallback; metric details in the data-protection docs). **Don't turn partitioning off after deployment**: data protected while on becomes unreadable (users signed out, grants invalid, TOTP authenticator users can't sign in); turn it back on to recover.
+
+## Current Space (`ISpaceContextAccessor`, `ISpaceStore`)
+
+Docs: [space context](https://docs.duendesoftware.com/identityserver/spaces/space-context/) (namespace `Duende.Spaces`). `GetSpaceId()` (throws if none), `IsSpaceIdConfigured()`, `GetSpaceIdOrDefault()` (`SpaceId.Default`). `using (accessor.SetSpace(spaceId)) { ... }` runs code (background jobs) in a space; dispose scopes in reverse order; no validation that the space exists/is enabled; choosing a space from request data is a security decision. Middleware placed before `UseSpaceResolution()` that calls `SetSpace` makes resolution skip. `ISpaceStore` (`TryGetSpace(SpaceId, ct)`, `TryResolveSpace`, `TryGetSpaceByPoolId`) returns `null` when a space is disabled/deleted and is cached (other nodes may see changes up to ~30s late); full API and cache options in the space-context docs.
 
 ## Multiple Storage Instances
 
@@ -133,9 +154,16 @@ Every instance must resolve the same issuer per host/space: keep proxy host name
 2. ❌ `UseSpaceResolution()` after `UseRouting()` or before `UseForwardedHeaders()` → ✅ forwarded headers → space resolution → routing.
 3. ❌ `FallbackToDefault = true` by default → ✅ keep strict 404 unless intentional.
 4. ❌ Trusting forwarded headers from any source → ✅ `KnownProxies`/`KnownNetworks`.
-5. ❌ Assuming shared signing keys/Data Protection/caches are per-space → ✅ review explicitly.
+5. ❌ Assuming shared signing keys/external caches are per-space → ✅ review explicitly.
 6. ❌ Using `acr_values=tenant:` to select a space → ✅ set authority to the space URL.
 7. ❌ Non-idempotent provisioning from several instances → ✅ query-then-create from one process.
+8. ❌ `__Host-` cookie names or EF Core stores with Spaces → ✅ `__Secure-`; Duende Storage adapters.
+9. ❌ Disabling `PartitionDataProtection` after go-live → ✅ keep it on.
+10. ❌ Upper-case match patterns → ✅ lowercase only.
+
+## References
+
+- [Spaces docs](https://docs.duendesoftware.com/identityserver/spaces/) (v8.1): getting started, managing spaces, space context, cookies, data protection
 
 ## Related Skills
 

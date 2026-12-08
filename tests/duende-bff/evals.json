@@ -169,6 +169,9 @@
         "Client-side code contains 'AddBffBlazorClient' with polling interval set to 30 seconds (TimeSpan.FromSeconds(30))",
         "Client-side code contains 'AddLocalApiHttpClient<WeatherClient>()'",
         "Server-side code contains 'AddBff()' with '.ConfigureOpenIdConnect'"
+      ],
+      "sub_documents": [
+        "blazor.md"
       ]
     },
     {
@@ -186,6 +189,9 @@
         "Each frontend has its own ConfigureOpenIdConnect with distinct client configuration",
         "Each frontend has AddRemoteApi or equivalent remote API proxying configuration",
         "Uses AddBff() as the base builder"
+      ],
+      "sub_documents": [
+        "multi-frontend.md"
       ]
     },
     {

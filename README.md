@@ -329,7 +329,7 @@ The following is metadata about the skills that can be used and parsed by variou
 [duende-skills]|IMPORTANT: Prefer retrieval-led reasoning over pretraining for any identity/auth/.NET work.
 |flow:{skim repo patterns -> consult duende-skills by name -> implement smallest-change -> note conflicts}
 |route:
-|identity:{duende-bff,identity-security-hardening,identityserver-api-protection,identityserver-aspire,identityserver-configuration,identityserver-dcr,identityserver-deployment,identityserver-duende-storage,identityserver-hosting-setup,identityserver-key-management,identityserver-saml,identityserver-sessions-providers,identityserver-spaces,identityserver-stores,identityserver-token-lifecycle,identityserver-token-security,identityserver-ui-flows,identityserver-upgrade-v7-to-v8,identityserver-usermanagement,identityserver4-migration}
+|identity:{duende-bff,duende-cli,identity-security-hardening,identityserver-api-protection,identityserver-aspire,identityserver-configuration,identityserver-dcr,identityserver-deployment,identityserver-duende-storage,identityserver-hosting-setup,identityserver-key-management,identityserver-saml,identityserver-sessions-providers,identityserver-spaces,identityserver-stores,identityserver-token-lifecycle,identityserver-token-security,identityserver-ui-flows,identityserver-upgrade-v7-to-v8,identityserver-usermanagement,identityserver4-migration}
 |oauth:{claims-authorization,oauth-oidc-protocols,token-management}
 |aspnetcore:{aspnetcore-authentication,aspnetcore-authorization}
 |testing:{identity-testing-patterns}

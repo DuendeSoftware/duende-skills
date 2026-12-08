@@ -19,7 +19,7 @@ invocable: false
 - Integrating an HSM or cloud KMS (e.g. Azure Key Vault) for signing
 - Backing up signing keys and responding to a suspected key compromise
 
-Docs: https://docs.duendesoftware.com/identityserver/fundamentals/key-management/
+Docs: [key management](https://docs.duendesoftware.com/identityserver/fundamentals/key-management/) · [Data Protection](https://docs.duendesoftware.com/general/data-protection/) · [post-quantum](https://docs.duendesoftware.com/identityserver/deployment/post-quantum-cryptography/) · [FIPS](https://docs.duendesoftware.com/identityserver/deployment/fips-compliance/)
 
 ## Core Concepts
 
@@ -35,13 +35,15 @@ IdentityServer supports the `RS`, `PS`, and `ES` families:
 | PS     | `PS256`, `PS384`, `PS512` | RSA      |
 | ES     | `ES256`, `ES384`, `ES512` | ECDSA    |
 
+Post-quantum **ML-DSA** (`ML-DSA-44/65/87`, JWK type `AKP`) is not built in and not supported by automatic key management; it requires static signing credentials plus JWKS customization. See `identityserver-deployment` → docs/fips-and-post-quantum.md and https://docs.duendesoftware.com/identityserver/deployment/post-quantum-cryptography/.
+
 ### Core Rotation Rule
 
 Regardless of approach, safe rotation obeys one rule: **publish a new public key in discovery (JWKS) BEFORE using it to sign tokens, and keep a RETIRED public key published until every token signed with it has expired.** Automatic Key Management enforces this overlap for you (Announced → Signing → Retired phases). With static/manual keys you must perform the overlap yourself via phased rotation (see [Manual Key Rotation](#manual-key-rotation-phased-approach)).
 
 ## Automatic Key Management (Recommended)
 
-Automatic Key Management handles key creation, rotation, announcement, and retirement. It is enabled by default and is part of the Business and Enterprise editions (per the current licensing page: an add-on for the Standard edition, included in Advanced/Enterprise; the entry-level edition is now called Lite). In v8 a missing entitlement throws at startup.
+Automatic Key Management handles key creation, rotation, announcement, and retirement. It is enabled by default and is an add-on for the Standard edition and included in Advanced/Custom (legacy Business and Enterprise also include it); not in Lite. In v8 a missing entitlement throws at startup.
 
 ### Key Lifecycle
 
@@ -84,22 +86,9 @@ var idsvrBuilder = builder.Services.AddIdentityServer(options =>
 });
 ```
 
-### KeyManagement Options Reference
+### KeyManagement Options (key defaults)
 
-| Property                             | Default   | Description                                               |
-| ------------------------------------ | --------- | --------------------------------------------------------- |
-| `Enabled`                            | `true`    | Enable automatic key management                           |
-| `SigningAlgorithms`                  | `[RS256]` | Algorithms for which keys are managed                     |
-| `RsaKeySize`                         | `2048`    | RSA key size in bits                                      |
-| `RotationInterval`                   | 90 days   | Age at which keys stop signing                            |
-| `PropagationTime`                    | 14 days   | Time for new keys to propagate to all servers and clients |
-| `RetentionDuration`                  | 14 days   | Duration retired keys remain in discovery                 |
-| `DeleteRetiredKeys`                  | `true`    | Delete keys after retention period                        |
-| `KeyPath`                            | `{ContentRootPath}/keys` | File system path for default key store               |
-| `DataProtectKeys`                    | `true`    | Encrypt keys at rest using data protection                |
-| `KeyCacheDuration`                   | 24 hours  | Cache duration for keys from store                        |
-| `InitializationDuration`             | 5 minutes | Synchronization window on first key creation              |
-| `InitializationSynchronizationDelay` | 5 seconds | Delay between retries during initialization               |
+Defaults: `Enabled = true`, `SigningAlgorithms = [RS256]`, `RsaKeySize = 2048`, `RotationInterval` 90 days, `PropagationTime` 14 days, `RetentionDuration` 14 days, `DeleteRetiredKeys = true`, `KeyPath = {ContentRootPath}/keys`, `DataProtectKeys = true`, `KeyCacheDuration` 24 hours, `InitializationDuration` 5 minutes. 8.1+: `KeyCreationLockTimeout` 60 seconds (must be > 0; replaces the obsolete `Caching.CacheLockTimeout`). Full list: [KeyManagementOptions (v8 reference)](https://docs.duendesoftware.com/identityserver/reference/v8/options/#key-management).
 
 ### Multiple Signing Algorithms
 
@@ -170,6 +159,10 @@ builder.Services.AddIdentityServer()
 
 `AddStorage(...)` + `AddOperationalStorage()` stores signing keys through the Duende Storage layer (`ISigningKeyStore`). See `identityserver-duende-storage`.
 
+### Key Creation Across Nodes (8.1+)
+
+When Duende Storage's default instance or Spaces is registered, a Storage-backed lock lets only one node create/rotate signing keys at a time (per space) while the distributed lease is held. Without Storage or Spaces, creation uses a process-local lock — a shared file-system or EF key store alone does **not** coordinate nodes. `KeyManagement.KeyCreationLockTimeout` (default 60s, > 0) controls the wait; on timeout IdentityServer re-reads the store and uses an existing usable key, else key retrieval fails. If a node's lease expires mid-creation, another node can create a second key, leaving nodes with different published JWKS. In 8.1 the default `IKeyManager` is the internal `DistributedKeyManager`; `KeyManager` must be registered explicitly (`services.AddTransient<IKeyManager, KeyManager>()`) if you depend on it.
+
 ### Custom Store
 
 Implement `ISigningKeyStore` for custom storage (e.g., Azure Key Vault, AWS KMS):
@@ -185,6 +178,8 @@ The store interface methods:
 - `LoadKeysAsync` - load all keys (cached for `KeyCacheDuration`)
 - `StoreKeyAsync` - persist a new key
 - `DeleteKeyAsync` - remove a retired key
+
+**With Spaces (8.1+)**: a custom `ISigningKeyStore` must keep keys per space and treat work without a space as the Default space. IdentityServer resolves one store instance (not per space) and the store itself must partition loaded/stored/deleted keys by the current space. There is no startup validation: an unpartitioned store makes spaces see each other's signing keys.
 
 ## HSM and Cloud KMS
 
@@ -316,41 +311,15 @@ Register public keys that should be accepted for token validation (used during k
 idsvrBuilder.AddValidationKey(oldKey, SecurityAlgorithms.RsaSha256);
 ```
 
-### Creating Self-Signed Certificates
-
-```csharp
-var name = "MySelfSignedCertificate";
-
-using var rsa = RSA.Create(keySizeInBits: 2048);
-
-var request = new CertificateRequest(
-    subjectName: $"CN={name}",
-    rsa,
-    HashAlgorithmName.SHA256,
-    RSASignaturePadding.Pkcs1
-);
-
-var certificate = request.CreateSelfSigned(
-    DateTimeOffset.Now,
-    DateTimeOffset.Now.AddYears(1)
-);
-
-var pfxBytes = certificate.Export(X509ContentType.Pfx, password: "password");
-File.WriteAllBytes($"{name}.pfx", pfxBytes);
-```
-
 ### Loading Keys from Disk or Certificate Store
 
 ```csharp
-// From PFX file
 var bytes = File.ReadAllBytes("mycertificate.pfx");
 var certificate = X509CertificateLoader.LoadPkcs12(bytes, "password");
-
-// From certificate store
-var store = new X509Store(StoreName.My, StoreLocation.CurrentUser);
-store.Open(OpenFlags.ReadWrite);
-var certificate = store.Certificates.First(c => c.Thumbprint == "<thumbprint>");
+// or from the store: new X509Store(StoreName.My, StoreLocation.CurrentUser) -> Certificates.First(c => c.Thumbprint == "<thumbprint>")
 ```
+
+Self-signed certificates for testing: use `CertificateRequest(...).CreateSelfSigned(...)` and export as PFX.
 
 ## Manual Key Rotation (Phased Approach)
 
@@ -456,32 +425,7 @@ var idsvrBuilder = builder.Services.AddIdentityServer(options =>
 
 ## Multi-Instance / Load-Balanced Deployment
 
-### Requirements
-
-| Concern                             | Solution                                            |
-| ----------------------------------- | --------------------------------------------------- |
-| Key storage shared across instances | Use EF operational store or shared file system      |
-| Data protection keys shared         | Configure shared data protection key persistence    |
-| Key cache synchronization           | `PropagationTime` handles cache refresh windows     |
-| Initialization race condition       | `InitializationDuration` (5 min) allows server sync |
-
-### File System Store in Load-Balanced Environments
-
-All instances need read/write access to the `KeyPath`:
-
-```csharp
-options.KeyManagement.KeyPath = "/shared-volume/identity-keys";
-```
-
-### Recommended: Database-Backed Store
-
-```csharp
-builder.Services.AddIdentityServer()
-    .AddOperationalStore(options =>
-    {
-        options.ConfigureDbContext = b => b.UseSqlServer(connectionString);
-    });
-```
+Share the key store (EF operational store via `AddOperationalStore`, or a shared `KeyManagement.KeyPath`), share Data Protection keys with an explicit application name, and rely on `PropagationTime` for cache refresh and `InitializationDuration` (5 min) for the first-creation race. See the Key Storage and Data Protection sections above and `identityserver-deployment`.
 
 ## OIDC + SAML Shared Signing Keys
 

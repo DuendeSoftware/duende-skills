@@ -6,6 +6,8 @@ invocable: false
 
 # OAuth 2.0 & OpenID Connect Protocols
 
+Docs: [IdentityServer fundamentals](https://docs.duendesoftware.com/identityserver/fundamentals) · [Supported specifications](https://docs.duendesoftware.com/identityserver/overview/specs/)
+
 ## When to Use This Skill
 
 Use this skill when:

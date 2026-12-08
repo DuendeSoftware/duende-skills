@@ -9,6 +9,7 @@ for dir in tests/*/workspace/iteration-1; do [ -d "$dir" ] && echo "Removing: $d
 ./scripts/run-evals.sh --iteration 1 --model "openai/gpt-4.1" --verbose --skill "aspnetcore-authorization"
 ./scripts/run-evals.sh --iteration 1 --model "openai/gpt-4.1" --verbose --skill "claims-authorization"
 ./scripts/run-evals.sh --iteration 1 --model "openai/gpt-4.1" --verbose --skill "duende-bff"
+./scripts/run-evals.sh --iteration 1 --model "openai/gpt-4.1" --verbose --skill "duende-cli"
 ./scripts/run-evals.sh --iteration 1 --model "openai/gpt-4.1" --verbose --skill "identity-security-hardening"
 ./scripts/run-evals.sh --iteration 1 --model "openai/gpt-4.1" --verbose --skill "identity-testing-patterns"
 ./scripts/run-evals.sh --iteration 1 --model "openai/gpt-4.1" --verbose --skill "identityserver-api-protection"

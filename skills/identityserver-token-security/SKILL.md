@@ -12,11 +12,21 @@ invocable: false
 - Configuring Pushed Authorization Requests (PAR) for front-channel parameter security
 - Setting up JWT Secured Authorization Requests (JAR) for tamperproof authorize requests
 - Building FAPI 2.0 compliant authorization servers
+- Configuring `private_key_jwt` client assertions (strict RFC 10070 audience validation, max assertion lifetime)
+- Signing tokens with post-quantum ML-DSA
 - Choosing between DPoP and mTLS for sender-constrained tokens
 - Configuring APIs to validate proof-of-possession tokens
 - Meeting regulatory or industry security requirements (open banking, e-health, e-government)
 
-Docs: https://docs.duendesoftware.com/identityserver/tokens/
+Docs:
+- DPoP / PoP: https://docs.duendesoftware.com/identityserver/tokens/pop/
+- mTLS: https://docs.duendesoftware.com/identityserver/tokens/mtls-setup/
+- PAR: https://docs.duendesoftware.com/identityserver/tokens/par/
+- JAR: https://docs.duendesoftware.com/identityserver/tokens/jar/
+- Client authentication: https://docs.duendesoftware.com/identityserver/tokens/client-authentication/
+- FAPI 2.0: https://docs.duendesoftware.com/identityserver/tokens/fapi-2-0-specification/
+- DPoP in APIs: https://docs.duendesoftware.com/identityserver/apis/aspnetcore/confirmation/
+- Options (v8): https://docs.duendesoftware.com/identityserver/reference/v8/options/
 
 ## Proof-of-Possession Tokens: Why They Matter
 
@@ -40,7 +50,7 @@ When using reference tokens, the `cnf` claim is returned from the introspection 
 
 | Factor                    | DPoP                               | mTLS                                               |
 | ------------------------- | ---------------------------------- | -------------------------------------------------- |
-| **Edition required**      | Enterprise                         | All editions (binding); Enterprise (some features) |
+| **Edition required**      | Standard, Advanced (Enterprise legacy) | Lite and up (token binding)                    |
 | **Minimum version**       | 6.3                                | All versions                                       |
 | **Key management**        | Application-layer JWK (dynamic)    | X.509 certificate (TLS layer)                      |
 | **Infrastructure**        | No TLS changes needed              | Requires TLS client certificate infrastructure     |
@@ -269,7 +279,7 @@ The middleware validates the `x5t#S256` value in the `cnf` claim against the SHA
 
 ## DPoP (Demonstrating Proof-of-Possession at the Application Layer)
 
-**Version:** >= 6.3 (Enterprise Edition)
+**Version:** >= 6.3 (Standard, Advanced, Custom; Enterprise legacy)
 
 DPoP binds an asymmetric key (stored as a JWK) to an access token via the `cnf` claim:
 
@@ -340,13 +350,9 @@ string jwk = JsonSerializer.Serialize(jsonWebKey);
 
 The `DPoPJsonWebKey` is a critical secret. If lost, tokens bound to it cannot be used. If leaked, the security benefits of DPoP are lost.
 
-### DPoP Client Settings Reference
+### DPoP Client Settings
 
-| Property             | Default                                 | Description                                     |
-| -------------------- | --------------------------------------- | ----------------------------------------------- |
-| `RequireDPoP`        | `false`                                 | Require DPoP for this client                    |
-| `DPoPValidationMode` | `DPoPTokenExpirationValidationMode.Iat` | Validate via client `iat` and/or server `nonce` |
-| `DPoPClockSkew`      | 5 minutes                               | Clock skew for `iat` claim validation           |
+`RequireDPoP` (default `false`), `DPoPValidationMode` (default `DPoPTokenExpirationValidationMode.Iat`; also supports the server nonce) and `DPoPClockSkew` (default 5 minutes). Full list: [Client model reference (v8)](https://docs.duendesoftware.com/identityserver/reference/v8/models/client/).
 
 ### Validating DPoP in APIs
 
@@ -386,35 +392,55 @@ DPoP replay detection is **on by default** and uses a **keyed `HybridCache`** (k
 
 #### `DPoPOptions` (per auth scheme: `Configure<DPoPOptions>("token", ...)`)
 
-| Option | Default | Notes |
-|--------|---------|-------|
-| `AllowBearerTokens` | `false` | `true` accepts Bearer and DPoP (migration period) |
-| `ProofTokenLifetime` | 5 s | Measured from `iat` and/or nonce |
-| `ProofTokenExpirationMode` | `IssuedAt` | `IssuedAt` (client clock, no extra round trip), `Nonce` (server-issued nonce; `401 use_dpop_nonce` + `DPoP-Nonce` header, client retries), `Both` |
-| `ProofTokenIssuedAtClockSkew` | 25 s | Client-supplied `iat` |
-| `ProofTokenNonceClockSkew` | 5 s | Skew between API instances |
-| `ProofTokenMaxLength` | 4000 | Rejects larger proofs |
-| `ProofTokenValidationParameters` | `dpop+jwt`; RS/PS/ES 256/384/512; no iss/aud/lifetime validation | Restrict `ValidAlgorithms` for FAPI |
-| `EnableReplayDetection` | `true` | `jti` cached for lifetime + skew |
+Key `DPoPOptions` (per auth scheme; full list in the [DPoP options reference](https://docs.duendesoftware.com/identityserver/apis/aspnetcore/dpop-options/)):
+
+- `AllowBearerTokens` (default `false`): `true` accepts Bearer and DPoP during migration.
+- `ProofTokenExpirationMode` (default `IssuedAt`): `IssuedAt` (client clock, no extra round trip), `Nonce` (server-issued nonce; `401 use_dpop_nonce` + `DPoP-Nonce` header, client retries), or `Both`.
+- `ProofTokenValidationParameters`: defaults to `dpop+jwt`, RS/PS/ES 256/384/512, no iss/aud/lifetime validation. Restrict `ValidAlgorithms` for FAPI.
+- `EnableReplayDetection` (default `true`): `jti` cached for lifetime + skew.
+- Other defaults: `ProofTokenLifetime` 5 s, `ProofTokenIssuedAtClockSkew` 25 s, `ProofTokenNonceClockSkew` 5 s, `ProofTokenMaxLength` 4000.
 
 Nonces are Data Protection based: share Data Protection keys across API instances or nonces from one instance are rejected by another. The package name is `Duende.AspNetCore.Authentication.JwtBearer` (capital N).
 
-### DPoP Validation Steps (handled by the library)
+### DPoP Validation Steps
 
-1. Validate the access token as normal
-2. Validate the DPoP proof token from the `DPoP` HTTP request header
-3. Ensure the authorization header uses the `DPoP` scheme
-4. Validate the JWT format of the proof token
-5. Verify the `cnf` claim matches between tokens
-6. Validate the HTTP method and URL match the request
-7. Detect replay attacks using distributed cache storage
-8. Manage nonce generation and validation
-9. Handle clock skew between systems
-10. Return appropriate error response headers when validation fails
+The library validates the access token, the `DPoP` proof (JWT format, `cnf` match, HTTP method/URL, replay via cache, nonce, clock skew) and requires the `DPoP` authorization scheme.
+
+## Private Key JWT Client Authentication (RFC 10070 Strict Audience, Assertion Lifetime)
+
+`private_key_jwt` (`Client.ClientSecrets` of type `X509CertificateBase64` or `JsonWebKey`, plus `AddJwtBearerClientAuthentication()`) is the recommended FAPI 2.0 client authentication method. The client sends the signed JWT in the `client_assertion` body field with `client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer`.
+
+### Strict Audience Validation
+
+[RFC 10070](https://www.rfc-editor.org/rfc/rfc10070.html) (successor of the RFC 7523bis draft) closes an audience-confusion gap: a client that trusts several authorization servers can be tricked by a malicious one into creating an assertion that another server accepts. Fix: bind each assertion to exactly one authorization server.
+
+- `aud` = the server's **issuer identifier** as the only value (from the discovery `issuer`), **not** the token endpoint URL. The same applies to assertions sent to the PAR endpoint.
+- Set the `typ` header to `client-authentication+jwt`.
+- Only applies to client authentication. `jwt-bearer` *grants* may still use the issuer or token endpoint as audience.
+
+```csharp
+// IdentityServer v8
+builder.Services.AddIdentityServer(opt =>
+{
+    opt.StrictClientAssertionAudienceValidation = true;   // default false
+    // v7 (preview option): opt.Preview.StrictClientAssertionAudienceValidation = true; (string aud only)
+});
+```
+
+Behavior in v8:
+
+- **Off (default):** legacy audiences accepted (issuer, issuer + `/connect/token`, also PAR/CIBA endpoint URLs), `aud` arrays accepted. **But** if the assertion sets `typ: client-authentication+jwt`, strict validation is applied to that token.
+- **On:** `aud` must be the issuer, as a string or a single-element array (multi-element arrays rejected), **and** the `typ` header must be `client-authentication+jwt` (RFC 10070 only *recommends* `typ`; strict mode *requires* it). A trailing-slash difference in the issuer is ignored in v8 strict mode, so don't rely on it.
+- Update clients to send issuer audience + `typ` *before* enabling the option.
+- FAPI 2.0 requires `aud` to be the issuer as a **string**; IdentityServer v8 strict mode also accepts a single-element array, so check that your clients send a string. Configuration alone does not make a deployment FAPI 2.0 compliant.
+
+### Maximum Assertion Lifetime (v8.1+)
+
+`IdentityServerOptions.MaxPrivateKeyJwtLifetime` (seconds, default `null` = no limit) rejects with `invalid_client` an assertion whose `exp` is more than that many seconds in the future (no clock skew added; `iat`/`nbf` not used). It also applies to API resource assertions at the introspection endpoint. `Client.MaxPrivateKeyJwtLifetime` overrides it per client (tighter *or* looser); API resources always use the global value. A value `<= 0` is invalid (global option throws when options are first resolved; client fails client validation). Custom `ISecretValidator`/`ISecretsListValidator` decorators must pass the `SecretValidationContext` through to the inner `ValidateAsync` overload, otherwise only the global limit applies.
 
 ## Pushed Authorization Requests (PAR)
 
-**Version:** >= 7.0 (Business and Enterprise Edition)
+**Version:** >= 7.0 (Lite, Standard, Advanced, Custom; Business/Enterprise legacy)
 
 PAR moves authorization parameters from the front channel (browser redirect URLs) to the back channel (direct HTTP POST), preventing parameter leakage and tampering.
 
@@ -472,9 +498,9 @@ builder.Services
     });
 ```
 
-### Disabling PAR (Starter Edition)
+### Disabling PAR (legacy Starter Edition)
 
-PAR requests are not processed in the Starter edition. Disable the endpoint to reflect this in discovery:
+PAR requests are not processed in the legacy Starter edition. Disable the endpoint to reflect this in discovery:
 
 ```csharp
 // Program.cs
@@ -484,16 +510,9 @@ builder.Services.AddIdentityServer(options =>
 });
 ```
 
-### PAR Configuration Reference
+### PAR Configuration
 
-| Property                                                  | Default    | Description                      |
-| --------------------------------------------------------- | ---------- | -------------------------------- |
-| `PushedAuthorization.Required`                            | `false`    | Require PAR globally             |
-| `PushedAuthorization.Lifetime`                            | `600` (seconds, `int`) | PAR request lifetime             |
-| `PushedAuthorization.AllowUnregisteredPushedRedirectUris` | `false`    | Allow unregistered redirect URIs |
-| `Client.RequirePushedAuthorization`                       | `false`    | Per-client PAR requirement       |
-| `Client.PushedAuthorizationLifetime`                      | `null`     | Per-client lifetime override     |
-| `Endpoints.EnablePushedAuthorizationEndpoint`             | `true`     | Enable/disable PAR endpoint      |
+Defaults: `PushedAuthorization.Required = false`, `PushedAuthorization.Lifetime = 600` (seconds, `int`), `AllowUnregisteredPushedRedirectUris = false`, `Client.RequirePushedAuthorization = false`, `Client.PushedAuthorizationLifetime = null` (per-client override), `Endpoints.EnablePushedAuthorizationEndpoint = true`. See [PAR](https://docs.duendesoftware.com/identityserver/tokens/par/).
 
 ## JWT Secured Authorization Requests (JAR)
 
@@ -562,27 +581,19 @@ idsvrBuilder.AddJwtRequestUriHttpClient(client =>
 
 ## FAPI 2.0 Compliance
 
-**Version:** >= 7.3 (Enterprise Edition)
+**Version:** >= 7.3 (conformance report requires the corresponding license entitlement; see pricing page)
 
 The FAPI 2.0 Security Profile is a set of OAuth security best practices for high-value scenarios (open banking, e-health, e-government).
 
 ### FAPI 2.0 Authorization Server Requirements Checklist
 
-| Requirement                                      | IdentityServer Status                  | Configuration Needed                                |
-| ------------------------------------------------ | -------------------------------------- | --------------------------------------------------- |
-| Distribute discovery metadata                    | Default behavior                       | None                                                |
-| Reject resource owner password grant             | Default behavior (when not configured) | None                                                |
-| Only support confidential clients                | Configure per-client                   | Set `RequireClientSecret = true`                    |
-| Only issue sender-constrained tokens             | Configure                              | Enable DPoP or mTLS                                 |
-| Authenticate via mTLS or `private_key_jwt`       | Configure                              | Set client secrets accordingly                      |
-| No open redirectors                              | Default behavior                       | None                                                |
-| Accept only issuer as `aud` in client assertions | Enable strict validation               | `StrictClientAssertionAudienceValidation`           |
-| No refresh token rotation (except extraordinary) | Configure                              | Set `RefreshTokenUsage = ReUse`                     |
-| DPoP server-provided nonce                       | Configure                              | Set `DPoPValidationMode`                            |
-| Authorization code max 60 seconds                | Configure                              | Set `AuthorizationCodeLifetime = 60`                |
-| JWT clock skew max 10 seconds future             | Configure                              | `JwtValidationClockSkew = TimeSpan.FromSeconds(10)` |
-| PAR required                                     | Configure per-client or globally       | Set `RequirePushedAuthorization = true` on client or `PushedAuthorization.Required = true` globally |
-| PKCE required                                    | Configure per-client                   | Set `RequirePkce = true` on client (strongly recommended) |
+Key points (full list: [FAPI 2.0 specification](https://docs.duendesoftware.com/identityserver/tokens/fapi-2-0-specification/)):
+
+- Discovery, no ROPC, no open redirectors: default behavior.
+- Confidential clients only (`RequireClientSecret = true`); sender-constrained tokens (DPoP or mTLS); `private_key_jwt` or mTLS client authentication.
+- Strict client assertion audience: `StrictClientAssertionAudienceValidation` (v8; `Preview.` in v7) plus `typ: client-authentication+jwt`.
+- `RefreshTokenUsage = ReUse`; DPoP server nonce (`DPoPValidationMode`); `AuthorizationCodeLifetime = 60`; `JwtValidationClockSkew = TimeSpan.FromSeconds(10)`.
+- PAR required (`RequirePushedAuthorization = true` on client or `PushedAuthorization.Required = true` globally); `RequirePkce = true`.
 
 ### FAPI 2.0 Server Setup
 
@@ -625,6 +636,9 @@ builder.Services.AddIdentityServer(opt =>
 
     // FAPI 2.0 clock skew requirement
     opt.JwtValidationClockSkew = TimeSpan.FromSeconds(10);
+
+    // Issuer as the only client assertion audience (RFC 10070)
+    opt.StrictClientAssertionAudienceValidation = true;   // v7: opt.Preview.StrictClientAssertionAudienceValidation
 });
 ```
 
@@ -687,19 +701,33 @@ Starting in v8.0, IdentityServer unconditionally uses HTTP 303 (See Other) redir
 
 Start with private key JWTs. mTLS is relatively challenging to maintain in production. Both are supported and FAPI 2.0 compliant.
 
+## Post-Quantum Token Signing (ML-DSA)
+
+IdentityServer 8.1 has **no built-in post-quantum signing**, but you can sign access tokens with ML-DSA (FIPS 204, JWT algorithms `ML-DSA-44/65/87` and JWK type `AKP` per RFC 9964) through extensibility points. Docs: https://docs.duendesoftware.com/identityserver/deployment/post-quantum-cryptography/ and the sample at https://docs.duendesoftware.com/identityserver/samples/tokens/#post-quantum-token-signing-ml-dsa
+
+- **Start with post-quantum TLS** (TLS 1.3 + hybrid key exchange such as `X25519MLKEM768` on proxies/load balancers): "harvest now, decrypt later" is the urgent risk; token signatures are short-lived.
+- Requirements: .NET 10+ `MLDsa` (experimental, `SYSLIB5006`), `Microsoft.IdentityModel.JsonWebTokens` 8.23+ (newer than what IdentityServer 8.1 references, so reference it in the host), Linux with OpenSSL 3.5+ or Windows CNG; macOS is unsupported. Check `MLDsa.IsSupported`.
+- Gaps to fill: automatic key management only creates RSA (`RS*`/`PS*`) and ECDSA (`ES*`) keys, so load ML-DSA keys as **static signing credentials** and rotate manually; the JWKS endpoint skips unknown key types and the JWK model lacks `pub` (override `DiscoveryResponseGenerator.CreateJwkDocumentAsync` and replace `IHttpResponseWriter<JsonWebKeysResult>`); `at_hash`/`c_hash`/`s_hash` aren't defined for ML-DSA (draft spec, unsupported), so keep ID tokens on a classical algorithm via `Client.AllowedIdentityTokenSigningAlgorithms`.
+- Configured signing credentials are preferred over automatic keys, so an ML-DSA credential becomes the default: restrict APIs that must stay classical with `ApiResource.AllowedAccessTokenSigningAlgorithms` (e.g. `RS256`), and ML-DSA APIs with `{ "ML-DSA-65" }`. One token can't serve APIs requiring different algorithms; request separate tokens (or use resource isolation).
+- SAML: the default `ISamlSigningService` throws on a non-RSA/X.509 credential; register a custom one before adding ML-DSA. SAML has no PQC standard yet.
+- Plan for size: an `ML-DSA-65` access token is ~4,800 chars (RS256 ~700): cookie (4 KB) and header (8 KB) limits, and raise `InputLengthRestrictions.IdTokenHint`/`LoginHintToken` (default 4000).
+- Test relying parties against a JWKS containing an `AKP` key first; some libraries throw on unknown key types. Reference tokens or authorization-code-flow ID tokens over PQ TLS are alternatives.
+
 ## Edition Requirements Summary
 
-| Feature                       | Starter | Business | Enterprise  |
-| ----------------------------- | ------- | -------- | ----------- |
-| Static key management         | Yes     | Yes      | Yes         |
-| Automatic key management      | No      | Yes      | Yes         |
-| PAR                           | No      | Yes      | Yes         |
-| DPoP                          | No      | No       | Yes         |
-| Resource isolation (RFC 8707) | No      | No       | Yes         |
-| FAPI 2.0 conformance report   | No      | No       | Yes (v8.0+) |
-| mTLS client authentication    | Yes     | Yes      | Yes         |
-| mTLS token binding            | Yes     | Yes      | Yes         |
-| JAR (signed requests)         | Yes     | Yes      | Yes         |
+| Feature                       | Lite | Standard | Advanced | Legacy editions                   |
+| ----------------------------- | ---- | -------- | -------- | --------------------------------- |
+| Static key management         | Yes  | Yes      | Yes      | All                               |
+| Automatic key management      | No   | Add-on   | Yes      | Business, Enterprise              |
+| PAR                           | Yes  | Yes      | Yes      | Business, Enterprise (not Starter)|
+| DPoP                          | No   | Yes      | Yes      | Enterprise                        |
+| Resource isolation (RFC 8707) | No   | Yes      | Yes      | Enterprise                        |
+| FAPI 2.0 conformance report   | See pricing page (runtime-validated entitlement, v8.0+) | | | |
+| mTLS client authentication    | Yes  | Yes      | Yes      | All                               |
+| mTLS token binding            | Yes  | Yes      | Yes      | All                               |
+| JAR (signed requests)         | No   | Yes      | Yes      | Enterprise                        |
+
+Editions are Lite, Standard, Advanced and Custom (plus the free Community Edition); Starter/Business/Enterprise are legacy editions still honored for long-term customers. Check the [pricing page](https://duendesoftware.com/products/identityserver) for current plan details.
 
 ## Common Pitfalls
 
@@ -717,4 +745,8 @@ Start with private key JWTs. mTLS is relatively challenging to maintain in produ
 
 7. **Forgetting to configure DPoP proof validation algorithms** - For FAPI 2.0, explicitly set `ProofTokenValidationParameters.ValidAlgorithms` on the API side. Without this, the API may accept weaker algorithms.
 
-8. **PAR not available in Starter edition** - PAR requests are rejected in the Starter edition. Disable the endpoint via `options.Endpoints.EnablePushedAuthorizationEndpoint = false` so discovery accurately reflects this.
+8. **PAR not available in legacy Starter edition** - PAR requests are not processed in the legacy Starter edition (all current editions support it). Disable the endpoint via `options.Endpoints.EnablePushedAuthorizationEndpoint = false` so discovery accurately reflects this.
+
+9. **Using the token endpoint URL as `aud` in client assertions** - RFC 10070 requires the issuer identifier as the only audience (and `typ: client-authentication+jwt`), for the PAR endpoint too. IdentityServer still accepts the legacy endpoint-URL audiences until strict validation applies (option enabled or `typ` header set), so move clients first, then enable `StrictClientAssertionAudienceValidation`.
+
+10. **Assuming FIPS mode is an IdentityServer setting** - There is none. IdentityServer has no cryptographic implementations of its own; FIPS 140-3 posture comes from the OS cryptographic module (CNG/OpenSSL/Apple) and your configuration. RSA keys >= 2048 bits (`KeyManagement.RsaKeySize`), `RS*`/`PS*`/`ES*` are FIPS 186-5 approved algorithms. See https://docs.duendesoftware.com/identityserver/deployment/fips-compliance/.

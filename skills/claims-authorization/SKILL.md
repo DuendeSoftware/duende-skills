@@ -6,6 +6,8 @@ invocable: false
 
 # Claims Transformation & Profile Service
 
+Docs: [Claims](https://docs.duendesoftware.com/identityserver/fundamentals/claims/) · [Profile service (v8 reference)](https://docs.duendesoftware.com/identityserver/reference/v8/services/profile-service/) · [Extension grants](https://docs.duendesoftware.com/identityserver/tokens/extension-grants/)
+
 ## When to Use This Skill
 
 - You are implementing or customizing `IProfileService` to control which claims are emitted into identity tokens, access tokens, or the userinfo endpoint.

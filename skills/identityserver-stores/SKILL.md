@@ -1,6 +1,6 @@
 ---
 name: identityserver-stores
-description: Implement and customize Duende IdentityServer stores including configuration store, operational store, and Entity Framework Core integration. Covers the opt-in Duende Storage provider (preview, see `identityserver-duende-storage`), migrations, custom store implementations, caching strategies, server-side sessions, signing key storage, token cleanup, and multi-tenant patterns.
+description: Implement and customize Duende IdentityServer stores including configuration store, operational store, and Entity Framework Core integration. Covers the opt-in Duende Storage provider (IdentityServer 8.1, see `identityserver-duende-storage`), migrations, custom store implementations, caching strategies, server-side sessions, signing key storage, token cleanup, and multi-tenant patterns.
 invocable: false
 ---
 
@@ -26,11 +26,11 @@ invocable: false
 
 **Consumed grants are soft-deleted, not immediately removed.** One-time-use grants (e.g., authorization codes, one-time refresh tokens) are marked with a `ConsumedTime` rather than deleted. This enables threat detection in custom `IRefreshTokenService` implementations. Do not confuse consumed with expired — the token cleanup service only removes records past their `Expiration`, not consumed ones (unless `RemoveConsumedTokens` is enabled).
 
-**Store interfaces are runtime contracts, not storage backends.** `IResourceStore`, `IClientStore` etc. define *how* IdentityServer loads data, not *where* it lives. Providers: Entity Framework Core (classic `ApiResources`/`ApiScopes`/`ApiResourceScopes` tables, fully supported), In-Memory, **Duende Storage (preview, opt-in alternative, versioned documents; it does *not* replace EF Core)**, and custom.
+**Store interfaces are runtime contracts, not storage backends.** `IResourceStore`, `IClientStore` etc. define *how* IdentityServer loads data, not *where* it lives. Providers: Entity Framework Core (classic `ApiResources`/`ApiScopes`/`ApiResourceScopes` tables, fully supported), In-Memory, **Duende Storage (8.1, opt-in alternative, versioned documents; it does *not* replace EF Core)**, and custom.
 
 **EF Core schema changes are your responsibility.** Duende does not ship automatic migration scripts or schema upgrade tooling. You own migration creation, application, and data migration between IdentityServer versions.
 
-Docs: https://docs.duendesoftware.com/identityserver/data
+Docs: [data overview](https://docs.duendesoftware.com/identityserver/data/), [configuration data](https://docs.duendesoftware.com/identityserver/data/configuration/), [operational data](https://docs.duendesoftware.com/identityserver/data/operational/), [EF Core provider](https://docs.duendesoftware.com/identityserver/data/providers/entityframework-core/), [store interface reference (v8)](https://docs.duendesoftware.com/identityserver/reference/v8/stores/), [database migrations](https://docs.duendesoftware.com/identityserver/deployment/database-migrations/)
 
 ---
 
@@ -106,7 +106,7 @@ The `Duende.IdentityServer.EntityFramework` NuGet package provides EF Core-backe
 
 ### Registering Both Stores
 
-> **IdentityServer 8.1 preview:** starting with 8.1.0-preview.4 the EF registrations are named `AddEntityFrameworkConfigurationStore` and `AddEntityFrameworkOperationalStore` so they can't be confused with Duende Storage's `AddConfigurationStorage`/`AddOperationalStorage`. `AddConfigurationStore`/`AddOperationalStore` still work but are `[Obsolete]`. Examples below use the classic names that work on all versions.
+> **IdentityServer 8.1:** the EF registrations are named `AddEntityFrameworkConfigurationStore` and `AddEntityFrameworkOperationalStore` so they can't be confused with Duende Storage's `AddConfigurationStorage`/`AddOperationalStorage`. `AddConfigurationStore`/`AddOperationalStore` still work but are `[Obsolete]`. Examples below use the classic names that work on all versions. **EF stores are not space-aware: registering them with `AddSpaces` fails at startup (`OptionsValidationException`); use Duende Storage for Spaces.** Run EF migrations in CI/CD per [database migrations](https://docs.duendesoftware.com/identityserver/deployment/database-migrations/).
 
 ```csharp
 // ✅ Correct: register both stores with explicit migration assembly
@@ -222,12 +222,7 @@ public static void InitializeDatabase(IApplicationBuilder app)
 
 ### Handling Schema Updates Across Versions
 
-When upgrading IdentityServer, always check the [upgrade guide](https://docs.duendesoftware.com/identityserver/upgrades/) for schema changes before applying the new package version:
-
-1. Review the changelog for any new columns or tables in `ConfigurationDbContext` or `PersistedGrantDbContext`.
-2. Scaffold a new EF migration: `dotnet ef migrations add UpgradeToV7x --context ConfigurationDbContext`.
-3. Review the generated migration SQL — especially for columns with `NOT NULL` constraints that require backfill.
-4. Apply to a staging environment and validate before production.
+When upgrading IdentityServer, check the [upgrade guides](https://docs.duendesoftware.com/identityserver/upgrades/) for schema changes before applying the new package, scaffold a new EF migration (`dotnet ef migrations add UpgradeToV8x --context ConfigurationDbContext`, same for `PersistedGrantDbContext`), review the generated SQL (watch `NOT NULL` columns needing backfill), and validate on staging first.
 
 ```csharp
 // ❌ Never auto-apply migrations in production startup without a health gate
@@ -355,34 +350,7 @@ builder.Services.AddIdentityServer()
 
 ### `IResourceStore`
 
-```csharp
-// ✅ Custom resource store — must implement all five query methods
-public sealed class DatabaseResourceStore : IResourceStore
-{
-    private readonly ResourceRepository _repo;
-
-    public DatabaseResourceStore(ResourceRepository repo) => _repo = repo;
-
-    public Task<IEnumerable<IdentityResource>> FindIdentityResourcesByScopeNameAsync(
-        IEnumerable<string> scopeNames, CancellationToken ct = default)
-        => _repo.GetIdentityResourcesAsync(scopeNames);
-
-    public Task<IEnumerable<ApiScope>> FindApiScopesByNameAsync(
-        IEnumerable<string> scopeNames, CancellationToken ct = default)
-        => _repo.GetApiScopesAsync(scopeNames);
-
-    public Task<IEnumerable<ApiResource>> FindApiResourcesByScopeNameAsync(
-        IEnumerable<string> scopeNames, CancellationToken ct = default)
-        => _repo.GetApiResourcesByScopeAsync(scopeNames);
-
-    public Task<IEnumerable<ApiResource>> FindApiResourcesByNameAsync(
-        IEnumerable<string> apiResourceNames, CancellationToken ct = default)
-        => _repo.GetApiResourcesByNameAsync(apiResourceNames);
-
-    public Task<Resources> GetAllResourcesAsync(CancellationToken ct = default)
-        => _repo.GetAllAsync();
-}
-```
+A custom resource store must implement all five query methods (`FindIdentityResourcesByScopeNameAsync`, `FindApiScopesByNameAsync`, `FindApiResourcesByScopeNameAsync`, `FindApiResourcesByNameAsync`, `GetAllResourcesAsync`), each taking `IEnumerable<string>`/none plus `CancellationToken ct = default` in v8. Register with `.AddResourceStore<T>()`. Interface reference: [resource store (v8)](https://docs.duendesoftware.com/identityserver/reference/v8/stores/resource-store/).
 
 ### `IPersistedGrantStore`
 
@@ -458,6 +426,8 @@ builder.Services.AddIdentityServer()
 
 ### Custom `IServerSideSessionStore`
 
+In 8.1 `UpdateSessionAsync` returns `Task<bool>` and `ServerSideSession` gains an `int Version`: atomically compare `session.Version` with the stored one, save, increment and return `true`; return `false` (don't write or recreate) if the version changed or the session was removed. `Version == 0` disables the check. The EF operational store adds a non-null `Version` column (default 1) to `ServerSideSessions`. `QueryResult<T>` gains `PreviousToken`; `HasPrevResults` is `HasPreviousResults`.
+
 ```csharp
 // ✅ Custom server-side session store
 builder.Services.AddIdentityServer()
@@ -479,63 +449,7 @@ Session records accumulate over time. Token cleanup (`EnableTokenCleanup`) remov
 
 ## Signing Key Store
 
-Duende IdentityServer's automatic key management feature dynamically creates and rotates signing keys. Keys must be persisted across restarts and shared across nodes.
-
-### Default: File System
-
-The default `ISigningKeyStore` persists keys to the file system. This is suitable for single-node deployments only:
-
-```csharp
-// ✅ File system key store (default) — single node only
-builder.Services.AddIdentityServer()
-    .AddDeveloperSigningCredential(); // development only
-
-// For production single-node: nothing extra needed; file system is the default
-```
-
-### EF Core Key Store
-
-`AddOperationalStore()` automatically registers `ISigningKeyStore` against `PersistedGrantDbContext`:
-
-```csharp
-// ✅ EF-backed signing key store — required for multi-node deployments
-builder.Services.AddIdentityServer()
-    .AddOperationalStore(options =>
-    {
-        options.ConfigureDbContext = b =>
-            b.UseSqlServer(connectionString, sql =>
-                sql.MigrationsAssembly(migrationsAssembly));
-    });
-// ISigningKeyStore is now backed by PersistedGrantDbContext
-```
-
-### Custom `ISigningKeyStore`
-
-```csharp
-// ✅ Register a custom signing key store
-builder.Services.AddIdentityServer()
-    .AddSigningKeyStore<YourCustomSigningKeyStore>();
-```
-
-The `ISigningKeyStore` interface has three methods (CancellationToken parameters are v8+ only — see version note above):
-- `LoadKeysAsync(CancellationToken ct)` — returns all `SerializedKey` records; called on startup and periodically
-- `StoreKeyAsync(SerializedKey key, CancellationToken ct)` — persists a newly created key
-- `DeleteKeyAsync(string id, CancellationToken ct)` — removes a retired key
-
-### Data Protection Considerations
-
-The `Data` property of `SerializedKey` may be encrypted via ASP.NET Core Data Protection (check `DataProtected == true`). When implementing a custom store:
-
-- **Do not re-encrypt** data returned from `LoadKeysAsync` — IdentityServer decrypts it internally.
-- **Ensure Data Protection keys are shared** across all nodes in a multi-node deployment. If node A encrypts a signing key and node B cannot decrypt it, token signing will fail.
-- Store Data Protection keys in a shared location (Azure Blob, SQL, Redis) and protect them with a shared certificate or key vault key.
-
-```csharp
-// ✅ Share Data Protection keys across nodes (Azure Blob + Key Vault example)
-builder.Services.AddDataProtection()
-    .PersistKeysToAzureBlobStorage(/* blob container */)
-    .ProtectKeysWithAzureKeyVault(/* key vault key id */);
-```
+IdentityServer persists automatic-management signing keys through `ISigningKeyStore`: file system by default (`~/keys`), EF Core via `AddOperationalStore` (`SigningKeys` table), or a custom `ISigningKeyStore`. Keys at rest are protected with ASP.NET Core Data Protection, so multi-node deployments need a shared key ring. In Spaces, a custom store must partition keys per space itself. See [docs/signing-key-store.md](docs/signing-key-store.md) for the default file store, EF key store, custom implementation and Data Protection details.
 
 ---
 
@@ -568,16 +482,7 @@ builder.Services.AddIdentityServer()
 
 ### OperationalStoreOptions Reference
 
-| Option                      | Type                              | Default | Description                                                                  |
-| --------------------------- | --------------------------------- | ------- | ---------------------------------------------------------------------------- |
-| `ConfigureDbContext`        | `Action<DbContextOptionsBuilder>` | —       | Configure the `PersistedGrantDbContext`                                      |
-| `DefaultSchema`             | `string`                          | —       | Default database schema for operational tables                               |
-| `EnableTokenCleanup`        | `bool`                            | `false` | Enable automatic cleanup of expired grants and pushed authorization requests |
-| `RemoveConsumedTokens`      | `bool`                            | `false` | Also remove consumed grants during cleanup (added >= 5.1)                    |
-| `TokenCleanupInterval`      | `int`                             | `3600`  | Cleanup interval in seconds                                                  |
-| `TokenCleanupBatchSize`     | `int`                             | `100`   | Number of expired tokens removed per cleanup cycle                           |
-| `ConsumedTokenCleanupDelay` | `int`                             | `0`     | Seconds to wait after consumption before cleaning up (added >= 6.3)          |
-| `FuzzTokenCleanupStart`     | `bool`                            | `true`  | Randomize first cleanup run to avoid multi-instance conflicts (added >= 7.0) |
+Full option list: [EF Core provider docs](https://docs.duendesoftware.com/identityserver/data/providers/entityframework-core/). Key defaults: `EnableTokenCleanup` `false`; `TokenCleanupInterval` `3600` (seconds); `TokenCleanupBatchSize` `100` (expired tokens removed per cycle); `RemoveConsumedTokens` `false`; `ConsumedTokenCleanupDelay` `0` (seconds after consumption, >= 6.3); `FuzzTokenCleanupStart` `true` (>= 7.0); `DefaultSchema` unset; `ConfigureDbContext` is required.
 
 ### What Token Cleanup Removes
 
@@ -656,97 +561,16 @@ This service abstracts and aggregates different grant types (authorization codes
 
 ---
 
-## Duende Storage (preview) and Spaces
+## Duende Storage and Spaces
 
 Duende Storage is an opt-in relational persistence layer (SQL Server, PostgreSQL, Oracle, SQLite) with configuration admin APIs, data extension schemas and storage pools. Migrating from EF Core is a planned data transfer, not an in-place upgrade (no automated tool). See `identityserver-duende-storage`. For built-in multi-tenancy (isolated config + operational data per tenant, per-space issuer) see `identityserver-spaces`.
 
+In-memory stores: with `AddSpaces()` and no `AddOperationalStorage()`, built-in in-memory operational stores are partitioned per space (only when created via DI; parameterless-constructed instances share one partition).
+
 ## Multi-Tenant Patterns
 
-> For a managed multi-tenant model prefer **Spaces** (`identityserver-spaces`, requires Duende Storage). The patterns below are for hand-rolled tenancy on EF Core/custom stores. Multi-Issuer alone only varies `iss`; it does not separate data.
+For managed multi-tenancy prefer **Spaces** (`identityserver-spaces`, requires Duende Storage); Multi-Issuer alone only varies `iss` and does not separate data. For hand-rolled tenancy on EF Core/custom stores, two models exist: a shared database with application-layer `TenantId` scoping (recommended for most cases, including a tenant-aware `IClientStore`) and database-per-tenant with a per-tenant `DbContext` factory. See [docs/multi-tenant-patterns.md](docs/multi-tenant-patterns.md) for code.
 
-Multi-tenant IdentityServer deployments require careful consideration of store boundaries.
-
-### Shared Database (Recommended for Most Cases)
-
-A single `ConfigurationDbContext` and `PersistedGrantDbContext` shared across all tenants. Tenant isolation is enforced at the application layer by scoping queries to a `TenantId` column.
-
-```csharp
-// ✅ Shared database with tenant-scoped custom stores
-public sealed class TenantAwareClientStore : IClientStore
-{
-    private readonly AppDbContext _db;
-    private readonly ITenantContext _tenantContext;
-
-    public TenantAwareClientStore(AppDbContext db, ITenantContext tenantContext)
-    {
-        _db = db;
-        _tenantContext = tenantContext;
-    }
-
-    public async Task<Client?> FindClientByIdAsync(string clientId)
-    {
-        var entity = await _db.Clients
-            .Where(c => c.TenantId == _tenantContext.TenantId && c.ClientId == clientId)
-            .FirstOrDefaultAsync();
-        return entity?.ToIdentityServerClient();
-    }
-}
-```
-
-### Database-per-Tenant
-
-Each tenant gets its own connection string and EF `DbContext` instance. This provides the strongest data isolation, is appropriate for compliance requirements (GDPR data residency, SOC2 segmentation), and simplifies tenant offboarding.
-
-```csharp
-// ✅ Database-per-tenant using a factory pattern for the DbContext
-builder.Services.AddIdentityServer()
-    .AddClientStore<TenantRoutingClientStore>();
-
-public sealed class TenantRoutingClientStore : IClientStore
-{
-    private readonly IDbContextFactory<ConfigurationDbContext> _factory;
-    private readonly ITenantConnectionStringProvider _connectionStrings;
-    private readonly ITenantContext _tenantContext;
-
-    public TenantRoutingClientStore(
-        IDbContextFactory<ConfigurationDbContext> factory,
-        ITenantConnectionStringProvider connectionStrings,
-        ITenantContext tenantContext)
-    {
-        _factory = factory;
-        _connectionStrings = connectionStrings;
-        _tenantContext = tenantContext;
-    }
-
-    public async Task<Client?> FindClientByIdAsync(string clientId)
-    {
-        var connStr = await _connectionStrings.GetAsync(_tenantContext.TenantId);
-        var options = new DbContextOptionsBuilder<ConfigurationDbContext>()
-            .UseSqlServer(connStr)
-            .Options;
-
-        await using var ctx = new ConfigurationDbContext(options, new ConfigurationStoreOptions());
-        var entity = await ctx.Clients
-            .Include(c => c.AllowedScopes)
-            .Include(c => c.RedirectUris)
-            .FirstOrDefaultAsync(c => c.ClientId == clientId);
-
-        return entity?.ToModel();
-    }
-}
-```
-
-```csharp
-// ❌ Avoid: sharing PersistedGrantDbContext across tenants without tenant isolation
-// A token issued for tenant A can be looked up by tenant B's store — a security boundary violation
-builder.Services.AddOperationalStore(options =>
-{
-    options.ConfigureDbContext = b => b.UseSqlServer(sharedConnectionString);
-    // No tenant filtering applied — all tenants share the same grant store
-});
-```
-
----
 
 ## Store Implementation Decision Matrix
 
@@ -757,9 +581,20 @@ builder.Services.AddOperationalStore(options =>
 | Production with relational database            | EF Core stores with `AddConfigurationStoreCache()` |
 | High-traffic production                        | EF Core stores + caching + tuned cleanup intervals |
 | Non-relational database (Redis, Cosmos, etc.)  | Custom store implementations                       |
-| SaaS with dynamic configuration                | EF Core or custom stores with API for management, or Duende Storage with `IClientAdmin` etc. (preview) |
-| Admin APIs + schema-validated custom properties | Duende Storage (preview)                           |
-| Isolated tenants in one deployment             | Duende Storage + Spaces (preview)                  |
+| SaaS with dynamic configuration                | EF Core or custom stores with API for management, or Duende Storage with `IClientAdmin` etc. |
+| Admin APIs + schema-validated custom properties | Duende Storage                                     |
+| Isolated tenants in one deployment             | Duende Storage + Spaces                            |
+
+---
+
+## Sub-Documents
+
+Load these sub-documents when the user's question specifically targets one of these areas:
+
+| Document | Description | When to Load |
+|----------|-------------|--------------|
+| [docs/signing-key-store.md](docs/signing-key-store.md) | Default file system key store, EF Core key store, custom `ISigningKeyStore`, Data Protection | signing keys, `ISigningKeyStore`, key ring, key storage |
+| [docs/multi-tenant-patterns.md](docs/multi-tenant-patterns.md) | Shared-database and database-per-tenant patterns, tenant-aware stores | multi-tenant, `TenantId`, tenant-aware `IClientStore`, database per tenant |
 
 ---
 
@@ -785,17 +620,11 @@ builder.Services.AddOperationalStore(options =>
 
 ## Resources
 
-- [Data Stores & Persistence overview](https://docs.duendesoftware.com/identityserver/data/) — authoritative top-level docs
-- [Configuration Data](https://docs.duendesoftware.com/identityserver/data/configuration/) — store interfaces, custom registration, caching, in-memory stores
-- [Operational Data](https://docs.duendesoftware.com/identityserver/data/operational/) — grants, signing keys, server-side sessions, custom store registration
-- [EF Core Integration](https://docs.duendesoftware.com/identityserver/data/ef/) — `AddConfigurationStore`, `AddOperationalStore`, `OperationalStoreOptions`, schema options, token cleanup options
-- [EF Quickstart](https://docs.duendesoftware.com/identityserver/quickstarts/4-entity-framework/) — end-to-end walkthrough including migration creation
-- [ISigningKeyStore reference](https://docs.duendesoftware.com/identityserver/reference/stores/signing-key-store/)
-- [IServerSideSessionStore reference](https://docs.duendesoftware.com/identityserver/reference/stores/server-side-sessions/)
-- [IPersistedGrantStore reference](https://docs.duendesoftware.com/identityserver/reference/stores/persisted-grant-store/)
-- [Key Management fundamentals](https://docs.duendesoftware.com/identityserver/fundamentals/key-management/)
-- [Server-Side Sessions overview](https://docs.duendesoftware.com/identityserver/ui/server-side-sessions/)
-- [Duende EF migrations sample](https://github.com/DuendeSoftware/products/tree/main/identity-server/migrations/IdentityServerDb) — reference SQL Server migration project maintained by Duende
-- Related skill: `identityserver-configuration` — client and resource model configuration
-- Related skill: `efcore-patterns` — EF Core best practices applicable to `ConfigurationDbContext` and `PersistedGrantDbContext`
-- Related skill: `database-performance` — indexing, query optimization for high-write operational tables
+- [Data Stores & Persistence overview](https://docs.duendesoftware.com/identityserver/data/)
+- [Configuration Data](https://docs.duendesoftware.com/identityserver/data/configuration/) and [Operational Data](https://docs.duendesoftware.com/identityserver/data/operational/): store interfaces, custom registration, caching, in-memory stores
+- [EF Core provider](https://docs.duendesoftware.com/identityserver/data/providers/entityframework-core/): `AddConfigurationStore`, `AddOperationalStore`, options, schemas, cleanup
+- [EF Quickstart](https://docs.duendesoftware.com/identityserver/quickstarts/4-entity-framework/)
+- Store references (v8): [index](https://docs.duendesoftware.com/identityserver/reference/v8/stores/), [signing key store](https://docs.duendesoftware.com/identityserver/reference/v8/stores/signing-key-store/), [server-side sessions store](https://docs.duendesoftware.com/identityserver/reference/v8/stores/server-side-sessions/), [persisted grant store](https://docs.duendesoftware.com/identityserver/reference/v8/stores/persisted-grant-store/)
+- [Key Management](https://docs.duendesoftware.com/identityserver/fundamentals/key-management/), [Server-Side Sessions](https://docs.duendesoftware.com/identityserver/ui/server-side-sessions/)
+- [Duende EF migrations sample](https://github.com/DuendeSoftware/products/tree/main/identity-server/migrations/IdentityServerDb)
+- Related skills: `identityserver-configuration`, `efcore-patterns`, `database-performance`

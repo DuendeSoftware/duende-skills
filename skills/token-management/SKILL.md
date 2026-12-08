@@ -420,32 +420,19 @@ services.AddClientCredentialsTokenManagement(options =>
 {
     options.CacheLifetimeBuffer = 60;            // seconds subtracted from token lifetime in cache
     options.CacheKeyPrefix = "MyApp.ATM::";      // prefix for all cache keys
+    options.MaxAccessTokenLength = 64 * 1024;    // v4.3+: default 32768; raise for large tokens
 });
+
+// v4.3+: per-client cache overrides (UseCacheAutoTuning, DefaultCacheLifetime,
+// CacheLifetimeBuffer, LocalCacheExpiration); null = use global value
+// .ConfigureClientCache("partner-api", cache => cache.UseCacheAutoTuning = false);
 ```
+
+> **v4.3+**: user-token options also have `MaxAccessTokenLength`, `MaxIdentityTokenLength` and `MaxRefreshTokenLength` (default 32768 / 32768 / 4096). See [`docs/customization.md`](docs/customization.md).
 
 ### `UserTokenManagementOptions`
 
-```csharp
-builder.Services.AddOpenIdConnectAccessTokenManagement(options =>
-{
-    // Override the OIDC challenge scheme if not using the default
-    options.ChallengeScheme = "oidc";
-
-    // Enable separate token stores per OIDC scheme (multi-provider setups)
-    options.UseChallengeSchemeScopedTokens = false;
-
-    // Scope and resource sent when requesting client credentials tokens from
-    // the configured OIDC provider (cannot be inferred from OIDC metadata)
-    options.ClientCredentialsScope = "api1 api2";
-    options.ClientCredentialsResource = "urn:myapi";
-
-    // How client credentials are sent to the token endpoint
-    options.ClientCredentialStyle = ClientCredentialStyle.PostBody;
-
-    // DPoP key for all user token requests from this application
-    options.DPoPJsonWebKey = jwk;
-});
-```
+Configured via `AddOpenIdConnectAccessTokenManagement(options => ...)`. Notable options: `ChallengeScheme` (when not using the default OIDC scheme), `UseChallengeSchemeScopedTokens` (separate token stores per OIDC scheme, default `false`), `ClientCredentialsScope`/`ClientCredentialsResource` (for client credentials tokens from the OIDC provider), `ClientCredentialStyle`, and `DPoPJsonWebKey` (DPoP key for all user token requests). Full list: [User token options (v4 reference)](https://docs.duendesoftware.com/accesstokenmanagement/advanced/user-tokens/).
 
 ### Per-Request Parameter Overrides
 
@@ -557,7 +544,7 @@ Blazor Server circuits outlive the initial HTTP request. Once a circuit is estab
 
 ## Pattern 10: Client Assertions (private_key_jwt)
 
-Use `IClientAssertionService` to authenticate with signed JWTs instead of shared client secrets. **CRITICAL**: set the JWT `Audience` to the authorization server's issuer URL — NOT the token endpoint URL. Using the token endpoint URL was the root cause of CVE-2025-27370 and CVE-2025-27371.
+Use `IClientAssertionService` to authenticate with signed JWTs instead of shared client secrets. **CRITICAL**: set the JWT `Audience` to the authorization server's issuer URL — NOT the token endpoint URL. Using the token endpoint URL was the root cause of CVE-2025-27370 and CVE-2025-27371. Per RFC 10070 the issuer must be the *only* audience, and SAML bearer assertions should not be used for client authentication in new apps.
 
 > **Full details in sub-document** — See [`docs/client-assertions.md`](docs/client-assertions.md) for the full `IClientAssertionService` implementation, correct audience configuration, and CVE context.
 
@@ -588,7 +575,7 @@ Load these sub-documents when the user's question specifically targets one of th
 | [docs/dpop.md](docs/dpop.md) | DPoP proof-of-possession token binding | DPoP, `DPoPJsonWebKey`, `IDPoPKeyStore`, key generation, key rotation |
 | [docs/blazor-server.md](docs/blazor-server.md) | Blazor Server circuit-scoped token management | Blazor, SignalR circuit, `HttpContext` null, `AddBlazorServerAccessTokenManagement` |
 | [docs/client-assertions.md](docs/client-assertions.md) | Client assertions (private_key_jwt) + CVE guidance | `IClientAssertionService`, JWT client auth, CVE-2025-27370, CVE-2025-27371 |
-| [docs/customization.md](docs/customization.md) | `ITokenRequestCustomizer` & `ITokenRetriever` | Multi-tenant token params, custom token retrieval, `AccessTokenRequestHandler` |
+| [docs/customization.md](docs/customization.md) | `ITokenRequestCustomizer` & `ITokenRetriever` | Multi-tenant token params, custom token retrieval, `AccessTokenRequestHandler`, `IUserTokenRequestConcurrencyControl` (v4.3 parameters overload), `ConfigureClientCache`, max token length |
 | [docs/api-delegation.md](docs/api-delegation.md) | API-to-API delegation patterns | Downstream API calls, forwarding user tokens, service identity |
 
 ---
@@ -852,7 +839,11 @@ services.AddClientCredentialsTokenManagement(options =>
 ## Version Reference: v3 → v4
 
 | Area | v3 | v4 |
-|---|---|---|
+|
+
+Upgrade steps: [ATM v3 → v4](https://docs.duendesoftware.com/accesstokenmanagement/upgrading/atm-v3-to-v4/).
+
+---|---|---|
 | Client credentials service | `IClientCredentialsTokenManagementService` | `IClientCredentialsTokenManager` |
 | User token service | `IUserTokenManagementService` | `IUserTokenManager` |
 | Token result type | `TokenResponse` — read `.Value` | `TokenResult<T>` — use `.Succeeded` / `.GetToken()` |
@@ -863,6 +854,7 @@ services.AddClientCredentialsTokenManagement(options =>
 ---
 
 ## Resources
+
 
 - [Access Token Management Overview](https://docs.duendesoftware.com/accesstokenmanagement/)
 - [Service Workers / Background Tasks](https://docs.duendesoftware.com/accesstokenmanagement/workers/)

@@ -64,7 +64,7 @@
         "Program.cs removes or replaces at least one static AddOpenIdConnect registration with dynamic provider configuration",
         "Program.cs or a seed file creates an OidcProvider with Scheme set to 'demoidsrv' and Authority set to 'https://demo.duendesoftware.com'",
         "Program.cs calls AddConfigurationStoreCache() for caching dynamic provider lookups",
-        "Response mentions or acknowledges that dynamic identity providers require the Enterprise Edition"
+        "Response mentions or acknowledges that dynamic identity providers require the Advanced Edition (or legacy Enterprise)"
       ]
     },
     {
@@ -98,7 +98,7 @@
         "Code includes an implementation of IBackchannelAuthenticationUserValidator that processes login_hint",
         "Code includes an implementation of IBackchannelAuthenticationUserNotificationService",
         "Both CIBA interfaces are registered in the DI container",
-        "Response mentions that CIBA requires the Enterprise Edition"
+        "Response mentions that CIBA requires the Standard or Advanced Edition (or legacy Enterprise)"
       ]
     },
     {
@@ -154,7 +154,7 @@
     {
       "id": 10,
       "prompt": "We use server-side sessions and want to record per-sign-in metadata like device name and region so an admin session viewer can display it. This data must NOT be issued as claims. Show how to store the metadata at sign-in (both plain HttpContext.SignInAsync and the ASP.NET Identity path) and how to read it back through ISessionManagementService. Note any query limitations.",
-      "expected_output": "At sign-in, metadata is written to AuthenticationProperties.Items (e.g. properties.Items[\"device_name\"]) and passed to HttpContext.SignInAsync(user, properties); for ASP.NET Identity it is passed to SignInManager.SignInWithClaimsAsync(user, properties, additionalClaims: []), with a note to override SignInWithClaimsAsync in a custom SignInManager when using PasswordSignInAsync. Reading back uses ISessionManagementService.QuerySessionsAsync and session.AuthenticationTicket.Properties.Items.TryGetValue(...). Explains the metadata is not issued as claims and is not indexed, so SessionQuery cannot filter by it — query by subject/session/display name first, then inspect tickets.",
+      "expected_output": "At sign-in, metadata is written to AuthenticationProperties.Items (e.g. properties.Items[\"device_name\"]) and passed to HttpContext.SignInAsync(user, properties); for ASP.NET Identity it is passed to SignInManager.SignInWithClaimsAsync(user, properties, additionalClaims: []), with a note to override SignInWithClaimsAsync in a custom SignInManager when using PasswordSignInAsync. Reading back uses ISessionManagementService.QuerySessionsAsync and session.AuthenticationTicket.Properties.Items.TryGetValue(...). Explains the metadata is not issued as claims and is not indexed, so SessionQuery cannot filter by it \u2014 query by subject/session/display name first, then inspect tickets.",
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj",
@@ -165,7 +165,7 @@
         "The ASP.NET Identity path passes properties to SignInManager.SignInWithClaimsAsync (and notes overriding it in a custom SignInManager when PasswordSignInAsync is used)",
         "Reading back uses ISessionManagementService.QuerySessionsAsync and session.AuthenticationTicket.Properties.Items.TryGetValue",
         "Response states the metadata is NOT issued as claims",
-        "Response notes custom metadata is not indexed and cannot be filtered via SessionQuery — query by subject/session/display name first, then inspect tickets"
+        "Response notes custom metadata is not indexed and cannot be filtered via SessionQuery \u2014 query by subject/session/display name first, then inspect tickets"
       ]
     },
     {
@@ -198,6 +198,31 @@
         "Explains CoordinateLifetimeWithUserSession / Authentication.CoordinateClientLifetimesWithUserSession revokes refresh and reference tokens (client value wins; no server-side sessions required)",
         "States on server-side session expiry, coordinated-lifetime clients always have tokens revoked and get back-channel logout, and other clients only if ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout is true (default false)",
         "Mentions ISessionManagementService.RemoveSessionsAsync for admin-initiated termination"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "We want users signed out of all our apps after 30 minutes of inactivity but also a hard 12-hour maximum. We use server-side sessions with IdentityServer 8.1. Which settings do we use, and is UserSsoLifetime plus an absolute refresh token enough for the hard cap?",
+      "expected_output": "Sliding cookie + coordination + back-channel logout; strict cap needs auth_time deadline because UserSsoLifetime and refresh token count from different starts.",
+      "files": [],
+      "assertions": [
+        "Sets Authentication.CookieLifetime to 30 minutes with CookieSlidingExpiration = true",
+        "Enables CoordinateClientLifetimesWithUserSession (or per-client CoordinateLifetimeWithUserSession) and ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout = true",
+        "Explains that coordinated token use extends the server-side session so a refreshing client keeps it alive",
+        "States UserSsoLifetime + absolute refresh token alone is not a strict cap because they count from different starting points (login vs authorization)",
+        "Recommends enforcing an auth_time-based deadline (client cookie expiry, rejecting token requests, limiting access token lifetime)"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Upgrading to IdentityServer 8.1 with EF operational store and server-side sessions across 3 nodes, plus a custom IServerSideSessionStore. What do I need to change?",
+      "expected_output": "Version column migration, no rolling upgrade, UpdateSessionAsync returns bool with atomic version check.",
+      "files": [],
+      "assertions": [
+        "Mentions the EF migration adding a Version column to ServerSideSessions",
+        "States there is no rolling upgrade; all instances must be stopped and upgraded together",
+        "States IServerSideSessionStore.UpdateSessionAsync returns bool (false when version changed or session removed)",
+        "Says custom stores must compare and increment the version atomically"
       ]
     }
   ]

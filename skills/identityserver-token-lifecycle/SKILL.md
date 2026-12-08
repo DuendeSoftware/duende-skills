@@ -17,7 +17,15 @@ invocable: false
 - Issuing internal tokens from extensibility code via `IIdentityServerTools`
 - Understanding identity tokens vs access tokens and their intended audiences
 
-Docs: https://docs.duendesoftware.com/identityserver/tokens
+Docs:
+- Tokens overview: https://docs.duendesoftware.com/identityserver/tokens/
+- Refresh tokens: https://docs.duendesoftware.com/identityserver/tokens/refresh/
+- Extension grants / token exchange: https://docs.duendesoftware.com/identityserver/tokens/extension-grants/
+- Internal tokens: https://docs.duendesoftware.com/identityserver/tokens/internal/
+- Issuer: https://docs.duendesoftware.com/identityserver/tokens/issuer/
+- Client model reference (v8): https://docs.duendesoftware.com/identityserver/reference/v8/models/client/
+- Profile service (v8): https://docs.duendesoftware.com/identityserver/reference/v8/services/profile-service/
+- Claims: https://docs.duendesoftware.com/identityserver/fundamentals/claims/
 
 ## Token Types Overview
 
@@ -37,51 +45,13 @@ Duende IdentityServer issues three primary token types:
 
 ## Identity Tokens
 
-Identity tokens are JWTs that describe "what happened at the token service". They contain:
-
-- `iss` — the issuer (your IdentityServer URL)
-- `sub` — the authenticated user's unique identifier
-- `aud` — the client that requested authentication
-- `auth_time` — when the user authenticated
-- `amr` — authentication method (e.g., `pwd`)
-- `idp` — identity provider used (e.g., `local`)
-- `sid` — the session ID
-- `nonce` — ensures the token is consumed only once at the client
-
-```json
-{
-  "iss": "https://localhost:5001",
-  "nbf": 1609932802,
-  "iat": 1609932802,
-  "exp": 1609933102,
-  "aud": "web_app",
-  "amr": ["pwd"],
-  "nonce": "63745529591...I3ZTIyOTZmZTNj",
-  "sid": "F6E6F2EDE86EB8731EF609A4FE40ED89",
-  "auth_time": 1609932794,
-  "idp": "local",
-  "sub": "88421113",
-  "name": "Bob"
-}
-```
+Identity tokens are JWTs that describe what happened at the token service (`iss`, `sub`, `aud`, `auth_time`, `amr`, `idp`, `sid`, `nonce`). The `aud` is always the requesting client.
 
 ## Access Tokens: JWT vs Reference
 
 ### JWT Access Tokens
 
-All claims are embedded in the token. The API validates the token by checking the signature using the issuer's public keys (from the JWKS endpoint). JWTs **cannot be revoked** before their expiration — the only invalidation mechanism is waiting for `exp`.
-
-```json
-{
-  "iss": "https://localhost:5001",
-  "exp": 1609936401,
-  "aud": "urn:resource1",
-  "scope": "openid resource1.scope1 offline_access",
-  "client_id": "web_app",
-  "sub": "88421113",
-  "jti": "2C56A356A306E64AFC7D2C6399E23A17"
-}
-```
+All claims are embedded in the token. The API validates the signature using the issuer's public keys (JWKS endpoint). JWTs **cannot be revoked** before their expiration — the only invalidation mechanism is waiting for `exp`.
 
 ### Reference Access Tokens
 
@@ -138,31 +108,7 @@ The client must:
 1. Have `AllowOfflineAccess = true` on its configuration
 2. Request the `offline_access` scope in the authorize request
 
-```
-POST /connect/token
-Content-Type: application/x-www-form-urlencoded
-
-    client_id=client&
-    client_secret=secret&
-    grant_type=refresh_token&
-    refresh_token=hdh922
-```
-
-Using Duende.IdentityModel:
-
-```csharp
-using Duende.IdentityModel.Client;
-
-var client = new HttpClient();
-
-var response = await client.RequestRefreshTokenAsync(new RefreshTokenRequest
-{
-    Address = TokenEndpoint,
-    ClientId = "client",
-    ClientSecret = "secret",
-    RefreshToken = "..."
-});
-```
+Redeem with `grant_type=refresh_token` at the token endpoint, or `RequestRefreshTokenAsync(new RefreshTokenRequest { Address, ClientId, ClientSecret, RefreshToken })` from Duende.IdentityModel.
 
 ### Refresh Token Lifetime Settings
 
@@ -213,7 +159,9 @@ builder.Services.TryAddTransient<IRefreshTokenService, ResilientRefreshTokenServ
 
 ### Replay Detection
 
-If a consumed refresh token is reused, it could indicate a replay attack. You can extend `AcceptConsumedTokenAsync` to revoke all access for the user/client:
+If a consumed refresh token is reused, it could indicate a replay attack. Replay detection is intended for **public clients whose refresh tokens can't be sender-constrained**. If the refresh token is bound to an authenticated client (confidential client) or to a DPoP key / mTLS certificate, you don't need it: IdentityServer rejects a bound refresh token presented without its key, so revoking access on replay only disrupts users.
+
+For public clients, you can revoke access when a consumed token is replayed:
 
 - Delete all refresh tokens for the user/client
 - Revoke reference access tokens
@@ -223,11 +171,47 @@ If a consumed refresh token is reused, it could indicate a replay attack. You ca
 
 **Caution**: This is disruptive and can produce false positives from network failures or client bugs.
 
+**Don't revoke from `AcceptConsumedTokenAsync` when DPoP or mTLS is in use.** `AcceptConsumedTokenAsync` runs *before* IdentityServer checks the key the refresh token is bound to. It is safe to use it to decide whether to accept a consumed token (for example a grace period), but not for side effects such as revocation: a caller without the bound key could trigger them with an old refresh token.
+
+The recommended pattern (v8.0+): let consumed tokens through in `AcceptConsumedTokenAsync` with no side effects, and do the revocation in an `ICustomTokenRequestValidator`, which runs after the DPoP/mTLS binding is validated:
+
+```csharp
+// Let consumed tokens through to validation, without side effects.
+public class ReplayAwareRefreshTokenService(
+    IRefreshTokenStore refreshTokenStore, IProfileService profile, TimeProvider timeProvider,
+    PersistentGrantOptions options, ILogger<DefaultRefreshTokenService> logger)
+    : DefaultRefreshTokenService(refreshTokenStore, profile, timeProvider, options, logger)
+{
+    protected override Task<bool> AcceptConsumedTokenAsync(RefreshToken refreshToken) => Task.FromResult(true);
+}
+
+// After the binding is validated, revoke and reject a replayed token.
+public class RefreshTokenReplayValidator(IPersistedGrantService grants) : ICustomTokenRequestValidator
+{
+    public async Task ValidateAsync(CustomTokenRequestValidationContext context, CancellationToken cancellationToken)
+    {
+        var request = context.Result!.ValidatedRequest;
+        if (request.GrantType != OidcConstants.GrantTypes.RefreshToken || request.RefreshToken?.ConsumedTime is null)
+            return;
+
+        if (request.RefreshToken.SubjectId is { } subjectId)
+        {
+            await grants.RemoveAllGrantsAsync(subjectId, cancellationToken,
+                request.RefreshToken.ClientId, request.RefreshToken.SessionId);
+        }
+        // If you don't fail the request, IdentityServer issues new tokens for the old refresh token.
+        context.Result = new TokenRequestValidationResult(request, OidcConstants.TokenErrors.InvalidGrant);
+    }
+}
+```
+
+Register the custom `IRefreshTokenService` **before** `AddIdentityServer()`/`AddServerSideSessions()` (`AddServerSideSessions()` decorates whichever `IRefreshTokenService` is already registered), then `.AddCustomTokenRequestValidator<RefreshTokenReplayValidator>()`.
+
 ### Token Cleanup Configuration
 
 ```csharp
 builder.Services.AddIdentityServer()
-    .AddOperationalStore(options =>
+    .AddOperationalStore(options => // IdentityServer 8.1+: AddEntityFrameworkOperationalStore (AddOperationalStore still works but is [Obsolete])
     {
         options.EnableTokenCleanup = true;
         options.TokenCleanupInterval = 3600;           // seconds (default: 1 hour)
@@ -406,11 +390,7 @@ client.AlwaysSendClientClaims = true;
 
 ### Claim Serialization
 
-Claims are serialized based on `ClaimValueType`:
-
-- No type specified → string
-- `ClaimValueTypes.Integer`, `Integer32`, `Integer64`, `Double`, `Boolean` → parsed as corresponding type
-- `IdentityServerConstants.ClaimValueTypes.Json` → serialized as JSON
+Claims are serialized by `ClaimValueType` (string by default; integer/double/boolean parsed; `IdentityServerConstants.ClaimValueTypes.Json` as JSON). See the claims docs.
 
 ## Issuing Internal Tokens
 

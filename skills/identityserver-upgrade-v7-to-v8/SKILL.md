@@ -1,6 +1,6 @@
 ---
 name: identityserver-upgrade-v7-to-v8
-description: "Migrating Duende IdentityServer from v7.4 to v8.0: breaking changes, API replacements (ICache→HybridCache, IClock→TimeProvider), CancellationToken additions, EF migrations, and step-by-step upgrade guide."
+description: "Migrating Duende IdentityServer from v7.4 to v8.0 and v8.0 to v8.1: breaking changes, API replacements (ICache→HybridCache, IClock→TimeProvider), CancellationToken additions, EF migrations, no-rolling-upgrade rule, Duende Storage 2.0, and step-by-step upgrade guide."
 invocable: false
 ---
 
@@ -22,7 +22,7 @@ invocable: false
 - Run EF migrations even if you don't use SAML (schema must match)
 - **Always check the latest stable 8.x package version** on [NuGet](https://www.nuget.org/packages/Duende.IdentityServer) before upgrading — do not hardcode `8.0.1`; use whatever the latest stable (non-prerelease) 8.x version is at the time of the upgrade.
 
-Docs: https://docs.duendesoftware.com/identityserver/upgrades/v7_4-to-v8_0/
+Docs: [v7.4→v8.0 upgrade guide](https://docs.duendesoftware.com/identityserver/upgrades/v7_4-to-v8_0/) · [v8.0→v8.1](https://docs.duendesoftware.com/identityserver/upgrades/v8_0-to-v8_1/) · [upgrade index](https://docs.duendesoftware.com/identityserver/upgrades/)
 
 ## Step-by-Step Migration
 
@@ -51,7 +51,7 @@ Check [NuGet](https://www.nuget.org/packages/Duende.IdentityServer) for the late
 Two migrations are required — one for the Configuration Store and one for the Operational Store:
 
 ```bash
-# Configuration Store — adds 7 SAML-related tables
+# Configuration Store — adds 8 SAML-related tables (incl. SamlSingleLogoutServices)
 dotnet ef migrations add Update_DuendeIdentityServer_v8_0 \
     -c ConfigurationDbContext -o Migrations/ConfigurationDb
 dotnet ef database update -c ConfigurationDbContext
@@ -227,7 +227,7 @@ v8 validates feature usage at runtime. When a **license IS present but lacks the
 
 #### Editions → Plans
 
-The product moved from fixed **Starter / Business / Enterprise** editions to generic **plans**. The old three editions are still honored for legacy/long-term customers only. The **Community edition remains**. Update any code or docs that hard-code "three editions" to reflect the plan model.
+The product moved from Starter / Business / Enterprise to **Lite / Standard / Advanced** (plus Custom) editions, expressed as plans/SKUs. The old three are legacy editions honored for long-term customers only. The **Community edition remains**. Update any code or docs that hard-code "three editions" to reflect the plan model.
 
 ### 13. Update EF Identity Provider Store
 
@@ -303,8 +303,26 @@ options.Preview.StrictClientAssertionAudienceValidation = true;
 // ✅ After (v8)
 options.Discovery.EnableDiscoveryDocumentCache = true;
 options.Discovery.DiscoveryDocumentCacheDuration = TimeSpan.FromMinutes(10);
-options.StrictClientAssertionAudienceValidation = true;  // default changed to false!
+options.StrictClientAssertionAudienceValidation = true;  // now on IdentityServerOptions; set it explicitly if you opted in via Preview
 ```
+
+## Upgrading v8.0 to v8.1
+
+v8.1 merges User Management and Spaces into `Duende.IdentityServer` and moves to Duende Storage 2.0. Key points (details in [docs/v8_0-to-v8_1.md](docs/v8_0-to-v8_1.md)):
+
+- **No rolling upgrade**: 8.1 changes stored data. Back up, stop *all* instances, migrate, then start 8.1. Downgrades are not supported (restore the backup).
+- Two new EF migrations: `ServerSideSessions.Version` (operational store, int NOT NULL default 1) and `Clients.MaxPrivateKeyJwtLifetime` (configuration store, nullable int).
+- `IServerSideSessionStore.UpdateSessionAsync` now returns `Task<bool>` (optimistic concurrency).
+- `AddConfigurationStore`/`AddOperationalStore` are obsolete → `AddEntityFrameworkConfigurationStore`/`AddEntityFrameworkOperationalStore`.
+- `QueryResult<T>.HasPrevResults` → `HasPreviousResults`; `KeyManager` no longer the default `IKeyManager`; cookie paths follow `PathBase` (`__Host-` names break → use `__Secure-`).
+
+Docs: https://docs.duendesoftware.com/identityserver/upgrades/v8_0-to-v8_1/
+
+## Sub-Documents
+
+| Document | Description | When to Load |
+|----------|-------------|--------------|
+| [docs/v8_0-to-v8_1.md](docs/v8_0-to-v8_1.md) | Full v8.0→v8.1 upgrade checklist, EF/Storage migrations, constructor/API breaking changes, behavioral changes, 8.0.11 security changes, User Management/SCIM/Storage 2.0 summary | Upgrading to 8.1, `Version` column, `HasPreviousResults`, `ServerSideTicketStore`, `AddEntityFramework*Store`, Duende Storage 2.0, SCIM token, rolling upgrade |
 
 ## Other Notable Changes
 

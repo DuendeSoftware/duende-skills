@@ -17,7 +17,17 @@ invocable: false
 - Using `IIdentityServerInteractionService` to interact with the protocol engine
 - Redirecting users back to clients after login/logout
 
-Docs: https://docs.duendesoftware.com/identityserver/ui
+Docs:
+- UI overview: https://docs.duendesoftware.com/identityserver/ui/
+- Login: https://docs.duendesoftware.com/identityserver/ui/login/
+- External login: https://docs.duendesoftware.com/identityserver/ui/login/external/
+- SAML provider login: https://docs.duendesoftware.com/identityserver/ui/login/saml-provider/
+- Logout: https://docs.duendesoftware.com/identityserver/ui/logout/
+- Consent: https://docs.duendesoftware.com/identityserver/ui/consent/
+- Error: https://docs.duendesoftware.com/identityserver/ui/error/
+- Federation / HRD: https://docs.duendesoftware.com/identityserver/ui/federation/
+- Tenants: https://docs.duendesoftware.com/identityserver/ui/login/tenants/
+- Interaction service (v8): https://docs.duendesoftware.com/identityserver/reference/v8/services/interaction-service/
 
 ## Architecture Overview
 
@@ -130,14 +140,7 @@ await HttpContext.SignInAsync(principal);
 
 ### Well-Known Session Claims
 
-| Claim       | Purpose                                                                   | Default                    |
-| ----------- | ------------------------------------------------------------------------- | -------------------------- |
-| `sub`       | **Required.** Unique user identifier. Must never change or be reassigned. | None — you must provide it |
-| `name`      | Display name of the user                                                  | None                       |
-| `amr`       | Authentication method reference                                           | `pwd`                      |
-| `auth_time` | Time user entered credentials (epoch)                                     | Current time               |
-| `idp`       | Identity provider scheme name                                             | `local`                    |
-| `tenant`    | Tenant identifier                                                         | None                       |
+`sub` is **required** (unique, never changed or reassigned). Optional: `name`, `amr` (default `pwd`), `auth_time` (default now), `idp` (default `local`), `tenant`. Full list: [session claims](https://docs.duendesoftware.com/identityserver/ui/login/session/).
 
 ### Protecting Against Open Redirects
 
@@ -226,6 +229,33 @@ await HttpContext.SignOutAsync(IdentityServerConstants.ExternalCookieAuthenticat
 // 5. Return to protocol processing
 return Redirect(returnUrl);
 ```
+
+### Denying a SAML or OIDC Authentication Request (`GetAuthenticationContextAsync` / `DenyAuthenticationAsync`)
+
+For both OIDC and SAML flows, call `_interaction.GetAuthenticationContextAsync(returnUrl, HttpContext.RequestAborted)` and, if the user cancels or can't continue, `DenyAuthenticationAsync(context, InteractionError, errorDescription?)`. OIDC returns the matching error (e.g. `access_denied`) to the client. For SAML the response is always top-level `Responder` with a second-level status chosen from the `InteractionError`:
+
+| `InteractionError` | SAML second-level status |
+|---|---|
+| `AccessDenied`, `LoginRequired`, `AccountSelectionRequired`, `TemporarilyUnavailable` | `AuthnFailed` |
+| `InteractionRequired` | `NoPassive` |
+| `ConsentRequired` | `RequestDenied` |
+| `UnmetAuthenticationRequirements` | `NoAuthnContext` |
+
+Use `UnmetAuthenticationRequirements` when the user can't satisfy a requirement such as step-up/MFA.
+
+### SAML Service Provider Login (External Provider) Notes
+
+When IdentityServer acts as a SAML SP (`AddSamlServiceProvider()` on the `AuthenticationBuilder`, see https://docs.duendesoftware.com/identityserver/ui/login/saml-provider/):
+
+- `IdpInitiatedCallbackUrl` must be set (relative path like `/ExternalLogin/Callback` or absolute HTTP(S) URL) when `AllowUnsolicitedAuthnResponse` is `true`, otherwise unsolicited (IdP-initiated) responses fail.
+- Startup validation checks `SpEntityId`, `IdpEntityId`, `SingleSignOnServiceUrl`, loadable `SigningCertificatesBase64`, and `SpSigningCertificateBase64` when `AuthnRequestSigningBehavior` is `Always`; failures throw `OptionsValidationException`.
+- **8.0.11+ single logout:** an IdP-initiated `LogoutRequest` only ends the session it names. To compare, your external login callback must copy three claims from the external result into the user's session (like `sid` for OIDC): `https://duendesoftware.com/Saml2/Scheme`, `https://duendesoftware.com/Saml2/LogoutNameIdentifier`, `https://duendesoftware.com/Saml2/SessionIndex`. Sessions missing any of them are still ended by any IdP-initiated `LogoutRequest` (permissive fallback); a request that doesn't name the session's user is refused with a `Requester` `LogoutResponse`.
+- **8.0.11+ HTTP-Redirect binding:** a `LogoutRequest` with `RelayState` is rejected unless the query-string signature (`SigAlg`/`Signature`) covers it; an XML signature inside the message doesn't cover `RelayState`. Duplicate `SAMLRequest`/`SAMLResponse`/`RelayState`/`SigAlg`/`Signature` parameters, or `SigAlg` without `Signature`, fail with a SAML exception. HTTP-POST is unaffected. `MaxXmlNestingDepth` (default 32) limits inbound message nesting.
+- Dynamic SAML providers (`SamlProvider`) use a single `SigningCertificateBase64`; static providers use `SigningCertificatesBase64` (list) for rollover.
+
+### Dynamic Providers with Spaces (8.1+)
+
+With Spaces enabled, dynamic provider options and change tracking are cached per space, so two spaces can use the same scheme with different settings (scheme names unchanged); store changes apply without restart. Register custom dynamic provider types via `AddDynamicProvider` (not `DynamicProviders.AddProviderType` alone) and keep IdentityServer's `IOptionsMonitorCache<TOptions>`: replacing it makes startup fail with an `OptionsValidationException` when Spaces is configured. A handler already created for a scheme in the current request is reused by ASP.NET Core, so changing the space later in the same request doesn't switch its configuration. `DynamicProviders.CacheIdleTimeout` (default 1 hour) evicts idle entries. Dynamic providers are part of the Advanced and Custom editions (and legacy Enterprise) (legacy customers need a compatible license key).
 
 ### SignInScheme and SignOutScheme
 

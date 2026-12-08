@@ -177,6 +177,17 @@
         "Notifies relying parties that cache JWKS and notes tokens signed with the key become invalid",
         "Notes backups of signing keys require the matching Data Protection keys and the same application name"
       ]
+    },
+    {
+      "id": 12,
+      "prompt": "We run 3 IdentityServer 8.1 nodes behind a load balancer with an EF signing key store and Duende Storage. How is key creation coordinated and what could still go wrong?",
+      "expected_output": "Storage-backed lock; KeyCreationLockTimeout; lease expiry caveat.",
+      "assertions": [
+        "Explains that with Duende Storage's default instance or Spaces registered, a Storage-backed lock lets one node create/rotate keys at a time (per space)",
+        "States a shared file-system or EF key store alone does not coordinate key creation between nodes",
+        "Mentions KeyManagement.KeyCreationLockTimeout defaults to 60 seconds, must be greater than zero, and replaces the obsolete Caching.CacheLockTimeout",
+        "Warns that if a node's lease expires during key creation another node may create a second key, causing different published JWKS across nodes"
+      ]
     }
   ]
 }

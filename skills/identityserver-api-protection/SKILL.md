@@ -16,7 +16,14 @@ invocable: false
 - Protecting APIs hosted in the same application as IdentityServer (local API authentication)
 - Securing multi-audience API deployments
 
-Docs: https://docs.duendesoftware.com/identityserver/apis/
+Docs:
+- APIs: https://docs.duendesoftware.com/identityserver/apis/
+- JWT validation: https://docs.duendesoftware.com/identityserver/apis/aspnetcore/jwt/
+- Authorization: https://docs.duendesoftware.com/identityserver/apis/aspnetcore/authorization/
+- Confirmation (mTLS/DPoP): https://docs.duendesoftware.com/identityserver/apis/aspnetcore/confirmation/
+- DPoP options: https://docs.duendesoftware.com/identityserver/apis/aspnetcore/dpop-options/
+- API reference: https://docs.duendesoftware.com/identityserver/apis/aspnetcore/reference/
+- Introspection endpoint (v8): https://docs.duendesoftware.com/identityserver/reference/v8/endpoints/introspection/
 
 ## Core Concepts
 
@@ -130,6 +137,8 @@ var apiResource = new ApiResource("api1")
     Scopes = { "api1.read" }
 };
 ```
+
+**Introspection caller authentication (8.0.11+):** a *client* that calls the introspection endpoint without a secret (`RequireClientSecret = false`) or an implicit-only client gets a 401, even if it would otherwise validate. Before 8.0.11 such clients were accepted with the credential check skipped. API resources authenticating with `private_key_jwt` assertions are subject to `IdentityServerOptions.MaxPrivateKeyJwtLifetime` (8.1+; no per-resource override) and strict audience validation (see `identityserver-token-security`).
 
 ### Common Pitfall: Missing ApiSecrets
 
@@ -369,7 +378,7 @@ builder.Services.ConfigureDPoPTokensForScheme("token");
 builder.Services.AddKeyedHybridCache(ServiceProviderKeys.ProofTokenReplayHybridCache);
 ```
 
-Register a distributed cache (e.g. Redis) as well when the API runs on multiple instances, so `HybridCache` can detect replayed proofs across instances. Options (`DPoPOptions`, per scheme): `AllowBearerTokens`, `ProofTokenLifetime` (5 s), `ProofTokenExpirationMode` (`IssuedAt`/`Nonce`/`Both`), `ProofTokenIssuedAtClockSkew` (25 s), `ProofTokenNonceClockSkew` (5 s), `ProofTokenMaxLength`, `ProofTokenValidationParameters`, `EnableReplayDetection`. With `Nonce` mode share Data Protection keys across instances. See `identityserver-token-security` for the full table. The NuGet package id is `Duende.AspNetCore.Authentication.JwtBearer`.
+Register a distributed cache (e.g. Redis) as well when the API runs on multiple instances, so `HybridCache` can detect replayed proofs across instances. Key `DPoPOptions` (per scheme): `AllowBearerTokens`, `ProofTokenExpirationMode` (`IssuedAt`/`Nonce`/`Both`), `ProofTokenValidationParameters`, `EnableReplayDetection`; defaults and the rest in the [DPoP options reference](https://docs.duendesoftware.com/identityserver/apis/aspnetcore/dpop-options/). With `Nonce` mode share Data Protection keys across instances. The NuGet package id is `Duende.AspNetCore.Authentication.JwtBearer`.
 
 #### DPoP Validation Details
 
@@ -463,6 +472,10 @@ builder.Services.AddLocalApiAuthentication(principal =>
     return Task.FromResult(principal);
 });
 ```
+
+### DPoP Support for Local APIs (v8.0+)
+
+The local API authentication handler validates DPoP proofs automatically: when a client sends a DPoP-bound access token to a local API, the accompanying proof token is validated. Requests must include **exactly one** `DPoP` header; if multiple are present the handler rejects the request with an `invalid_dpop_proof` error.
 
 ## Complete Example: API with JWT, Reference Tokens, and Scope-Based Policies
 

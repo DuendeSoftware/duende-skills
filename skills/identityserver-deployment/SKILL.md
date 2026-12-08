@@ -16,8 +16,12 @@ invocable: false
 - Troubleshooting common deployment issues (HTTPS downgrade, cookie problems, key rotation failures)
 - Understanding the difference between Data Protection keys and IdentityServer signing keys
 - Setting up logging and events for production monitoring
+- Running database migrations in a CI/CD pipeline (Duende Storage CLI, EF bundles), upgrade ordering
+- FIPS 140-3 compliance and post-quantum (ML-DSA) readiness questions
 
-Docs: https://docs.duendesoftware.com/identityserver/deployment
+Docs: [deployment](https://docs.duendesoftware.com/identityserver/deployment/) · [high availability](https://docs.duendesoftware.com/identityserver/deployment/high-availability/) · [rate limiting](https://docs.duendesoftware.com/identityserver/deployment/rate-limiting/) · [data protection](https://docs.duendesoftware.com/general/data-protection/) · [logging](https://docs.duendesoftware.com/identityserver/diagnostics/logging/) · [events](https://docs.duendesoftware.com/identityserver/diagnostics/events/) · [OpenTelemetry](https://docs.duendesoftware.com/identityserver/diagnostics/otel/)
+
+CLI reference (install, plugin resolution, exit codes): see `duende-cli`.
 
 ## Deployment Architecture
 
@@ -27,6 +31,7 @@ IdentityServer is ASP.NET Core middleware. It can be hosted with the same divers
 - **Web servers**: Kestrel, IIS, Nginx, Apache
 - **Artifacts**: Files, containers (no Dockerfile needed with `dotnet publish /t:PublishContainer`)
 - **Scaling**: Horizontal with load balancers; requires shared state for multi-instance
+- **Licensing**: A *deployment* (Logical Host) is one IdentityServer with its own configuration data, operational data and authorities. Any number of servers/regions sharing them is one deployment; separate configuration data, separate operational data (except splitting by region/user) or different authorities each add one. Standby failover servers and non-production environments don't count.
 
 ## Reverse Proxy and Load Balancer Configuration
 
@@ -173,6 +178,20 @@ Use Entity Framework Core or a persistent cache like Redis.
 - Share signing keys (shared key store) and Data Protection keys (with the same explicit application name) across all nodes/regions; synchronize clocks.
 - Active-active needs: consistent issuer, operational store visibility across regions, shared signing + DP keys, synchronized clocks. If synchronous consistency across regions isn't achievable, prefer active-passive/regional failover with defined RPO/RTO over silently accepting eventual consistency for operational data.
 - User accounts live outside IdentityServer's stores; plan their replication separately.
+- **8.1+: coordination across nodes.** When Duende Storage's default instance or Spaces is registered, signing-key creation is coordinated per space (one node creates/rotates keys at a time; see `KeyManagement.KeyCreationLockTimeout`, default 60s) and background jobs run on one node at a time (Storage purge, which also removes expired server-side sessions; with Spaces + another session store the session cleanup job is coordinated). Set each job's `Lease.CancelBeforeExpiry` (on `StoragePurgeOptions`/`ServerSideSessionOptions`) above the max clock skew between nodes. A shared file system/EF key store alone does **not** coordinate key creation.
+- With Spaces, the host fails to start if `IdentityServerOptions.IssuerUri` is set unless `SpacesOptions.AllowSharedIssuerUri` is `true`.
+- **Rolling upgrades**: releases that change stored data (new EF migration, Storage schema version) don't support rolling upgrades — stop all instances, migrate, start new ones (8.1 is such a release). Downgrades are unsupported; restore from backup.
+
+## Sub-Documents
+
+Load these sub-documents when the user's question specifically targets one of these areas:
+
+| Document | Description | When to Load |
+|----------|-------------|--------------|
+| [docs/database-migrations.md](docs/database-migrations.md) | Database migrations as a CI/CD stage: stop/backup/migrate/verify/deploy, `duende storage migrate/verify` exit codes, EF bundles/idempotent scripts, readiness checks, GitHub Actions/Kubernetes | migrations pipeline, CI/CD, `duende storage migrate`, `efbundle`, readiness probe schema, rolling upgrade |
+| [docs/fips-and-post-quantum.md](docs/fips-and-post-quantum.md) | FIPS 140-3 guidance (no FIPS mode; OS module responsibility; approved algorithms) and post-quantum crypto (PQ TLS, signing tokens with ML-DSA, gaps and rollout) | FIPS, CMVP, FedRAMP, CMMC, post-quantum, PQC, ML-DSA, AKP, X25519MLKEM768 |
+
+**Database migrations (summary):** don't migrate at app startup; run a separate step (stop all instances and background workers → back up → migrate + verify → deploy). Duende Storage: `duende storage migrate` / `verify` (exit 2 = pending). EF: migrations bundle per DbContext. **FIPS/PQC (summary):** IdentityServer has no FIPS mode; compliance comes from the OS crypto module and your configuration. No built-in ML-DSA; start with PQ-hybrid TLS, use static ML-DSA credentials per API if needed.
 
 ## Distributed Caching
 
@@ -270,38 +289,9 @@ openTelemetry.WithTracing(t => t
 app.UseOpenTelemetryPrometheusScrapingEndpoint();
 ```
 
-### Tracing Sources
+In production, subscribe only to `IdentityServerConstants.Tracing.Basic`; add `Cache`, `Services`, `Stores`, `Validation` sources only while troubleshooting (they generate a lot of trace data).
 
-| Source                                       | What It Traces                                                  |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| `IdentityServerConstants.Tracing.Basic`      | High-level request processing (validators, response generators) |
-| `IdentityServerConstants.Tracing.Cache`      | Cache operations                                                |
-| `IdentityServerConstants.Tracing.Services`   | Service-layer operations                                        |
-| `IdentityServerConstants.Tracing.Stores`     | Store operations (database calls)                               |
-| `IdentityServerConstants.Tracing.Validation` | Detailed validation operations                                  |
-
-In production, you may want only `Basic` tracing. Use all sources during development and troubleshooting.
-
-### Key Metrics (v7.0+)
-
-The meter name is `Duende.IdentityServer` (accessible via `Telemetry.ServiceName`).
-
-| Metric          | Counter Name                            | Description                                      |
-| --------------- | --------------------------------------- | ------------------------------------------------ |
-| Operations      | `tokenservice.operation`                | Aggregated success/failure/internal_error counts |
-| Active Requests | `active_requests`                       | Current requests being processed by endpoints    |
-| Token Issuance  | `tokenservice.token_issued`             | Successful/failed token issuance attempts        |
-| Client Auth     | `tokenservice.client.secret_validation` | Client authentication success/failure            |
-| Introspection   | `tokenservice.introspection`            | Token introspection counts                       |
-| Revocation      | `tokenservice.revocation`               | Token revocation counts                          |
-
-### UI Metrics (From Quickstart)
-
-| Metric      | Counter Name              | Tags                                    |
-| ----------- | ------------------------- | --------------------------------------- |
-| User Login  | `tokenservice.user_login` | client, idp, error                      |
-| User Logout | `user_logout`             | idp                                     |
-| Consent     | `tokenservice.consent`    | client, scope, consent (granted/denied) |
+Metrics: the meter is `Duende.IdentityServer` (`Telemetry.ServiceName`). Counters such as `tokenservice.operation`, `tokenservice.token_issued`, `tokenservice.client.secret_validation`, `active_requests`, plus UI metrics from the Quickstart (`tokenservice.user_login`, `user_logout`, `tokenservice.consent`). Full metric/tag list: [OpenTelemetry reference (v8)](https://docs.duendesoftware.com/identityserver/diagnostics/otel/).
 
 ## Logging
 
@@ -309,14 +299,7 @@ IdentityServer uses ASP.NET Core's standard `ILogger`. Logs are written under th
 
 ### Log Levels
 
-| Level         | Usage                                               |
-| ------------- | --------------------------------------------------- |
-| `Trace`       | Sensitive data (tokens); never enable in production |
-| `Debug`       | Internal flow and decisions; short-term debugging   |
-| `Information` | General application flow; long-term value           |
-| `Warning`     | Abnormal or unexpected events                       |
-| `Error`       | Failed validation, unhandled exceptions             |
-| `Critical`    | Missing store implementations, invalid key material |
+Standard `ILogger` levels. `Trace` (tokens, sensitive data) and `Debug` must never be enabled in production; `Critical` is for missing store implementations/invalid key material. See the [logging reference](https://docs.duendesoftware.com/identityserver/diagnostics/logging/).
 
 ### Configuration
 
@@ -515,7 +498,7 @@ public class RateLimitingTokenRequestValidator : ICustomTokenRequestValidator
 | `~/keys` directory excluded from source control       | Required if using file-based key store | Prevent dev keys in production          |
 | HTTPS + ForwardedHeaders configured before IdentityServer | Required if behind proxy           | Discovery must publish HTTPS issuer     |
 | Signing keys shared by all instances + rotation plan  | Required for multi-instance            | Automatic Key Management where available |
-| DB schema changes applied before new app version starts | Required                             | Plus operational-store cleanup enabled  |
+| DB schema changes applied before new app version starts | Required                             | Separate pipeline step, not app startup; plus operational-store cleanup enabled |
 | Same operational data / signing keys / DP keys / caches per instance | Required for multi-instance | Every instance shares all shared state  |
 | CORS allows only required client origins              | Required                               | Watch middleware order                  |
 | Token + session lifetimes match threat model          | Recommended                            | Tune per deployment                     |

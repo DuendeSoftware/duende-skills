@@ -144,7 +144,7 @@
     },
     {
       "id": 10,
-      "prompt": "I want to use client assertions (signed JWTs) instead of shared secrets for authenticating my client to the token endpoint. Show me how to implement IClientAssertionService. Make sure to get the audience right — I heard there was a CVE about this.",
+      "prompt": "I want to use client assertions (signed JWTs) instead of shared secrets for authenticating my client to the token endpoint. Show me how to implement IClientAssertionService. Make sure to get the audience right \u2014 I heard there was a CVE about this.",
       "expected_output": "An IClientAssertionService implementation that creates a signed JWT with the audience set to the authorization server's issuer URL (NOT the token endpoint URL). Must reference CVE-2025-27370/CVE-2025-27371 and explain the security vulnerability.",
       "sub_documents": [
         "client-assertions.md"
@@ -234,6 +234,48 @@
       "assertions": [
         "States UseCacheAutoTuning defaults to false",
         "Explains when enabled the cache entry lifetime uses the actual token expiration, with the first request using DefaultCacheLifetime (5 minutes default)"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Our two Duende.AccessTokenManagement clients talk to different authorization servers. I want UseCacheAutoTuning on globally but off for the 'partner-api' client with a 2 minute default cache lifetime. How?",
+      "expected_output": "Uses ConfigureClientCache (v4.3+) with ClientCredentialsClientCacheOptions.",
+      "sub_documents": [
+        "customization.md"
+      ],
+      "files": [],
+      "assertions": [
+        "Uses ConfigureClientCache(\"partner-api\", ...) or Configure<ClientCredentialsClientCacheOptions>(\"partner-api\", ...)",
+        "Sets UseCacheAutoTuning = false and DefaultCacheLifetime = TimeSpan.FromMinutes(2) on the per-client options",
+        "States this requires Duende.AccessTokenManagement v4.3 and that null properties fall back to the global options"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "We implement a distributed IUserTokenRequestConcurrencyControl, and we request user tokens for different resources with the same refresh token. What should we change?",
+      "expected_output": "Implement the UserTokenRequestParameters overload and include parameters in the lock key.",
+      "sub_documents": [
+        "customization.md"
+      ],
+      "files": [],
+      "assertions": [
+        "Says to implement the ExecuteWithConcurrencyControlAsync overload that receives UserTokenRequestParameters (v4.3)",
+        "Says the lock key must include resource, scope and other request parameters (and DPoP key) in addition to the refresh token, e.g. via a hash",
+        "Warns that different parameters with one-time-use rotating refresh tokens is not supported"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "What should the aud of our private_key_jwt client assertion be, and can we use SAML bearer assertions for client auth?",
+      "expected_output": "Issuer as only audience per RFC 10070; no SAML bearer for new apps.",
+      "sub_documents": [
+        "client-assertions.md"
+      ],
+      "files": [],
+      "assertions": [
+        "Says aud must be the authorization server's issuer identifier from discovery, as the only audience, not the token endpoint URL",
+        "References RFC 10070 and CVE-2025-27370/27371",
+        "Says SAML bearer assertions should not be used for client authentication in new applications"
       ]
     }
   ]

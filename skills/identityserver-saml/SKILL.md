@@ -26,7 +26,10 @@ invocable: false
 - Front-channel SLO uses iframes (not redirect chains); partial logout is expected behavior
 - The claim pipeline flows: AllowedScopes → RequestedClaimTypes → ClaimMappings
 
-Docs: https://docs.duendesoftware.com/identityserver/saml
+- Legacy Enterprise customers need a compatible license key (new key file format) to enable SAML
+- Assertion **encryption is not supported** (RSK `EncryptAssertions` has no equivalent; remove it when migrating)
+
+Docs (IdentityServer 8.x): https://docs.duendesoftware.com/identityserver/saml/ (overview) · saml/service-providers/ · saml/configuration/ · saml/endpoints/ · saml/extensibility/ · saml/concepts/ · reference (one page per interface/model, e.g. `saml-service-provider-store`, `saml-nameid-generator`, `saml-signing-service`, `saml-authentication-context`): https://docs.duendesoftware.com/identityserver/reference/v8/saml/saml-registration/
 
 ## Setup
 
@@ -50,11 +53,11 @@ Update the login page to call `DenyAuthenticationAsync` for SAML cancellation su
 | Logout | `/Saml2/SLO` | Handles LogoutRequest/LogoutResponse |
 | Logout Callback | `/Saml2/SLO/Callback` | Completes SLO round-trip |
 
-Paths are customizable via `SamlOptions.Endpoints`.
+Paths are customizable via `SamlOptions.Endpoints`. The callback endpoints accept GET only (the SSO response is delivered to the ACS via HTTP-POST). Endpoints are enabled by `AddSaml()`; disable one individually with the `EndpointsOptions.EnableSaml*Endpoint` flags (e.g. `EnableSamlMetadataEndpoint = false`).
 
 ### Profile Active Check
 
-`IProfileService.IsActiveAsync` is called on every SSO request, including when the user already has an active session.
+`IProfileService.IsActiveAsync` is called on every SSO request, including when the user already has an active session. From 8.0.12 the same check also runs on the Sign-in Callback endpoint (inactive users are redirected to login) and in IdP-initiated SSO.
 If `IsActive` returns `false`: passive requests (`IsPassive=true`) receive a SAML `NoPassive` error response; all other requests are redirected to the login page.
 This is the recommended mechanism for blocking disabled or locked accounts without waiting for session expiry.
 
@@ -149,7 +152,11 @@ RequestedClaimTypes (optional narrowing) → selects specific claims
 ClaimMappings (OIDC claim name → SAML attribute URI) → output as <saml:Attribute>
 ```
 
-Use `SamlOptions.DefaultClaimMappings` for global defaults; per-SP `ClaimMappings` override them.
+Use `SamlOptions.DefaultClaimMappings` for global defaults; per-SP `ClaimMappings` override them: a non-empty per-SP dictionary **replaces** the defaults (no merge), so include any default mappings you still need. The same holds for `AuthnContextMappings`.
+
+`DefaultAuthnContextMappings` fills the assertion's `AuthnContextClassRef` (looks up the user's `acr`, then each `amr`, first match wins; fallback `urn:oasis:names:tc:SAML:2.0:ac:classes:unspecified`). It describes how the user authenticated and does **not** enforce the SP's `RequestedAuthnContext`; enforce that in your login UI or a decorated `ISaml2SsoInteractionResponseGenerator` (the default is sealed and ignores it).
+
+NameID: out of the box `emailAddress` format issues the email claim and every other format (including `persistent`/`transient`) issues `sub`; implement `ISamlNameIdGenerator` for real persistent/transient IDs and add the format to `SupportedNameIdFormats`. Per-SP `Certificates` are the SP's public certs used to verify its signatures (IdP does not encrypt).
 
 ## Configuration (SamlOptions)
 
@@ -166,12 +173,9 @@ builder.Services.AddIdentityServer()
         saml.DefaultRequestMaxAge = TimeSpan.FromMinutes(5);
         saml.DefaultAssertionLifetime = TimeSpan.FromMinutes(5);
         saml.SupportedNameIdFormats = [SamlNameIdFormat.EmailAddress, SamlNameIdFormat.Unspecified];
-        saml.MaxRelayStateLength = 80; // SAML spec requirement
-        saml.MaxMessageSize = 1_048_576; // max chars of inbound SAML messages (default: 1 MB)
-
-        // Session/state lifetimes
-        saml.SigninStateLifetime = TimeSpan.FromMinutes(15);   // how long sign-in request state is retained
-        saml.LogoutSessionLifetime = TimeSpan.FromMinutes(5);  // how long SLO session tracking state is retained
+        saml.MaxMessageSize = 1_048_576; // max chars of inbound SAML messages
+        saml.MaxXmlNestingDepth = 32;    // 8.0.11+, default 32
+        // also: SigninStateLifetime, LogoutSessionLifetime, MaxRelayStateLength (see configuration docs)
 
         // NameID claim type for email-format NameIDs (default: "email")
         saml.EmailNameIdClaimType = "email";
@@ -189,12 +193,7 @@ builder.Services.AddIdentityServer()
         {
             ["pwd"] = "urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport"
         };
-
-        // Optional error inspector callbacks for debugging interoperability issues
-        // These can inspect or suppress parse errors on inbound SAML messages
-        saml.AuthnRequestErrorInspector = (context, exception) => { /* inspect/suppress */ };
-        saml.LogoutRequestErrorInspector = (context, exception) => { /* inspect/suppress */ };
-        saml.LogoutResponseErrorInspector = (context, exception) => { /* inspect/suppress */ };
+        // Debug interop: AuthnRequestErrorInspector / LogoutRequestErrorInspector / LogoutResponseErrorInspector callbacks
     });
 ```
 
@@ -211,15 +210,7 @@ builder.Services.AddIdentityServer()
 
 ### Endpoint Options
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `SingleSignOnServicePath` | `"/Saml2/SSO"` | Path for the SSO endpoint |
-| `SingleSignOnServiceBindings` | `[HttpRedirect, HttpPost]` | Bindings advertised in metadata (not which the endpoint accepts) |
-| `SingleSignOnCallbackPath` | `"/Saml2/SSO/Callback"` | Internal callback path after user authenticates |
-| `SingleLogoutServicePath` | `"/Saml2/SLO"` | Path for the SLO endpoint |
-| `SingleLogoutServiceBindings` | `[HttpRedirect, HttpPost]` | Bindings advertised in metadata for SLO |
-| `SingleLogoutCallbackPath` | `"/Saml2/SLO/Callback"` | Internal callback path for SLO completion |
-| `StateIdParameterName` | `"samlStateId"` | Query string param name for the SAML sign-in state ID |
+Paths, advertised bindings (`SingleSignOnServiceBindings`/`SingleLogoutServiceBindings` only affect metadata, not what the endpoint accepts) and `StateIdParameterName` (`samlStateId`) are set on `SamlOptions.Endpoints`; defaults match the Endpoints table above. Reference: https://docs.duendesoftware.com/identityserver/saml/configuration/
 
 ```csharp
 builder.Services.AddIdentityServer()
@@ -253,12 +244,14 @@ SAML signing **requires an X.509 certificate**. OIDC and SAML share the same sig
 ### EF Core (Production — Recommended)
 
 ```csharp
-.AddConfigurationStore(options =>
+.AddEntityFrameworkConfigurationStore(options =>   // 8.1; AddConfigurationStore() before 8.1 (obsolete but still works in 8.1)
 {
     options.ConfigureDbContext = b =>
         b.UseSqlServer(connectionString);
 })
 ```
+
+The EF store lives in the `Duende.IdentityServer.EntityFramework` package. The in-memory store validates SPs on add (duplicate `EntityId` throws `ArgumentException`; `Enabled = false` SPs are not returned); `AllowedScopes` (identity resources only) is required on every SP.
 
 Run EF migrations: `dotnet ef migrations add Update_DuendeIdentityServer_v8_0`
 
@@ -350,18 +343,20 @@ Call `CreateResponseAsync` from your custom endpoint to generate and return the 
 | `ISaml2IssuerNameService` | Multi-tenant: dynamic entity ID per tenant |
 | `ISaml2SsoInteractionResponseGenerator` | Custom step-up auth logic during SSO |
 | `ISaml2SsoResponseGenerator` | Custom SAML Response generation |
-| `ISamlLogoutNotificationService` | Selective SLO targeting; returns `SamlLogoutNotificationResult` (`Messages`: collection of `SamlLogoutRequestContext`, `SkippedCount`: int) |
+| `ISamlLogoutNotificationService` | Selective SLO targeting |
 | `ISaml2SloResponseGenerator` | Custom SLO `LogoutResponse` generation (success vs partial logout) |
-| `ISamlLogoutSessionStore` | Distributed SLO state (Redis, EF Core); key method: `TryRecordResponseAsync(string requestId, string issuer, bool success, CancellationToken ct)`; `SamlLogoutSession` has `SkippedSpCount` (int), `ExpiresAtUtc` (DateTime), `ExpectedResponses` dictionary |
-| `ISaml2FrontChannelLogoutRequestBuilder` | Custom logout request structure; `BuildLogoutRequestAsync` returns `SamlLogoutRequestContext` (wraps outbound message + `RequestId` + `SpEntityId` for response correlation) |
+| `ISamlLogoutSessionStore` | Distributed SLO state (Redis, EF Core) |
+| `ISaml2FrontChannelLogoutRequestBuilder` | Custom logout request structure |
 | `ISamlResourceResolver` | Dynamic scope filtering per SP |
 | `IIdpInitiatedSsoService` | Portal "My Apps" dashboard for IdP-initiated flows |
 | `IAuthnRequestValidator` | Custom SP access rules, IP/time-based controls |
 | `ILogoutRequestValidator` | Custom SLO authorization rules |
-| `ISamlSigninStateStore` | Distributed sign-in state (for multi-node deployments); methods include `UpdateSigninRequestStateAsync` |
+| `ISamlSigninStateStore` | Distributed sign-in state (for multi-node deployments) |
 | `ISamlServiceProviderConfigurationValidator` | Custom SP config validation rules |
 
-> **DI ordering is NOT required**: Custom SAML services do **not** need to be registered before `AddSaml()`. Defaults are registered with `TryAdd*` (e.g. `TryAddScoped`), so a custom scoped registration takes precedence regardless of order.
+Member signatures: https://docs.duendesoftware.com/identityserver/saml/extensibility/ and the per-interface reference pages.
+
+> **DI ordering**: `AddSaml()` registers defaults without overwriting existing registrations, so custom services can be registered before it. **Exception:** `ISamlLogoutNotificationService` — `AddSaml()` replaces it, so register your custom implementation *after* `AddSaml()`. `AddIdentityServer()` already registers `ISamlSigningService`, `ISaml2IssuerNameService`, `ISaml2SloResponseGenerator` and the in-memory logout session store as defaults.
 
 > **State serializer & `Extensions`**: The default `ISamlSigninStateSerializer` **ignores** the `Extensions` property. To persist custom SAML extension data across the sign-in round-trip, implement a custom serializer.
 
@@ -387,18 +382,9 @@ public class EmployeeNameIdGenerator : ISamlNameIdGenerator
 
 ### SAML Authentication Context in Login UI
 
-Inject `IIdentityServerInteractionService` and call `GetAuthenticationContextAsync(returnUrl)`; pattern-match the result to `SamlAuthenticationContext` for customizing login flows per SP.
+Inject `IIdentityServerInteractionService` and call `GetAuthenticationContextAsync(returnUrl, HttpContext.RequestAborted)`; pattern-match the result to `SamlAuthenticationContext` for customizing login flows per SP.
 
-`SamlAuthenticationContext` properties:
-- `ServiceProvider` — the SP that initiated the request
-- `IdP` (string?) — IdP entity ID from `Scoping`, null if multiple IdPs listed
-- `LoginHint` (string?) — login hint from NameID in AuthnRequest
-- `Tenant` (string?) — tenant identifier from RequestedAuthnContext
-- `PromptModes` — derived from `ForceAuthn` and `IsPassive` flags
-- `RelayState` (string?) — relay state from the AuthnRequest
-- `IsIdpInitiated` (bool) — whether this is an IdP-initiated SSO flow
-- `RequestedAuthnContext` — authentication context requirements from the SP
-- `StateId` (Guid) — identifier for sign-in state entry; needed when calling `DenyAuthenticationAsync`
+`SamlAuthenticationContext` exposes `ServiceProvider`, `LoginHint`, `Tenant`, `IdP`, `PromptModes` (from `ForceAuthn`/`IsPassive`), `RelayState`, `IsIdpInitiated`, `RequestedAuthnContext`, and `StateId` (Guid; needed when calling `DenyAuthenticationAsync`). Reference: https://docs.duendesoftware.com/identityserver/reference/v8/saml/saml-authentication-context/
 
 ## Using IdentityServer as a SAML Service Provider (SP Mode)
 
@@ -470,3 +456,11 @@ For step-by-step setup instructions, see the official docs: https://docs.duendes
 - `identity-security-hardening` — Key rotation, HTTPS enforcement
 - `identityserver-ui-flows` — Login/logout UI flows that SAML integrates with
 - `identityserver-upgrade-v7-to-v8` — Migration guide including SAML EF migrations
+
+## SAML as External Provider (SP mode)
+
+`AddSamlServiceProvider()` (static) / `AddSamlDynamicProvider()` + `AddInMemorySamlProviders(...)`/`SamlProvider` (dynamic) let IdentityServer consume assertions from an external SAML IdP (docs: `ui/login/saml-provider`). `SamlServiceProviderOptions` additions: `AuthnRequestSigningBehavior` (`Never` default | `Always`; `Always` requires `SpSigningCertificateBase64`, validated at startup), `MaxXmlNestingDepth` (8.0.11+, default 32), `AllowUnsolicitedAuthnResponse` requires `IdpInitiatedCallbackUrl`. `SpSigningCertificateBase64` is for signing outbound requests (e.g. `AuthnRequest`), no longer described as required for SLO.
+
+## Migrating from RSK SAML
+
+RSK `EncryptAssertions` is not supported (remove it). SLO endpoints only support `HttpRedirect`; an `HttpPost` SLO endpoint loads fine but SLO is silently skipped for that SP (debug log "Skipping SAML logout for SP with unsupported binding"). Other renames: `ClaimsMapping`→`ClaimMappings`, `AllowIdpInitiatedSso`→`AllowIdpInitiated`, `SignAssertions`→`SigningBehavior`, `AllowedScopes` is new and required.

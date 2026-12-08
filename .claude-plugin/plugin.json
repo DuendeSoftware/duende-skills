@@ -12,6 +12,7 @@
     "./skills/aspnetcore-authorization",
     "./skills/claims-authorization",
     "./skills/duende-bff",
+    "./skills/duende-cli",
     "./skills/identity-security-hardening",
     "./skills/identity-testing-patterns",
     "./skills/identityserver-api-protection",
