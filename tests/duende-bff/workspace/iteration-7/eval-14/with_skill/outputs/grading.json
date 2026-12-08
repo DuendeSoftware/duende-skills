@@ -1,0 +1,29 @@
+{
+  "eval_id": 14,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses .SkipResponseHandling() on the endpoint",
+      "pass": true,
+      "rationale": "Endpoint chains .SkipResponseHandling()."
+    },
+    {
+      "assertion": "Explains that by default BFF converts 401/403 to JSON-friendly responses instead of redirects",
+      "pass": true,
+      "rationale": "Explains AsBffApiEndpoint turns challenges/forbids into plain 401/403 instead of redirects for fetch."
+    },
+    {
+      "assertion": "Endpoint still uses .AsBffApiEndpoint() for CSRF protection",
+      "pass": true,
+      "rationale": "Endpoint keeps .AsBffApiEndpoint() and notes X-CSRF is still enforced."
+    },
+    {
+      "assertion": "Endpoint uses .RequireAuthorization() to trigger the challenge",
+      "pass": true,
+      "rationale": "Endpoint calls .RequireAuthorization()."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

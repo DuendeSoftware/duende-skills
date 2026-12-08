@@ -1,0 +1,29 @@
+{
+  "eval_id": 12,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Sets ProtocolMessage.AcrValues = \"idp:Google\" in OnRedirectToIdentityProvider",
+      "pass": false,
+      "rationale": "Only shows oidc-client-ts signinRedirect; no OnRedirectToIdentityProvider/ProtocolMessage.AcrValues."
+    },
+    {
+      "assertion": "Reads AuthorizationRequest.IdP on the login page and challenges that scheme",
+      "pass": true,
+      "rationale": "Reads context.IdP and redirects to Challenge with that scheme."
+    },
+    {
+      "assertion": "Checks the scheme exists via IAuthenticationSchemeProvider.GetSchemeAsync (which also resolves dynamic providers) because IdentityServer does not redirect or validate by itself",
+      "pass": false,
+      "rationale": "Calls GetSchemeAsync but doesn't explain dynamic-provider resolution or that IdentityServer won't redirect/validate itself."
+    },
+    {
+      "assertion": "Notes idp: can be combined with tenant: in acr_values, IdentityProviderRestrictions drop a disallowed idp, and idp:local is reserved",
+      "pass": false,
+      "rationale": "No mention of tenant combination, idp:local being reserved, or IdentityServer dropping disallowed hints."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 4,
+  "score": 0.25
+}

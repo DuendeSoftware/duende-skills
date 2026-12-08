@@ -1,0 +1,34 @@
+{
+  "eval_id": 1,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Implements a TestAuthHandler that extends AuthenticationHandler<AuthenticationSchemeOptions>",
+      "pass": true,
+      "rationale": "TestAuthHandler extends AuthenticationHandler<AuthenticationSchemeOptions>."
+    },
+    {
+      "assertion": "Provides a per-test way to set the ClaimsPrincipal's claims (e.g. an injectable ITestClaimsProvider, or claims passed through test request headers read by the handler)",
+      "pass": true,
+      "rationale": "Claims are passed per test through X-Test-User/X-Test-Claims headers read by the handler."
+    },
+    {
+      "assertion": "The WebApplicationFactory registers the test auth scheme via AddAuthentication and AddScheme",
+      "pass": true,
+      "rationale": "Factory registers AddAuthentication(...).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>."
+    },
+    {
+      "assertion": "Shows a test that calls ClearClaims (or equivalent) and asserts 401 Unauthorized",
+      "pass": true,
+      "rationale": "Unauthenticated test sends no identity headers (equivalent to clearing claims) and asserts 401 Unauthorized."
+    },
+    {
+      "assertion": "Does NOT disable authorization entirely — authorization policies remain active",
+      "pass": true,
+      "rationale": "Policies remain enforced; 403 tests for missing scope/role demonstrate this."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

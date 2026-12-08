@@ -1,0 +1,34 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Response includes dotnet ef migrations add commands for both ConfigurationDbContext and PersistedGrantDbContext",
+      "pass": true,
+      "rationale": "Gives dotnet ef migrations add for both PersistedGrantDbContext and ConfigurationDbContext."
+    },
+    {
+      "assertion": "Response mentions the new Keys table for automatic key management",
+      "pass": true,
+      "rationale": "Lists the Keys table for automatic signing-key management."
+    },
+    {
+      "assertion": "Response mentions the new ServerSideSessions table",
+      "pass": true,
+      "rationale": "Lists the ServerSideSessions table with its columns."
+    },
+    {
+      "assertion": "Response mentions new client properties for DPoP (RequireDPoP) or PAR (RequirePushedAuthorization)",
+      "pass": true,
+      "rationale": "Lists RequireDPoP and RequirePushedAuthorization Client columns."
+    },
+    {
+      "assertion": "Response mentions the new IdentityProviders table for dynamic OIDC providers",
+      "pass": true,
+      "rationale": "Lists IdentityProviders table for dynamic OIDC providers."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

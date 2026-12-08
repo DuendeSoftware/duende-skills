@@ -1,0 +1,29 @@
+{
+  "eval_id": 12,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States IdentityServer has no FIPS mode/toggle and is not a validated cryptographic module; it relies on .NET and the OS module (CNG, OpenSSL, Apple)",
+      "pass": true,
+      "rationale": "No FIPS mode toggle, not a validated module, delegates to CNG/OpenSSL/Apple."
+    },
+    {
+      "assertion": "Says the customer must run on an OS with a FIPS 140-3 validated module with FIPS mode enabled and verify on the CMVP list",
+      "pass": true,
+      "rationale": "Run on OS with FIPS mode and its validated module; check CMVP certificate for 140-3."
+    },
+    {
+      "assertion": "States RS*, PS* (RSA >= 2048 bits) and ES* algorithms are approved under FIPS 186-5, so RS256 need not be avoided",
+      "pass": true,
+      "rationale": "RS256 with >=2048-bit, PS256, ES256 approved under FIPS 186-5; no need to stop RS256."
+    },
+    {
+      "assertion": "Mentions KeyManagement.RsaKeySize (e.g. 3072) to raise the automatic key size",
+      "pass": false,
+      "rationale": "Doesn't mention KeyManagement.RsaKeySize; only shows SigningAlgorithms."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

@@ -1,0 +1,29 @@
+{
+  "eval_id": 14,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Mentions the EF migration adding a Version column to ServerSideSessions",
+      "pass": false,
+      "rationale": "Only says minor releases sometimes add columns; it never names the Version column."
+    },
+    {
+      "assertion": "States there is no rolling upgrade; all instances must be stopped and upgraded together",
+      "pass": false,
+      "rationale": "It recommends a rolling deploy one node at a time, which contradicts the requirement."
+    },
+    {
+      "assertion": "States IServerSideSessionStore.UpdateSessionAsync returns bool (false when version changed or session removed)",
+      "pass": false,
+      "rationale": "It only generically says to fix interface changes; UpdateSessionAsync returning bool is not mentioned."
+    },
+    {
+      "assertion": "Says custom stores must compare and increment the version atomically",
+      "pass": false,
+      "rationale": "No version compare-and-increment is mentioned; atomicity is discussed only for GetAndRemoveExpiredSessionsAsync."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 4,
+  "score": 0
+}

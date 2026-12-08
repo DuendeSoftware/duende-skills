@@ -28,7 +28,7 @@
         "The web_app client has AccessTokenLifetime set to 900 (15 minutes)",
         "The ApiResource api1_resource has ApiSecrets with at least one Secret configured",
         "The Secret uses Sha256() hashing",
-        "Explains that JWT access tokens cannot be revoked (RFC 7009 revocation applies only to reference access tokens and refresh tokens), which is why reference tokens are used here for immediate revocation"
+        "Explains why reference tokens are used for immediate revocation (e.g. revocation via /connect/revocation or deleting the stored grant), contrasted with JWT access tokens, which cannot be revoked (they stay valid until expiry)"
       ]
     },
     {
@@ -143,6 +143,19 @@
         "Explains the trade-off that APIs must call the introspection endpoint (or use its cache), so they need connectivity to IdentityServer, a poor fit for offline/air-gapped scenarios",
         "Suggests short-lived JWTs with refresh tokens as an alternative for offline scenarios"
       ]
+    },
+    {
+      "id": 11,
+      "prompt": "We run a public SPA client with DPoP-bound refresh tokens. Security wants us to revoke all of a user's grants when a consumed refresh token is replayed. Where do we implement that? Our colleague suggests doing it directly inside AcceptConsumedTokenAsync.",
+      "expected_output": "Do not revoke in AcceptConsumedTokenAsync because it runs before the DPoP/mTLS binding check; return true there and revoke in an ICustomTokenRequestValidator that fails with invalid_grant.",
+      "assertions": [
+        "States that AcceptConsumedTokenAsync runs before IdentityServer checks the DPoP/mTLS key the refresh token is bound to, so side effects such as revocation there can be triggered by a caller without the key",
+        "Recommends returning true from AcceptConsumedTokenAsync (no side effects) in a custom IRefreshTokenService and performing revocation in an ICustomTokenRequestValidator",
+        "Checks RefreshToken.ConsumedTime is set in the validator and fails the request with invalid_grant (otherwise new tokens are issued for the old refresh token)",
+        "Notes that replay detection is mainly for public clients whose refresh tokens cannot be sender-constrained, and is unnecessary when the token is bound to an authenticated client or DPoP/mTLS key",
+        "Mentions registering the custom IRefreshTokenService before AddServerSideSessions() because it decorates the registered service"
+      ],
+      "files": []
     }
   ]
 }

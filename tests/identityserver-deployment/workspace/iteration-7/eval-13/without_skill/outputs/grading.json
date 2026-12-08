@@ -1,0 +1,34 @@
+{
+  "eval_id": 13,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States there is no built-in post-quantum signing in IdentityServer 8.1 but ML-DSA is possible through extensibility",
+      "pass": true,
+      "rationale": "Says not out of the box but possible via custom SecurityKey/SignatureProvider registered as signing credential."
+    },
+    {
+      "assertion": "Recommends enabling hybrid post-quantum TLS (e.g. X25519MLKEM768) first",
+      "pass": true,
+      "rationale": "Recommends hybrid PQC TLS X25519MLKEM768 as the more immediate win."
+    },
+    {
+      "assertion": "Notes automatic key management only supports RS/PS/ES so ML-DSA keys must be static signing credentials",
+      "pass": false,
+      "rationale": "Notes auto key management supports RS/PS/ES but doesn't say ML-DSA keys must be static credentials."
+    },
+    {
+      "assertion": "Notes JWKS needs AKP key support (override CreateJwkDocumentAsync) and ID token hash claims (at_hash) don't work, so keep ID tokens on a classical algorithm via AllowedIdentityTokenSigningAlgorithms",
+      "pass": false,
+      "rationale": "No CreateJwkDocumentAsync override nor at_hash limitation; only mentions AllowedIdentityTokenSigningAlgorithms in passing."
+    },
+    {
+      "assertion": "Uses ApiResource.AllowedAccessTokenSigningAlgorithms per API and warns about larger tokens and macOS being unsupported",
+      "pass": false,
+      "rationale": "Mentions ApiResource.AllowedAccessTokenSigningAlgorithms but no warning about token size or macOS."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 5,
+  "score": 0.4
+}

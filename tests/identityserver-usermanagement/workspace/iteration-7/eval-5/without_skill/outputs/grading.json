@@ -1,0 +1,29 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that AddUserManagement() automatically registers IProfileService",
+      "pass": false,
+      "rationale": "Registers its own UserManagementProfileService with AddProfileService; doesn't say it's automatic."
+    },
+    {
+      "assertion": "Mentions that claims mapping is based on requested scopes (openid → sub, email → email)",
+      "pass": false,
+      "rationale": "Says claims depend on the client's scopes only in general terms; no openid->sub / email->email mapping."
+    },
+    {
+      "assertion": "Notes that custom user attributes can be exposed via custom identity resources",
+      "pass": true,
+      "rationale": "Adds a custom_profile IdentityResource with department and employee_id."
+    },
+    {
+      "assertion": "Sets LoginUrl and LogoutUrl in IdentityServer options to point to account pages",
+      "pass": true,
+      "rationale": "Sets UserInteraction.LoginUrl and LogoutUrl."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 4,
+  "score": 0.5
+}

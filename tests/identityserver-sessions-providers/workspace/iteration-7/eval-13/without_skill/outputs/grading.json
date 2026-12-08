@@ -1,0 +1,34 @@
+{
+  "eval_id": 13,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Sets Authentication.CookieLifetime to 30 minutes with CookieSlidingExpiration = true",
+      "pass": true,
+      "rationale": "Sets CookieLifetime = TimeSpan.FromMinutes(30) and CookieSlidingExpiration = true."
+    },
+    {
+      "assertion": "Enables CoordinateClientLifetimesWithUserSession (or per-client CoordinateLifetimeWithUserSession) and ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout = true",
+      "pass": true,
+      "rationale": "Sets CoordinateClientLifetimesWithUserSession = true and ExpiredSessionsTriggerBackchannelLogout = true."
+    },
+    {
+      "assertion": "Explains that coordinated token use extends the server-side session so a refreshing client keeps it alive",
+      "pass": true,
+      "rationale": "Comments that client refresh/introspection activity slides the session, and short access tokens make activity visible via refresh."
+    },
+    {
+      "assertion": "States UserSsoLifetime + absolute refresh token alone is not a strict cap because they count from different starting points (login vs authorization)",
+      "pass": true,
+      "rationale": "Answers no, noting UserSsoLifetime is checked only at authorize while the refresh token counts from issuance and a new client sign-in gets a fresh one."
+    },
+    {
+      "assertion": "Recommends enforcing an auth_time-based deadline (client cookie expiry, rejecting token requests, limiting access token lifetime)",
+      "pass": true,
+      "rationale": "Recommends an auth_time+12h check (OnValidatePrincipal at IdentityServer) and says client cookies shouldn't outlive the session; it's an auth_time deadline though it doesn't reject token requests."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

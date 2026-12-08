@@ -1,0 +1,29 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs configures opt.UserInteraction.ErrorUrl to a specific error page path",
+      "pass": true,
+      "rationale": "Sets UserInteraction.ErrorUrl = \"/Home/Error\"."
+    },
+    {
+      "assertion": "An error page calls GetErrorContextAsync(errorId) to retrieve error details from IIdentityServerInteractionService",
+      "pass": true,
+      "rationale": "Calls GetErrorContextAsync(errorId)."
+    },
+    {
+      "assertion": "The error page displays the Error code and RequestId to the user but does not render ErrorDescription directly in the view",
+      "pass": true,
+      "rationale": "cshtml shows Error and RequestId only, notes ErrorDescription intentionally not rendered."
+    },
+    {
+      "assertion": "The error page logs the full error details including ErrorDescription using ILogger at Debug level",
+      "pass": true,
+      "rationale": "LogDebug includes ErrorDescription and other details."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

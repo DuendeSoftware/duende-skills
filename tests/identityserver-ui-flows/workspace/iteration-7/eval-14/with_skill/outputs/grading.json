@@ -1,0 +1,29 @@
+{
+  "eval_id": 14,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that since 8.0.11 an IdP-initiated LogoutRequest ends only the session it names, which requires the session to carry the SAML scheme, original NameID (LogoutNameIdentifier) and SessionIndex claims",
+      "pass": true,
+      "rationale": "Explains 8.0.11 ends only the named session and needs Scheme, LogoutNameIdentifier, SessionIndex claims."
+    },
+    {
+      "assertion": "Says the external login callback must copy the claims https://duendesoftware.com/Saml2/Scheme, https://duendesoftware.com/Saml2/LogoutNameIdentifier and https://duendesoftware.com/Saml2/SessionIndex from the external authentication result into the user's session",
+      "pass": true,
+      "rationale": "Callback copies the three https://duendesoftware.com/Saml2/* claims into AdditionalClaims."
+    },
+    {
+      "assertion": "Notes sessions without all three claims fall back to the permissive pre-8.0.11 behavior (ended by any IdP-initiated LogoutRequest)",
+      "pass": true,
+      "rationale": "States sessions missing any claim fall back permissively to any IdP-initiated LogoutRequest."
+    },
+    {
+      "assertion": "Explains that on the HTTP-Redirect binding a LogoutRequest with RelayState is rejected unless the query string signature (SigAlg/Signature) covers it, and that HTTP-POST is not affected",
+      "pass": true,
+      "rationale": "Explains Redirect-binding RelayState requires SigAlg/Signature covering it; HTTP-POST unaffected."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

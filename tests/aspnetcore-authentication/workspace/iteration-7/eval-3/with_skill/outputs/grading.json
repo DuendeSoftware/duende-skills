@@ -1,0 +1,29 @@
+{
+  "eval_id": 3,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs configures AddJwtBearer with a ForwardDefaultSelector that forwards reference (non-JWT, no '.') bearer tokens to the introspection scheme (Selector.ForwardReferenceToken or an equivalent custom selector)",
+      "pass": true,
+      "rationale": "Uses Selector.ForwardReferenceToken(\"introspection\") in AddJwtBearer, with an inline no-dot fallback shown."
+    },
+    {
+      "assertion": "Program.cs configures AddOAuth2Introspection with ClientId and ClientSecret for the API",
+      "pass": true,
+      "rationale": "AddOAuth2Introspection sets ClientId = \"catalog-api\" and ClientSecret = \"api-secret\"."
+    },
+    {
+      "assertion": "Program.cs registers two authentication scheme handlers (JWT Bearer and introspection)",
+      "pass": true,
+      "rationale": "Registers AddJwtBearer(\"Bearer\") and AddOAuth2Introspection(\"introspection\")."
+    },
+    {
+      "assertion": "Program.cs sets MapInboundClaims = false on the JWT Bearer handler",
+      "pass": true,
+      "rationale": "options.MapInboundClaims = false is set on the JWT Bearer handler."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

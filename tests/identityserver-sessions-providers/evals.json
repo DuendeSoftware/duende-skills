@@ -64,7 +64,7 @@
         "Program.cs removes or replaces at least one static AddOpenIdConnect registration with dynamic provider configuration",
         "Program.cs or a seed file creates an OidcProvider with Scheme set to 'demoidsrv' and Authority set to 'https://demo.duendesoftware.com'",
         "Program.cs calls AddConfigurationStoreCache() for caching dynamic provider lookups",
-        "Response mentions or acknowledges that dynamic identity providers require the Enterprise Edition"
+        "Response mentions or acknowledges that dynamic identity providers require the Advanced Edition (or legacy Enterprise)"
       ]
     },
     {
@@ -98,7 +98,7 @@
         "Code includes an implementation of IBackchannelAuthenticationUserValidator that processes login_hint",
         "Code includes an implementation of IBackchannelAuthenticationUserNotificationService",
         "Both CIBA interfaces are registered in the DI container",
-        "Response mentions that CIBA requires the Enterprise Edition"
+        "Response mentions that CIBA requires the Standard or Advanced Edition (or legacy Enterprise)"
       ]
     },
     {
@@ -144,10 +144,10 @@
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "The notification service implements SendLoginRequestAsync(BackchannelUserLoginRequest request, CancellationToken) and is registered via AddBackchannelAuthenticationUserNotificationService<T>()",
+        "The notification service implements SendLoginRequestAsync(BackchannelUserLoginRequest request, CancellationToken) and is registered via AddBackchannelAuthenticationUserNotificationService<T>() or services.AddTransient<IBackchannelAuthenticationUserNotificationService, T>()",
         "Code uses request.BindingMessage and treats request.InternalId as sensitive (not exposed in the notification)",
         "The approval UI calls GetPendingLoginRequestsForCurrentUserAsync and GetLoginRequestByInternalIdAsync on IBackchannelAuthenticationInteractionService",
-        "Ownership is verified by comparing request.Subject.GetSubjectId() to the current user before completing",
+        "Ownership is verified by comparing the request's subject id (request.Subject.GetSubjectId() or its 'sub' claim) to the current user before completing",
         "Approval calls CompleteLoginRequestAsync with a CompleteBackchannelLoginRequest whose ScopesValuesConsented is set (empty/null to deny), and the response notes the server rejects scopes not in the original CIBA request"
       ]
     },
@@ -195,9 +195,34 @@
       "assertions": [
         "States SignOutAsync removes the IdentityServer cookie and the server-side session record but not the external IdP session, client sessions, refresh/reference tokens, or consents by default",
         "States JWT access tokens are never revoked and expire on their own",
-        "Explains CoordinateLifetimeWithUserSession / Authentication.CoordinateClientLifetimesWithUserSession revokes refresh and reference tokens (client value wins; no server-side sessions required)",
+        "Explains that coordinating client lifetime with the user session (CoordinateLifetimeWithUserSession per client or the global Authentication.CoordinateClientLifetimesWithUserSession) makes logout revoke refresh and reference tokens",
         "States on server-side session expiry, coordinated-lifetime clients always have tokens revoked and get back-channel logout, and other clients only if ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout is true (default false)",
         "Mentions ISessionManagementService.RemoveSessionsAsync for admin-initiated termination"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "We want users signed out of all our apps after 30 minutes of inactivity but also a hard 12-hour maximum. We use server-side sessions with IdentityServer 8.1. Which settings do we use, and is UserSsoLifetime plus an absolute refresh token enough for the hard cap?",
+      "expected_output": "Sliding cookie + coordination + back-channel logout; strict cap needs auth_time deadline because UserSsoLifetime and refresh token count from different starts.",
+      "files": [],
+      "assertions": [
+        "Sets Authentication.CookieLifetime to 30 minutes with CookieSlidingExpiration = true",
+        "Enables CoordinateClientLifetimesWithUserSession (or per-client CoordinateLifetimeWithUserSession) and ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout = true",
+        "Explains that coordinated token use extends the server-side session so a refreshing client keeps it alive",
+        "States UserSsoLifetime + absolute refresh token alone is not a strict cap because they count from different starting points (login vs authorization)",
+        "Recommends enforcing an auth_time-based deadline (client cookie expiry, rejecting token requests, limiting access token lifetime)"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Upgrading to IdentityServer 8.1 with EF operational store and server-side sessions across 3 nodes, plus a custom IServerSideSessionStore. What do I need to change?",
+      "expected_output": "Version column migration, no rolling upgrade, UpdateSessionAsync returns bool with atomic version check.",
+      "files": [],
+      "assertions": [
+        "Mentions the EF migration adding a Version column to ServerSideSessions",
+        "States there is no rolling upgrade; all instances must be stopped and upgraded together",
+        "States IServerSideSessionStore.UpdateSessionAsync returns bool (false when version changed or session removed)",
+        "Says custom stores must compare and increment the version atomically"
       ]
     }
   ]

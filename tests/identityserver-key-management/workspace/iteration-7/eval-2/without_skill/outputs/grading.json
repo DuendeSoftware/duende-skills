@@ -1,0 +1,29 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs contains 'options.KeyManagement.Enabled = false'",
+      "pass": true,
+      "rationale": "Options lambda sets options.KeyManagement.Enabled = false."
+    },
+    {
+      "assertion": "Program.cs loads a certificate from '/certs/signing.pfx' using X509CertificateLoader.LoadPkcs12 or X509Certificate2",
+      "pass": true,
+      "rationale": "Uses X509CertificateLoader.LoadPkcs12FromFile(\"/certs/signing.pfx\", certPassword, ...), a LoadPkcs12 variant."
+    },
+    {
+      "assertion": "Program.cs calls AddSigningCredential with the loaded certificate and RS256 algorithm (SecurityAlgorithms.RsaSha256 or 'RS256')",
+      "pass": true,
+      "rationale": "Calls .AddSigningCredential(signingCert, SecurityAlgorithms.RsaSha256)."
+    },
+    {
+      "assertion": "Program.cs does not remove the existing client and scope configuration",
+      "pass": true,
+      "rationale": "Abbreviates with AddInMemoryClients(/* ... unchanged ... */) etc., clearly keeping the existing registrations rather than removing them."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

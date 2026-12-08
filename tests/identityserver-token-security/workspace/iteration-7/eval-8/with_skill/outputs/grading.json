@@ -1,0 +1,29 @@
+{
+  "eval_id": 8,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Calls AddClientCredentialsTokenManagement and AddClient with DPoPJsonWebKey set on the client options",
+      "pass": true,
+      "rationale": "AddClientCredentialsTokenManagement().AddClient(...) sets client.DPoPJsonWebKey."
+    },
+    {
+      "assertion": "Sets the TokenEndpoint to 'https://identity.example.com/connect/token'",
+      "pass": true,
+      "rationale": "TokenEndpoint = new Uri(\"https://identity.example.com/connect/token\")."
+    },
+    {
+      "assertion": "Shows JWK generation with a supported asymmetric key (e.g. RSA 2048 with PS256, or EC P-256 with ES256) converted via JsonWebKeyConverter and with Alg set",
+      "pass": true,
+      "rationale": "RSA 2048 converted with JsonWebKeyConverter and Alg = \"PS256\" (EC ES256 alternative shown)."
+    },
+    {
+      "assertion": "Warns that the DPoPJsonWebKey is a critical secret — losing it makes bound tokens unusable, leaking it nullifies DPoP security",
+      "pass": true,
+      "rationale": "States that losing the key makes bound tokens unusable and leaking it removes DPoP's protection."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

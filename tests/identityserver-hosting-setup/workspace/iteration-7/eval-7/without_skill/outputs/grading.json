@@ -1,0 +1,29 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response recommends a separate dedicated host for IdentityServer rather than co-hosting with the API",
+      "pass": true,
+      "rationale": "'Recommendation: host IdentityServer separately', calling a dedicated host the recommended pattern."
+    },
+    {
+      "assertion": "Response explains that co-hosting with an API increases the attack surface and creates conflicting middleware needs",
+      "pass": true,
+      "rationale": "Covers security isolation (an API bug exposing keys and credentials) and authentication scheme conflicts between cookies and JWT bearer. That is equivalent to attack surface plus conflicting middleware."
+    },
+    {
+      "assertion": "Response advises against explicitly setting IssuerUri and recommends letting it be inferred from request URLs by default",
+      "pass": true,
+      "rationale": "'let it be inferred (usually)': the issuer is derived from the request host, and it says to prefer fixing the proxy over setting IssuerUri."
+    },
+    {
+      "assertion": "Response explains that setting IssuerUri manually is only needed when IdentityServer is accessed on a different address than the expected issuer (e.g., internal Kubernetes address)",
+      "pass": true,
+      "rationale": "Says to set it only for cases such as internal vs external hostnames or containers calling via service name."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

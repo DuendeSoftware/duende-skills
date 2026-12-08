@@ -1,0 +1,29 @@
+{
+  "eval_id": 1,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs sets a FallbackPolicy when registering authorization (either AddAuthorization(options => options.FallbackPolicy = ...) or AddAuthorizationBuilder().SetFallbackPolicy(...))",
+      "pass": true,
+      "rationale": "Uses AddAuthorization(options => options.FallbackPolicy = ...) in Program.cs."
+    },
+    {
+      "assertion": "FallbackPolicy uses RequireAuthenticatedUser()",
+      "pass": true,
+      "rationale": "Fallback policy built with .RequireAuthenticatedUser()."
+    },
+    {
+      "assertion": "The /health endpoint has .AllowAnonymous() applied",
+      "pass": true,
+      "rationale": "/health endpoint chained with .AllowAnonymous()."
+    },
+    {
+      "assertion": "app.UseAuthorization() is called after app.UseAuthentication()",
+      "pass": true,
+      "rationale": "app.UseAuthorization() added directly after app.UseAuthentication()."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

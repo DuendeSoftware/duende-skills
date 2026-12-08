@@ -1,0 +1,29 @@
+{
+  "eval_id": 8,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Mentions that ACS URLs must use HTTP-POST binding (HTTP-Redirect is not supported for ACS)",
+      "pass": true,
+      "rationale": "Item 3 says HTTP-Redirect is not allowed for ACS and to use HTTP-POST."
+    },
+    {
+      "assertion": "States that AllowedScopes must contain at least one entry",
+      "pass": false,
+      "rationale": "No mention of AllowedScopes."
+    },
+    {
+      "assertion": "Mentions that EntityId is required",
+      "pass": true,
+      "rationale": "Item 1 says EntityId is required."
+    },
+    {
+      "assertion": "Explains that invalid SPs are treated as non-existent (returns null from store)",
+      "pass": false,
+      "rationale": "Doesn't say invalid SPs are treated as non-existent or that the store returns null."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 4,
+  "score": 0.5
+}

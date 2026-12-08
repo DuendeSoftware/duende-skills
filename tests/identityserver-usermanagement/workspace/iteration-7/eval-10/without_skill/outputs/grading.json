@@ -1,0 +1,34 @@
+{
+  "eval_id": 10,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Calls users.EnableScim(...) inside AddUserManagement and app.MapScim()",
+      "pass": false,
+      "rationale": "Uses um.Scim.Enabled = true and MapScim(\"/scim/v2\"), not users.EnableScim(...)."
+    },
+    {
+      "assertion": "Uses DefaultScimUserSchema (or adds userName) because the default profile schema lacks userName",
+      "pass": false,
+      "rationale": "No mention of DefaultScimUserSchema or of the missing userName in the default profile schema."
+    },
+    {
+      "assertion": "Registers ScimResources.ApiResource and scopes scim / scim.read, and a client_credentials client with the scim scope",
+      "pass": false,
+      "rationale": "Uses a custom JwtBearer/policy setup with no ScimResources.ApiResource or scim.read scope, and no concrete client definition."
+    },
+    {
+      "assertion": "Lists the SCIM endpoints under /scim (Users, Groups, Bulk)",
+      "pass": false,
+      "rationale": "Only gives the base URL /scim/v2; doesn't list the Users, Groups and Bulk endpoints."
+    },
+    {
+      "assertion": "Warns that complex emails/name attributes don't become email/given_name/family_name claims; scalar attributes or a custom IProfileService are needed",
+      "pass": false,
+      "rationale": "Claims pitfalls don't cover complex emails/name not mapping to email/given_name/family_name claims."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 5,
+  "score": 0
+}

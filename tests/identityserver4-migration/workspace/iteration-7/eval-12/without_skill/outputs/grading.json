@@ -1,0 +1,34 @@
+{
+  "eval_id": 12,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response mentions updating @using IdentityServer4 directives in .cshtml files or _ViewImports.cshtml to @using Duende.IdentityServer",
+      "pass": true,
+      "rationale": "Shows _ViewImports with @using Duende.IdentityServer."
+    },
+    {
+      "assertion": "Response mentions that Duende templates use Razor Pages instead of MVC controllers, or that the UI layout has changed significantly",
+      "pass": true,
+      "rationale": "Option B says Duende templates use Razor Pages."
+    },
+    {
+      "assertion": "Response recommends scaffolding fresh Duende UI templates (e.g., dotnet new duende-is-ui) as one approach for the UI migration",
+      "pass": true,
+      "rationale": "Option B uses dotnet new duende-is-ui."
+    },
+    {
+      "assertion": "Response mentions that the existing MVC-based UI will still work after namespace updates but will miss newer UI flows like device flow, CIBA, or dynamic providers",
+      "pass": false,
+      "rationale": "Lists Ciba/Device pages in templates but never states the kept MVC UI would miss these newer flows."
+    },
+    {
+      "assertion": "Response mentions fixing API changes in controller or page model code (e.g., request.Client.ClientId instead of request.ClientId, or ScopesValuesConsented instead of ScopesConsented)",
+      "pass": true,
+      "rationale": "Mentions context.Client.ClientId replacement."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 5,
+  "score": 0.8
+}

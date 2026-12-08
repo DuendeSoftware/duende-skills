@@ -1,0 +1,24 @@
+{
+  "eval_id": 8,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Output identifies PKCE (RequirePkce = true, code flow) as a required control for clients",
+      "pass": true,
+      "rationale": "Step 1 requires PKCE on code clients with RequirePkce = true and never disabling it."
+    },
+    {
+      "assertion": "Output identifies exact-match fully-qualified redirect URIs with no wildcards as required",
+      "pass": true,
+      "rationale": "Step 3 mandates exact-match fully qualified redirect URIs and shows the wildcard as wrong."
+    },
+    {
+      "assertion": "Output identifies restricting grant types to only what a client needs (principle of least grant) and removing implicit flow",
+      "pass": true,
+      "rationale": "Step 2 restricts grant types per client (least grant) and rejects implicit flow per RFC 9700."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

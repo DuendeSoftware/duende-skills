@@ -1,0 +1,29 @@
+{
+  "eval_id": 3,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses DUENDE_STORAGE_CONNECTION_STRING env var",
+      "pass": true,
+      "rationale": "Exports DUENDE_STORAGE_CONNECTION_STRING and leaves out --connection-string."
+    },
+    {
+      "assertion": "Uses duende storage migrate --provider postgresql",
+      "pass": true,
+      "rationale": "Runs `duende storage migrate --provider postgresql`."
+    },
+    {
+      "assertion": "Suggests --dry-run first or explains it makes no changes",
+      "pass": true,
+      "rationale": "Runs --dry-run first and says nothing is changed."
+    },
+    {
+      "assertion": "Explains why env var is preferred (shell history/process list)",
+      "pass": true,
+      "rationale": "Says the secret stays out of shell history and the process list."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

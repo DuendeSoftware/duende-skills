@@ -1,0 +1,29 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response explains that clients should treat access tokens as opaque and never parse them, since only the resource server (API) should validate access tokens",
+      "pass": true,
+      "rationale": "Says the access token is meant for the API, is opaque to the client and should never be parsed."
+    },
+    {
+      "assertion": "Response recommends using the ID token for user identity claims (name, email) in the client application",
+      "pass": true,
+      "rationale": "Lists the ID token as the correct source of user info for the client."
+    },
+    {
+      "assertion": "Response mentions the userinfo endpoint as an alternative for retrieving user claims",
+      "pass": true,
+      "rationale": "Includes the UserInfo endpoint and a GetUserInfoAsync example."
+    },
+    {
+      "assertion": "Response explains the distinction: ID tokens prove user identity (consumed by clients), access tokens authorize API calls (consumed by APIs)",
+      "pass": true,
+      "rationale": "Contrasts the ID token, meant for the client to learn who the user is, with the access token, meant for the API."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

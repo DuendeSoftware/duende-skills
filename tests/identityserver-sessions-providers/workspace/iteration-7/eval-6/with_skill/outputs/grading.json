@@ -1,0 +1,34 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "The kiosk.app client AllowedGrantTypes includes Ciba or 'urn:openid:params:grant-type:ciba'",
+      "pass": true,
+      "rationale": "kiosk.app uses AllowedGrantTypes = GrantTypes.Ciba."
+    },
+    {
+      "assertion": "Code includes an implementation of IBackchannelAuthenticationUserValidator that processes login_hint",
+      "pass": true,
+      "rationale": "LoginHintUserValidator looks up the user from context.LoginHint and returns a sub-claim principal."
+    },
+    {
+      "assertion": "Code includes an implementation of IBackchannelAuthenticationUserNotificationService",
+      "pass": true,
+      "rationale": "PushUserNotificationService implements SendLoginRequestAsync as a stub."
+    },
+    {
+      "assertion": "Both CIBA interfaces are registered in the DI container",
+      "pass": true,
+      "rationale": "Registered via AddBackchannelAuthenticationUserValidator<> and AddBackchannelAuthenticationUserNotificationService<>."
+    },
+    {
+      "assertion": "Response mentions that CIBA requires the Standard or Advanced Edition (or legacy Enterprise)",
+      "pass": true,
+      "rationale": "States CIBA needs the Standard, Advanced or Custom Edition (or legacy Enterprise)."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

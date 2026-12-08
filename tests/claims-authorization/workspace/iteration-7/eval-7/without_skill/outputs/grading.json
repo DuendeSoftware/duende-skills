@@ -1,0 +1,29 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Adds ClientClaim objects to the Client.Claims collection with 'customer_id' and 'region'",
+      "pass": true,
+      "rationale": "Adds both ClientClaim entries to Claims."
+    },
+    {
+      "assertion": "Sets ClientClaimsPrefix to an empty string to remove the 'client_' prefix",
+      "pass": true,
+      "rationale": "ClientClaimsPrefix = \"\" with comment about client_ default."
+    },
+    {
+      "assertion": "Uses GrantTypes.ClientCredentials for the client",
+      "pass": true,
+      "rationale": "Uses GrantTypes.ClientCredentials."
+    },
+    {
+      "assertion": "Mentions that client claims are emitted by default only in client credentials flow, or requires AlwaysSendClientClaims = true for other flows",
+      "pass": true,
+      "rationale": "Notes default emission for client credentials and AlwaysSendClientClaims = true for user flows."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

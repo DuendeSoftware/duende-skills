@@ -29,7 +29,7 @@
       "assertions": [
         "A class implementing IClientStore is created with a constructor accepting IMongoDatabase",
         "The FindClientByIdAsync method does NOT include a CancellationToken parameter (v7 target)",
-        "Registration calls AddClientStore<T> where T is the custom store class",
+        "The custom store class is registered as the client store (AddClientStore<T>, or AddClientStoreCache<T>, which registers T itself)",
         "Registration calls AddInMemoryCaching() and AddClientStoreCache<T>() to wrap the custom store with caching",
         "ClientStoreExpiration is set to TimeSpan.FromMinutes(5) or equivalent 5-minute duration"
       ]
@@ -131,6 +131,9 @@
         "FindClientByIdAsync applies a Where filter that includes both the clientId parameter AND the tenant identifier from ITenantContext",
         "The store is registered using AddClientStore<T>() on the IdentityServer builder, not directly via AddTransient",
         "An ITenantContext interface (or equivalent) is defined or referenced that exposes the current tenant identifier"
+      ],
+      "sub_documents": [
+        "multi-tenant-patterns.md"
       ]
     },
     {
@@ -175,7 +178,7 @@
         "Program.cs uses different connection strings for configuration store and operational store",
         "Program.cs sets DefaultSchema = 'config' or similar on the configuration store options",
         "Program.cs sets DefaultSchema = 'ops' or similar on the operational store options",
-        "Program.cs calls MigrationsHistoryTable for at least one of the stores with a custom table name and schema",
+        "Program.cs calls MigrationsHistoryTable to place each store's migration history table in its schema ('config' and 'ops'); the table name may be custom or the default",
         "appsettings.json contains both ConfigDb and OpsDb connection strings under ConnectionStrings"
       ]
     },
@@ -197,17 +200,45 @@
     },
     {
       "id": 13,
-      "prompt": "We are on IdentityServer 8.1 preview and AddConfigurationStore now shows an obsolete warning. What should we use and does this mean EF Core is deprecated?",
-      "expected_output": "AddEntityFrameworkConfigurationStore/AddEntityFrameworkOperationalStore since 8.1.0-preview.4; EF Core fully supported.",
+      "prompt": "We are on IdentityServer 8.1 and AddConfigurationStore now shows an obsolete warning. What should we use and does this mean EF Core is deprecated?",
+      "expected_output": "AddEntityFrameworkConfigurationStore/AddEntityFrameworkOperationalStore in IdentityServer 8.1; EF Core fully supported.",
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj",
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "States that starting with 8.1.0-preview.4 the registrations are AddEntityFrameworkConfigurationStore and AddEntityFrameworkOperationalStore",
+        "States that in IdentityServer 8.1 the registrations are AddEntityFrameworkConfigurationStore and AddEntityFrameworkOperationalStore",
         "States the old AddConfigurationStore/AddOperationalStore still work but are marked obsolete",
         "States Entity Framework Core remains fully supported and the rename only avoids confusion with Duende Storage's AddConfigurationStorage/AddOperationalStorage"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "We implement a custom IServerSideSessionStore for 8.1 and see concurrent session renewals overwriting each other. What changed in the interface?",
+      "expected_output": "UpdateSessionAsync returns bool with ServerSideSession.Version optimistic concurrency.",
+      "files": [
+        "files/begin-state/Program.cs"
+      ],
+      "assertions": [
+        "States that in 8.1 UpdateSessionAsync returns Task<bool> and ServerSideSession has an int Version property",
+        "Explains to atomically compare session.Version with the stored version, save, increment and return true, or return false without writing/recreating when the version changed or the session was removed",
+        "Notes Version 0 disables the check and the EF operational store adds a non-null Version column (default 1)"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "We want to use Spaces with our existing EF Core stores and a custom ISigningKeyStore. Any problems?",
+      "expected_output": "EF stores fail with AddSpaces; custom signing key store must partition per space.",
+      "files": [
+        "files/begin-state/Program.cs"
+      ],
+      "assertions": [
+        "States EF Core configuration/operational stores aren't partitioned by space and fail at startup with OptionsValidationException when registered with AddSpaces; use Duende Storage",
+        "States a custom ISigningKeyStore must keep keys per space itself (no space = Default space) and there is no startup validation, so an unpartitioned store leaks keys across spaces"
+      ],
+      "sub_documents": [
+        "signing-key-store.md"
       ]
     }
   ]

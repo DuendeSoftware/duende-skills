@@ -1,0 +1,24 @@
+{
+  "eval_id": 9,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses duende storage migrate --provider oracle --dry-run",
+      "pass": true,
+      "rationale": "Gives `duende storage migrate --provider oracle --dry-run` as an option, though it leads with a made-up `script` command."
+    },
+    {
+      "assertion": "Mentions --schema for Oracle",
+      "pass": false,
+      "rationale": "Doesn't mention --schema."
+    },
+    {
+      "assertion": "Notes dry-run still connects to read the current version but changes nothing",
+      "pass": false,
+      "rationale": "Doesn't say the dry run connects to read the version."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 3,
+  "score": 0.3333333333333333
+}

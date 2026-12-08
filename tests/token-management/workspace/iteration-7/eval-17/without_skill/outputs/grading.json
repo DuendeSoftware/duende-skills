@@ -1,0 +1,24 @@
+{
+  "eval_id": 17,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Says to implement the ExecuteWithConcurrencyControlAsync overload that receives UserTokenRequestParameters (v4.3)",
+      "pass": false,
+      "rationale": "No mention of the UserTokenRequestParameters overload; it uses an invented ExecuteAsync signature."
+    },
+    {
+      "assertion": "Says the lock key must include resource, scope and other request parameters (and DPoP key) in addition to the refresh token, e.g. via a hash",
+      "pass": false,
+      "rationale": "Recommends keeping only the hashed refresh token as the lock key, with resource optional; DPoP and scope aren't included."
+    },
+    {
+      "assertion": "Warns that different parameters with one-time-use rotating refresh tokens is not supported",
+      "pass": false,
+      "rationale": "Says to serialize for rotating tokens rather than warning that this is unsupported."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

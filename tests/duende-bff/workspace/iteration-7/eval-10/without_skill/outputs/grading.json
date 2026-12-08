@@ -1,0 +1,34 @@
+{
+  "eval_id": 10,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs registers YARP with BFF extensions, either 'AddReverseProxy().AddBffExtensions()' or the BFF 4.x 'AddBff().AddYarpConfig(...)'",
+      "pass": true,
+      "rationale": "Uses AddBff().AddYarpConfig(...), with AddReverseProxy().AddBffExtensions() alternative."
+    },
+    {
+      "assertion": "Routes and clusters are defined in code (RouteConfig and ClusterConfig passed to 'LoadFromMemory' or to 'AddYarpConfig'), not appsettings.json",
+      "pass": true,
+      "rationale": "RouteConfig/ClusterConfig are defined in code passed to AddYarpConfig."
+    },
+    {
+      "assertion": "The RouteConfig calls '.WithAccessToken(RequiredTokenType.User)' (or the older TokenType.User) to attach the user's access token",
+      "pass": true,
+      "rationale": "RouteConfig chains .WithAccessToken(RequiredTokenType.User)."
+    },
+    {
+      "assertion": "Program.cs contains '.WithAntiforgeryCheck()' on the RouteConfig",
+      "pass": true,
+      "rationale": "RouteConfig chains .WithAntiforgeryCheck()."
+    },
+    {
+      "assertion": "Program.cs contains 'MapReverseProxy' with a pipeline that calls 'UseAntiforgeryCheck()'",
+      "pass": true,
+      "rationale": "MapReverseProxy pipeline calls UseAntiforgeryCheck()."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

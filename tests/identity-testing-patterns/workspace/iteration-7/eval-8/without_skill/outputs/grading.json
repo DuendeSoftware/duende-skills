@@ -1,0 +1,29 @@
+{
+  "eval_id": 8,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Recommends setting options.KeyManagement.Enabled = false in test configuration",
+      "pass": true,
+      "rationale": "`services.AddIdentityServer(o => o.KeyManagement.Enabled = false)` in tests."
+    },
+    {
+      "assertion": "Recommends AddDeveloperSigningCredential(persistKey: false) to avoid disk writes",
+      "pass": true,
+      "rationale": "`.AddDeveloperSigningCredential(persistKey: false)` commented as in-memory, nothing on disk."
+    },
+    {
+      "assertion": "Warns against hard-coding localhost ports — use factory.CreateClient() BaseAddress instead",
+      "pass": true,
+      "rationale": "Says to use WebApplicationFactory and `factory.CreateClient()` (BaseAddress http://localhost) instead of port 5001."
+    },
+    {
+      "assertion": "Mentions the risk of sharing HttpClient or ClaimsProvider state across parallel tests",
+      "pass": true,
+      "rationale": "Shared state section warns that static \"current user\" fields leak across parallel test classes."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

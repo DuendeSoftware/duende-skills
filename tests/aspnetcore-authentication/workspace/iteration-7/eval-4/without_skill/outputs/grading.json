@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response explains that SameSite=Strict prevents the cookie from being set during the OIDC callback redirect from IdentityServer",
+      "pass": true,
+      "rationale": "Explains that the callback is a cross-site navigation and Strict cookies are withheld, which leads to the loop."
+    },
+    {
+      "assertion": "Response recommends changing SameSiteMode.Strict to SameSiteMode.Lax for the authentication cookie",
+      "pass": true,
+      "rationale": "Recommends SameSite=Lax for the session cookie."
+    },
+    {
+      "assertion": "Response includes code setting options.Cookie.SameSite = SameSiteMode.Lax on the cookie handler",
+      "pass": true,
+      "rationale": "The code sets options.Cookie.SameSite = SameSiteMode.Lax in AddCookie."
+    },
+    {
+      "assertion": "Response mentions setting Cookie.SecurePolicy to Always for HTTPS",
+      "pass": true,
+      "rationale": "Sets Cookie.SecurePolicy = CookieSecurePolicy.Always."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

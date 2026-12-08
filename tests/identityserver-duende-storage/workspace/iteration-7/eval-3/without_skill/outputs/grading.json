@@ -1,0 +1,34 @@
+{
+  "eval_id": 3,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses IApiScopeAdmin.CreateAsync with CreateApiScope before creating the resource/client that references it",
+      "pass": false,
+      "rationale": "Adds entities through ConfigurationDbContext; no IApiScopeAdmin.CreateAsync."
+    },
+    {
+      "assertion": "Uses IApiResourceAdmin and IClientAdmin.CreateAsync with CreateClient and CreateClientSecret { PlaintextValue = ... }",
+      "pass": false,
+      "rationale": "No IApiResourceAdmin/IClientAdmin or CreateClientSecret; uses EF entities with Sha256 secrets."
+    },
+    {
+      "assertion": "Checks SaveResult.IsSuccess and GetResult.Found",
+      "pass": false,
+      "rationale": "No SaveResult.IsSuccess or GetResult.Found checks."
+    },
+    {
+      "assertion": "Updates via GetAsync then UpdateAsync(id, item, current.Version, ct) to get optimistic concurrency",
+      "pass": false,
+      "rationale": "Uses an EF concurrency token and DbUpdateConcurrencyException instead of UpdateAsync with current.Version."
+    },
+    {
+      "assertion": "Warns to protect/authorize the admin APIs (they are .NET service APIs, not preconfigured HTTP endpoints) and to load secrets from a secure source",
+      "pass": false,
+      "rationale": "Hard-codes secrets and gives no warning about protecting admin APIs or loading secrets securely."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 5,
+  "score": 0
+}

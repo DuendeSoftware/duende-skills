@@ -1,0 +1,242 @@
+{
+  "metadata": {
+    "skill_name": "identityserver-spaces",
+    "iteration": 7,
+    "model": "claude-opus-5.5",
+    "date": "2026-12-08"
+  },
+  "summary": {
+    "with_skill": {
+      "total_assertions": 41,
+      "passed": 41,
+      "failed": 0,
+      "pass_rate": 1
+    },
+    "without_skill": {
+      "total_assertions": 41,
+      "passed": 17,
+      "failed": 24,
+      "pass_rate": 0.41
+    },
+    "delta": {
+      "assertions_improved": 24,
+      "delta_pass_rate": 0.59
+    }
+  },
+  "evals": [
+    {
+      "eval_id": 1,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 1,
+        "failed": 3,
+        "total": 4,
+        "pass_rate": 0.25
+      },
+      "delta": 0.75,
+      "without_skill_failures": [
+        "Recommends Spaces for isolating configuration and operational data per tenant on top of Duende Storage",
+        "States the tenant: acr_values hint is an untrusted client-supplied hint that cannot select a space",
+        "Notes Spaces are part of the licensed Multi-Tenancy add-on (IdentityServer 8.1) and require Duende Storage"
+      ]
+    },
+    {
+      "eval_id": 10,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 2,
+        "failed": 0,
+        "total": 2,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 2,
+        "total": 2,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "States EF Core stores are not partitioned by space and registering them with AddSpaces fails at startup with OptionsValidationException; use AddConfigurationStorage()/AddOperationalStorage()",
+        "Updates via ISpaceAdmin: GetAsync, current.Item.ToUpdate(), set Name/Enabled = false, UpdateAsync(id, update, current.Version) and handles version_conflict"
+      ]
+    },
+    {
+      "eval_id": 2,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 1,
+        "failed": 5,
+        "total": 6,
+        "pass_rate": 0.16666666666666666
+      },
+      "delta": 0.8333333333333334,
+      "without_skill_failures": [
+        "Installs Duende.IdentityServer and Duende.Storage.Sqlite without --prerelease (Duende.IdentityServer includes Spaces; no separate Duende.Spaces package)",
+        "Registers AddStorage(...), AddConfigurationStorage(), AddOperationalStorage() and chains .AddSpaces(options => ...) on the IdentityServer builder",
+        "Creates the space with ISpaceAdmin.CreateAsync using CreateSpace and SpaceMatchPattern { Origin, Path = \"/acme\" } after querying by name first",
+        "Orders middleware UseForwardedHeaders, UseSpaceResolution, then UseRouting before UseIdentityServer",
+        "Configures ForwardedHeaders with known proxies/networks rather than trusting all sources"
+      ]
+    },
+    {
+      "eval_id": 3,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 2,
+        "failed": 2,
+        "total": 4,
+        "pass_rate": 0.5
+      },
+      "delta": 0.5,
+      "without_skill_failures": [
+        "Notes that data and discovery endpoints remain separate per space even with a fixed IssuerUri",
+        "Notes the host fails at startup when Spaces is registered with IssuerUri set, unless SpacesOptions.AllowSharedIssuerUri is true"
+      ]
+    },
+    {
+      "eval_id": 4,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 2,
+        "failed": 2,
+        "total": 4,
+        "pass_rate": 0.5
+      },
+      "delta": 0.5,
+      "without_skill_failures": [
+        "Explains that by default unmatched requests (and requests with the /t prefix but no match) return 404",
+        "Mentions the default space uses data pool 0"
+      ]
+    },
+    {
+      "eval_id": 5,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 3,
+        "failed": 2,
+        "total": 5,
+        "pass_rate": 0.6
+      },
+      "delta": 0.4,
+      "without_skill_failures": [
+        "Lists signing credentials, ASP.NET Core Data Protection, external caches, telemetry, rate limits and custom services as things to review",
+        "Notes user databases are not space-aware unless they use the shared IStorageFactory, while Duende User Management data is routed per space by default"
+      ]
+    },
+    {
+      "eval_id": 6,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 2,
+        "failed": 2,
+        "total": 4,
+        "pass_rate": 0.5
+      },
+      "delta": 0.5,
+      "without_skill_failures": [
+        "States Spaces do not add per-space UI/branding; you load your own space-aware settings",
+        "Notes space resolution is independent of acr_values and runs before routing"
+      ]
+    },
+    {
+      "eval_id": 7,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 2,
+        "failed": 2,
+        "total": 4,
+        "pass_rate": 0.5
+      },
+      "delta": 0.5,
+      "without_skill_failures": [
+        "Mentions ISpaceAdmin.UndeleteAsync restores the space and its matching rules",
+        "States permanent removal requires PurgeAsync on a soft-deleted space and is irreversible; a purge_incomplete result means retry"
+      ]
+    },
+    {
+      "eval_id": 8,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "pass_rate": 0.75
+      },
+      "delta": 0.25,
+      "without_skill_failures": [
+        "Explains IdentityServer sets the cookie Path to the space path (hosting PathBase + space path) and __Host- requires Path=/, so it throws InvalidOperationException"
+      ]
+    },
+    {
+      "eval_id": 9,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 1,
+        "failed": 3,
+        "total": 4,
+        "pass_rate": 0.25
+      },
+      "delta": 0.75,
+      "without_skill_failures": [
+        "Uses ISpaceContextAccessor.SetSpace(spaceId) inside a using block (it returns IDisposable and restores the previous space), optionally verifying with ISpaceStore.TryGetSpace",
+        "Explains Data Protection throws when PartitionDataProtection is enabled and no space is resolved",
+        "Recommends GetUnpartitioned() for values every space must read rather than disabling partitioning"
+      ]
+    }
+  ]
+}

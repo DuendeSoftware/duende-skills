@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Recommends RequiredTokenType.UserOrNone",
+      "pass": true,
+      "rationale": "Recommends RequiredTokenType.UserOrNone in the heading and code."
+    },
+    {
+      "assertion": "Explains that UserOrNone forwards user token if available, no token if anonymous, without triggering a challenge",
+      "pass": true,
+      "rationale": "States it attaches the user token when logged in and forwards without token or challenge when anonymous."
+    },
+    {
+      "assertion": "Does NOT recommend RequiredTokenType.User (which would challenge anonymous users)",
+      "pass": true,
+      "rationale": "Lists User only as a contrast that returns 401 for anonymous users; not recommended."
+    },
+    {
+      "assertion": "Shows MapRemoteBffApiEndpoint with .WithAccessToken(RequiredTokenType.UserOrNone)",
+      "pass": true,
+      "rationale": "MapRemoteBffApiEndpoint(\"/api/reports\", ...).WithAccessToken(RequiredTokenType.UserOrNone) is shown."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

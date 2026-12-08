@@ -1,0 +1,34 @@
+{
+  "eval_id": 12,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Tells clients to use the authorization server's issuer identifier (from discovery) as the only aud value, not the token endpoint URL, including for PAR requests",
+      "pass": true,
+      "rationale": "aud = issuer from discovery, not token endpoint, including PAR endpoint."
+    },
+    {
+      "assertion": "Tells clients to set the typ header to client-authentication+jwt",
+      "pass": true,
+      "rationale": "typ header client-authentication+jwt."
+    },
+    {
+      "assertion": "Sets IdentityServerOptions.StrictClientAssertionAudienceValidation = true on the v8 host (Preview.StrictClientAssertionAudienceValidation in v7)",
+      "pass": true,
+      "rationale": "opt.StrictClientAssertionAudienceValidation = true with v7 Preview equivalent."
+    },
+    {
+      "assertion": "Explains that with the option off (default) legacy audiences such as the token endpoint URL are still accepted, unless the assertion sets typ client-authentication+jwt, in which case strict validation applies to it",
+      "pass": true,
+      "rationale": "Explains legacy audiences accepted by default unless typ is client-authentication+jwt, which triggers strict validation."
+    },
+    {
+      "assertion": "Notes strict mode requires the typ header and accepts a single-element aud array in v8, while FAPI 2.0 expects a string aud",
+      "pass": true,
+      "rationale": "Strict mode requires typ, accepts single-element array; FAPI expects string aud."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

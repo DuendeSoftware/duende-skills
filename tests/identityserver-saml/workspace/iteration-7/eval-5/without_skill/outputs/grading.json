@@ -1,0 +1,34 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Implements ISamlNameIdGenerator interface",
+      "pass": true,
+      "rationale": "Class implements ISamlNameIdGenerator."
+    },
+    {
+      "assertion": "The GenerateAsync method receives a NameIdGenerationContext with Subject claims",
+      "pass": false,
+      "rationale": "Uses SamlNameIdContext, not NameIdGenerationContext."
+    },
+    {
+      "assertion": "Extracts the employee_id claim from context.Subject",
+      "pass": true,
+      "rationale": "Reads context.Subject.FindFirst(\"employee_id\")."
+    },
+    {
+      "assertion": "Returns NameIdGenerationResult.Success with a NameId containing the employee_id value",
+      "pass": false,
+      "rationale": "Returns a SamlNameId object, not NameIdGenerationResult.Success."
+    },
+    {
+      "assertion": "Handles the missing claim case with NameIdGenerationResult.Failure",
+      "pass": false,
+      "rationale": "Throws InvalidOperationException instead of returning NameIdGenerationResult.Failure."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 5,
+  "score": 0.4
+}

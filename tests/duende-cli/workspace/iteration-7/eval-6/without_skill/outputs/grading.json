@@ -1,0 +1,24 @@
+{
+  "eval_id": 6,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Recommends --plugin-version matching the app's Duende.Storage version",
+      "pass": true,
+      "rationale": "Recommends --plugin-version matching the app's Duende package version."
+    },
+    {
+      "assertion": "Mentions --plugin-path as alternative",
+      "pass": false,
+      "rationale": "Doesn't mention --plugin-path."
+    },
+    {
+      "assertion": "Explains version resolution order: plugin-path, plugin-version, project context (restored project)",
+      "pass": false,
+      "rationale": "Doesn't give the resolution order; only says it normally infers from the project."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 3,
+  "score": 0.3333333333333333
+}

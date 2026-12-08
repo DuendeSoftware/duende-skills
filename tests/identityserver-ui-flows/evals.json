@@ -127,7 +127,7 @@
       "assertions": [
         "Program.cs sets options.UserInteraction.CreateAccountUrl to '/Account/Register' in AddIdentityServer",
         "Response notes that this makes IdentityServer advertise 'create' in prompt_values_supported (discovery) and that prompt=create is ignored if CreateAccountUrl is unset",
-        "The client triggers the flow with Results.Challenge using OpenIdConnectChallengeProperties with Prompt = 'create'",
+        "The client triggers the flow with a challenge that sends prompt=create (e.g. OpenIdConnectChallengeProperties { Prompt = \"create\" }, AuthenticationProperties.Parameters[\"prompt\"] = \"create\", or setting ProtocolMessage.Prompt in OnRedirectToIdentityProvider)",
         "The registration handler calls GetAuthorizationContextAsync(returnUrl) and redirects away when it returns null to prevent open redirect",
         "The handler signs the user in via HttpContext.SignInAsync(new IdentityServerUser(...)) only after email confirmation, then redirects to returnUrl"
       ]
@@ -159,7 +159,7 @@
       ],
       "assertions": [
         "Reads the tenant from AuthorizationRequest.Tenant returned by IIdentityServerInteractionService.GetAuthorizationContextAsync",
-        "Issues the tenant claim by setting IdentityServerUser.Tenant when signing in",
+        "Issues the tenant claim when signing in (IdentityServerUser.Tenant, or an equivalent claim of type \"tenant\" in AdditionalClaims)",
         "Sets IdentityServerOptions.ValidateTenantOnAuthorization = true so a mismatching or missing session tenant shows the login page again",
         "Warns the tenant value is an untrusted client-supplied hint and the user's membership must be verified server-side",
         "Notes the tenant claim is only in the session cookie and must be emitted by the profile service to appear in tokens, and that this is not the same as Spaces"
@@ -196,6 +196,41 @@
         "Checks the scheme exists via IAuthenticationSchemeProvider.GetSchemeAsync (which also resolves dynamic providers) because IdentityServer does not redirect or validate by itself",
         "Notes idp: can be combined with tenant: in acr_values, IdentityProviderRestrictions drop a disallowed idp, and idp:local is reserved"
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "Our login page has a Cancel button. A SAML service provider initiated the request via IdentityServer's SAML IdP, and for step-up MFA the user can't complete the second factor. How do we deny the request so that the SP gets the right SAML status code?",
+      "expected_output": "GetAuthenticationContextAsync + DenyAuthenticationAsync with UnmetAuthenticationRequirements -> NoAuthnContext.",
+      "assertions": [
+        "Uses IIdentityServerInteractionService.GetAuthenticationContextAsync(returnUrl, ...) and DenyAuthenticationAsync(context, InteractionError...) which works for both OIDC and SAML",
+        "Recommends InteractionError.UnmetAuthenticationRequirements for unsatisfied step-up/MFA requirements, mapped to SAML second-level status NoAuthnContext",
+        "States the SAML top-level status is always Responder and gives mappings such as AccessDenied -> AuthnFailed, InteractionRequired -> NoPassive, ConsentRequired -> RequestDenied"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "We upgraded to IdentityServer 8.0.11 and use the built-in SAML SP (AddSamlServiceProvider) to federate with a customer's IdP. IdP-initiated single logout now behaves differently: some sessions are not ended or logout fails with RelayState. What changed and what must our external login callback do?",
+      "expected_output": "Callback must copy the three SAML claims; HTTP-Redirect RelayState needs signed query string.",
+      "assertions": [
+        "Explains that since 8.0.11 an IdP-initiated LogoutRequest ends only the session it names, which requires the session to carry the SAML scheme, original NameID (LogoutNameIdentifier) and SessionIndex claims",
+        "Says the external login callback must copy the claims https://duendesoftware.com/Saml2/Scheme, https://duendesoftware.com/Saml2/LogoutNameIdentifier and https://duendesoftware.com/Saml2/SessionIndex from the external authentication result into the user's session",
+        "Notes sessions without all three claims fall back to the permissive pre-8.0.11 behavior (ended by any IdP-initiated LogoutRequest)",
+        "Explains that on the HTTP-Redirect binding a LogoutRequest with RelayState is rejected unless the query string signature (SigAlg/Signature) covers it, and that HTTP-POST is not affected"
+      ],
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "With Spaces enabled in IdentityServer 8.1 we use dynamic OIDC providers and registered a custom dynamic provider type, and also replaced IOptionsMonitorCache for it. The host fails at startup. Why, and how do dynamic providers behave across spaces?",
+      "expected_output": "Replacing IOptionsMonitorCache breaks per-space isolation; use AddDynamicProvider.",
+      "assertions": [
+        "Explains IdentityServer 8.1 keeps dynamic provider options and change tracking in a separate cache partition per space, so the same scheme can have different settings in different spaces",
+        "Explains replacing the IdentityServer-registered IOptionsMonitorCache<TOptions> would share options between spaces, so startup fails with an OptionsValidationException when Spaces is configured (not without Spaces)",
+        "Recommends registering custom dynamic provider types through AddDynamicProvider instead of DynamicProviders.AddProviderType alone",
+        "Mentions store changes take effect without restarting the host and a handler already created in the current request is reused by scheme name"
+      ],
+      "files": []
     }
   ]
 }

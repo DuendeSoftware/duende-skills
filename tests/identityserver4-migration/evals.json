@@ -19,7 +19,7 @@
     {
       "id": 2,
       "prompt": "Migrate this IdentityServer4 Startup.cs to Duende IdentityServer using the minimal hosting model. The project uses EF Core stores with SQL Server. Keep the same connection string and migration assembly configuration.",
-      "expected_output": "A Program.cs using WebApplication.CreateBuilder with Duende.IdentityServer namespaces, AddIdentityServer with AddConfigurationStore and AddOperationalStore, and the correct middleware pipeline order using minimal hosting APIs.",
+      "expected_output": "A Program.cs using WebApplication.CreateBuilder with Duende.IdentityServer namespaces, AddIdentityServer with AddEntityFrameworkConfigurationStore and AddEntityFrameworkOperationalStore, and the correct middleware pipeline order using minimal hosting APIs.",
       "files": [
         "files/begin-state/Startup.cs",
         "files/begin-state/Program.cs",
@@ -28,7 +28,7 @@
       "assertions": [
         "Output uses WebApplication.CreateBuilder (minimal hosting) instead of the Startup class pattern",
         "Output calls builder.Services.AddIdentityServer() with Duende namespace instead of IdentityServer4",
-        "Output calls AddConfigurationStore and AddOperationalStore with UseSqlServer and MigrationsAssembly configuration",
+        "Output calls AddEntityFrameworkConfigurationStore and AddEntityFrameworkOperationalStore (the non-obsolete v8.1 names; the legacy AddConfigurationStore/AddOperationalStore names are acceptable only if flagged obsolete) with UseSqlServer and MigrationsAssembly configuration",
         "Output includes UseIdentityServer() in the middleware pipeline after UseRouting() and before UseAuthorization()",
         "Output removes AddDeveloperSigningCredential() or replaces it with Duende key management"
       ]
@@ -83,7 +83,7 @@
     {
       "id": 6,
       "prompt": "My IdentityServer4 project uses AddDeveloperSigningCredential(). What should I do about signing keys when migrating to Duende IdentityServer? I have clients and APIs in production that are already validating tokens signed with the current key.",
-      "expected_output": "Remove AddDeveloperSigningCredential and use Duende's automatic key management (Business/Enterprise) or a static signing credential. For production transition, keep the old key available temporarily alongside the new key management to avoid breaking existing token validation.",
+      "expected_output": "Remove AddDeveloperSigningCredential and use Duende's automatic key management (Standard add-on/Advanced) or a static signing credential. For production transition, keep the old key available temporarily alongside the new key management to avoid breaking existing token validation.",
       "files": [
         "files/begin-state/Startup.cs"
       ],
@@ -163,7 +163,7 @@
       "assertions": [
         "Response clearly states that IdentityServer3 is NOT covered by this migration path",
         "Response explains that IdentityServer3 is a different product based on OWIN/Katana and .NET Framework, not ASP.NET Core",
-        "Response advises migrating from IdentityServer3 to IdentityServer4 on ASP.NET Core first before upgrading to Duende IdentityServer",
+        "Response points to a path forward for IdentityServer3 (e.g. port to IdentityServer4 first, or start a new Duende IdentityServer project) rather than following this guide directly",
         "Response does not confuse IdentityServer3 with IdentityServer4 v3.x (they are different products)"
       ]
     },
@@ -225,6 +225,18 @@
         "Response specifically mentions WS-Federation handler needing an update",
         "Response mentions SAML2P handler (Sustainsys.Saml2 or equivalent) needing a compatible version for .NET 8+",
         "Response recommends testing all external login flows end-to-end after migration"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "We're moving from IdentityServer4 4.1.2 (EF stores, server-side sessions off, custom IServerSideSessionStore not used) to the latest Duende IdentityServer. What EF schema changes and package/registration changes are needed?",
+      "expected_output": "v8.1 migration facts.",
+      "assertions": [
+        "Targets Duende.IdentityServer 8.1.x packages on net10.0 (and Duende.IdentityModel 8.0.x)",
+        "Creates migrations for both PersistedGrantDbContext and ConfigurationDbContext",
+        "Mentions the ServerSideSessions Version column (non-null int default 1) and Clients.MaxPrivateKeyJwtLifetime (nullable int) added in 8.1",
+        "Notes SAML tables (SamlServiceProviders, SamlSingleLogoutServices etc.) are added and are only used with the SAML IdP feature",
+        "Renames AddConfigurationStore/AddOperationalStore to AddEntityFrameworkConfigurationStore/AddEntityFrameworkOperationalStore"
       ]
     }
   ]

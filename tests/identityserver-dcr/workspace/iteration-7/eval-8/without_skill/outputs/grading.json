@@ -1,0 +1,34 @@
+{
+  "eval_id": 8,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Warns against exposing the DCR endpoint without authentication or authorization",
+      "pass": true,
+      "rationale": "Item 1 warns against leaving the endpoint open."
+    },
+    {
+      "assertion": "Warns against allowing dynamically registered clients to use any grant type — should restrict and enforce PKCE",
+      "pass": true,
+      "rationale": "Items 2 and 4 cover restricting grant types and forcing PKCE."
+    },
+    {
+      "assertion": "Warns against using in-memory stores for DCR clients in production",
+      "pass": true,
+      "rationale": "Item 8 warns against in-memory stores in production."
+    },
+    {
+      "assertion": "Mentions that client secrets must be stored securely (hashed, not plaintext)",
+      "pass": true,
+      "rationale": "Item 9 says secrets must be stored hashed only."
+    },
+    {
+      "assertion": "Mentions that software statements must be validated against trusted signing keys — never accept unknown issuers",
+      "pass": true,
+      "rationale": "Item 7 requires verifying the signature and pinning the issuer."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs sets options.KeyManagement.SigningAlgorithms to an array containing a SigningAlgorithmOptions for RsaSha256 with UseX509Certificate = true",
+      "pass": true,
+      "rationale": "Array contains new SigningAlgorithmOptions(SecurityAlgorithms.RsaSha256) { UseX509Certificate = true }."
+    },
+    {
+      "assertion": "Program.cs includes a SigningAlgorithmOptions for EcdsaSha256 (ES256) in the SigningAlgorithms array",
+      "pass": true,
+      "rationale": "Includes new SigningAlgorithmOptions(SecurityAlgorithms.EcdsaSha256)."
+    },
+    {
+      "assertion": "Program.cs defines a client with ClientId 'mobile-app' that has AllowedIdentityTokenSigningAlgorithms containing EcdsaSha256 or 'ES256'",
+      "pass": true,
+      "rationale": "mobile-app client has AllowedIdentityTokenSigningAlgorithms = { SecurityAlgorithms.EcdsaSha256 }."
+    },
+    {
+      "assertion": "The RS256 algorithm entry appears before ES256 in the SigningAlgorithms array to be the default",
+      "pass": true,
+      "rationale": "RS256 entry is first with a '// first = default' comment."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

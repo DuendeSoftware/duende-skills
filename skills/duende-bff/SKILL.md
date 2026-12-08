@@ -291,7 +291,7 @@ builder.Services.AddBff(options =>
 });
 ```
 
-then remove it per route with YARP: `"Transforms": [ { "RequestHeaderRemove": "Cookie" } ]` or `.WithTransformRequestHeaderRemove("Cookie")`. (In 2.x/3.x `BffOptions` is in `Duende.Bff`; in 4.x `Duende.Bff.Configuration`.)
+If you opt out, **also remove the Cookie header per route** (recommended for every route that doesn't need it) with YARP: `"Transforms": [ { "RequestHeaderRemove": "Cookie" } ]` or `.WithTransformRequestHeaderRemove("Cookie")`. (In 2.x/3.x `BffOptions` is in `Duende.Bff`; in 4.x `Duende.Bff.Configuration`.)
 
 ### Token Type Options
 
@@ -659,7 +659,7 @@ proxyBuilder.LoadFromMemory(
             ClusterId = "api-cluster",
             Match = new RouteMatch { Path = "/api/{**catch-all}" }
         }
-        .WithAccessToken(TokenType.User)      // Note: YARP uses TokenType, not RequiredTokenType
+        .WithAccessToken(RequiredTokenType.User)      // v4: same RequiredTokenType enum as remote APIs
         .WithAntiforgeryCheck()
     ],
     clusters:
@@ -732,193 +732,48 @@ When using JSON configuration instead of `LoadFromMemory`, set BFF behavior via 
 
 ### YARP Code Configuration Extensions
 
-Note: YARP routes use `TokenType` (not `RequiredTokenType` which is used by `MapRemoteBffApiEndpoint`).
+In v4, YARP routes and remote APIs both use `RequiredTokenType` (namespace `Duende.Bff.AccessTokenManagement`); the old `TokenType` enum was renamed (bff-v3-to-v4.md:64). JSON metadata values (`User`, `Client`, `UserOrClient`, `UserOrNone`, `None`) are unchanged.
 
-| Extension                         | Purpose                        |
-| --------------------------------- | ------------------------------ |
-| `WithAccessToken(TokenType.User)` | Attach user access token       |
-| `WithAntiforgeryCheck()`          | Enable anti-forgery validation |
-| `WithOptionalUserAccessToken()`   | Attach user token if available |
+| Extension                                   | Purpose                        |
+| ------------------------------------------- | ------------------------------ |
+| `WithAccessToken(RequiredTokenType.User)`   | Require user access token      |
+| `WithAccessToken(RequiredTokenType.UserOrNone)` | Attach user token if available |
+| `WithAccessTokenRetriever<T>()`             | Custom token retriever         |
+| `WithAntiforgeryCheck()`                    | Enable anti-forgery validation |
 
 ---
 
 ## Pattern 10: Multi-Frontend (V4)
 
-BFF v4 supports serving multiple frontends from a single BFF host. Each frontend gets its own OIDC, cookie, and API configuration. The default single-frontend behavior is an implicit multi-frontend setup with one frontend.
-
-### AutomaticallyRegisterBffMiddleware
-
-By default, BFF middleware is auto-registered. In multi-frontend scenarios, disable this for manual control:
-
-```csharp
-builder.Services.AddBff(options =>
-{
-    options.AutomaticallyRegisterBffMiddleware = false;
-});
-
-var app = builder.Build();
-
-app.UseRouting();
-app.UseAuthentication();
-
-// ✅ Register BFF middleware components individually for multi-frontend control
-app.UseBffPreProcessing();
-app.UseBffFrontendSelection();
-app.UseBffPathMapping();
-app.UseBffOpenIdCallbacks();
-app.UseBffStaticFileProxying();
-
-app.UseAuthorization();
-```
-
-### Frontend Configuration (Code)
-
-```csharp
-builder.Services.AddBff()
-    .AddFrontend("admin", frontend =>
-    {
-        frontend.MatchingPath = "/admin";
-        frontend.CdnIndexHtmlUrl = new Uri("https://cdn.example.com/admin/index.html");
-
-        frontend.ConfigureOpenIdConnect(options =>
-        {
-            options.Authority = "https://idp.example.com";
-            options.ClientId = "admin-client";
-            options.ClientSecret = "secret";
-        });
-
-        frontend.AddRemoteApi("api", remote =>
-        {
-            remote.PathMatch = "/api/admin";
-            remote.TargetUri = new Uri("https://admin-api.example.com");
-            remote.RequiredTokenType = RequiredTokenType.User;
-        });
-    });
-```
-
-### IIndexHtmlTransformer
-
-Implement `IIndexHtmlTransformer` to inject frontend-specific configuration into the `index.html` before serving:
-
-```csharp
-public class FrontendConfigTransformer : IIndexHtmlTransformer
-{
-    public Task<string> TransformAsync(string indexHtml, HttpContext context)
-    {
-        // Inject runtime configuration into the SPA's index.html
-        var config = $"<script>window.__CONFIG__ = {{ api: '/api' }};</script>";
-        return Task.FromResult(indexHtml.Replace("</head>", $"{config}</head>"));
-    }
-}
-```
-
-### IndexHtmlDefaultCacheDuration
-
-Control CDN index.html cache duration (default 5 minutes):
-
-```csharp
-builder.Services.AddBff(options =>
-{
-    options.IndexHtmlDefaultCacheDuration = TimeSpan.FromMinutes(10);
-});
-```
-
----
-
-### Anti-Forgery for Frontend Remote APIs
-
-Calls to a frontend's remote APIs (`WithRemoteApis`/`AddRemoteApi`, or `Frontends:<name>:RemoteApis` in configuration) **must include the anti-forgery header** (`X-CSRF: 1` by default) or the BFF returns `401` (and logs a warning) **before** attaching an access token. Applies from **4.0.4, 4.1.3, 4.2.1, 4.3.1**; earlier 4.x forwarded these with a token without checking, so frontends that don't send the header yet will start failing. Header name/value come from `AntiForgeryHeaderName`/`AntiForgeryHeaderValue`. There is no per-API opt-out like `SkipAntiforgery()` on `MapRemoteBffApiEndpoint`; use `BffOptions.DisableAntiForgeryCheck` (delegate; also respected by this check from those versions).
-
----
+BFF v4 can serve multiple frontends from one host, each with its own OIDC, cookie, and API configuration (the default single-frontend setup is an implicit multi-frontend with one frontend). Covers `AutomaticallyRegisterBffMiddleware`, code-based `AddFrontend` configuration (`MatchingPath`, `CdnIndexHtmlUrl`), `IIndexHtmlTransformer`, `IndexHtmlDefaultCacheDuration`, and anti-forgery for frontend remote APIs. See [docs/multi-frontend.md](docs/multi-frontend.md).
 
 ## Pattern 11: Blazor Integration
 
-### Blazor Server
+BFF supports Blazor Server and Blazor WASM (client) via `AddBffBlazorServer`/`AddBffBlazorClient`, with `BffBlazorServerOptions` and `BffBlazorClientOptions` (e.g. session polling interval). See [docs/blazor.md](docs/blazor.md).
 
-```csharp
-// ✅ Blazor Server: AddBlazorServer() integrates BFF session management with the circuit model
-builder.Services.AddBff()
-    .ConfigureOpenIdConnect(options =>
-    {
-        options.Authority = "https://identity.example.com";
-        options.ClientId = "blazor-server";
-        options.ClientSecret = "secret";
-        options.ResponseType = "code";
-        options.Scope.Add("api1");
-        options.Scope.Add("offline_access");
-        options.SaveTokens = true;
-    })
-    .AddBlazorServer();
-```
+## Sub-Documents
 
-`AddBlazorServer()` integrates BFF session management with Blazor Server's circuit model. Long-lived circuits may encounter expired sessions — configure appropriate polling intervals via `BffBlazorServerOptions`.
+Load these sub-documents when the user's question specifically targets one of these areas:
 
-### Blazor WASM (Client)
+| Document | Description | When to Load |
+|----------|-------------|--------------|
+| [docs/multi-frontend.md](docs/multi-frontend.md) | Multi-frontend BFF v4: AddFrontend, CDN index.html, transformers | multiple frontends, AddFrontend, MatchingPath, CdnIndexHtmlUrl, IIndexHtmlTransformer |
+| [docs/blazor.md](docs/blazor.md) | Blazor Server and WASM integration, Blazor options | Blazor, AddBffBlazorClient, BffBlazorServerOptions, BffBlazorClientOptions |
 
-```csharp
-// ✅ Server-side Program.cs
-builder.Services.AddBff()
-    .ConfigureOpenIdConnect(options =>
-    {
-        options.Authority = "https://identity.example.com";
-        options.ClientId = "blazor-wasm";
-        options.ClientSecret = "secret";
-        options.ResponseType = "code";
-        options.Scope.Add("api1");
-        options.Scope.Add("offline_access");
-        options.SaveTokens = true;
-    })
-    .AddBffBlazorClient();
-```
-
-```csharp
-// ✅ Client-side Program.cs (WASM project)
-builder.Services.AddBffBlazorClient(options =>
-{
-    options.RemoteApiPath = "/api/remote";
-    options.Polling = new BffBlazorClientPollingOptions
-    {
-        Interval = TimeSpan.FromSeconds(30) // Default is 5 seconds
-    };
-});
-
-// AddLocalApiHttpClient<T>() creates a typed HTTP client that routes through the BFF host
-builder.Services.AddLocalApiHttpClient<WeatherClient>();
-```
-
-### BffBlazorServerOptions
-
-| Option            | Default   | Purpose                           |
-| ----------------- | --------- | --------------------------------- |
-| `PollingInterval` | 5 seconds | How often to check session status |
-
-### BffBlazorClientOptions
-
-| Option             | Default       | Purpose                         |
-| ------------------ | ------------- | ------------------------------- |
-| `RemoteApiPath`    | `/api/remote` | Base path for remote API calls  |
-| `BaseAddress`      | (from host)   | Base address for API calls      |
-| `Polling.Interval` | 5 seconds     | Session status polling interval |
-
----
 
 ## BffOptions Reference
 
-| Option                              | Default     | Purpose                                              |
-| ----------------------------------- | ----------- | ---------------------------------------------------- |
-| `AntiForgeryHeaderName`             | `"X-CSRF"`  | Name of the anti-forgery header                      |
-| `AntiForgeryHeaderValue`            | `"1"`       | Expected value of the anti-forgery header            |
-| `ManagementBasePath`                | `"/bff"`    | Base path for management endpoints                   |
-| `RevokeRefreshTokenOnLogout`        | `true`      | Revoke refresh tokens on logout                      |
-| `AnonymousSessionResponse`          | (null)      | Response for `/bff/user` when anonymous              |
-| `BackchannelLogoutAllUserSessions`  | `false`     | Logout all sessions on backchannel notification      |
-| `SessionCleanupInterval`            | 10 minutes  | Interval for expired session cleanup                 |
-| `AutomaticallyRegisterBffMiddleware`| `true`      | V4: Auto-register BFF middleware; set `false` for multi-frontend manual control |
-| `DisableAntiForgeryCheck`           | (null)      | V4: Delegate to conditionally skip anti-forgery per-request |
-| `IndexHtmlDefaultCacheDuration`     | 5 minutes   | V4: CDN index.html cache duration                    |
-| `RemoveCookieHeaderFromYarpRequests`| `true`      | Strip the `Cookie` header on YARP-proxied requests (2.2.1/2.3.1/3.0.1/3.1.1/4.0.4/4.1.3/4.2.1/4.3.1+) |
-| `Diagnostics.LogFrequency`          | (default)   | V4: How often BFF logs diagnostic information        |
-| `Diagnostics.ChunkSize`             | (default)   | V4: Size of diagnostic log chunks                    |
+Docs: [BFF options reference (v4)](https://docs.duendesoftware.com/bff/fundamentals/options/) — full list of options and defaults. Defaults that matter for correctness:
+
+| Option | Default | Why it matters |
+| ------ | ------- | -------------- |
+| `AntiForgeryHeaderName` / `AntiForgeryHeaderValue` | `"X-CSRF"` / `"1"` | SPA calls must send this header |
+| `ManagementBasePath` | `"/bff"` | Base path for login/logout/user endpoints |
+| `RevokeRefreshTokenOnLogout` | `true` | `false` leaves abandoned refresh tokens valid |
+| `SessionCleanupInterval` | 10 minutes | Expired server-side session cleanup |
+| `AutomaticallyRegisterBffMiddleware` | `true` | V4: set `false` for manual multi-frontend control |
+| `DisableAntiForgeryCheck` | (null) | V4: delegate to conditionally skip anti-forgery per request |
+| `RemoveCookieHeaderFromYarpRequests` | `true` | Strips `Cookie` on YARP routes (2.2.1/2.3.1/3.0.1/3.1.1/4.0.4/4.1.3/4.2.1/4.3.1+) |
 
 > **V4 Breaking Change:** `EnableSessionCleanup` has been removed. Use `.AddSessionCleanupBackgroundProcess()` on the BFF builder instead.
 
@@ -972,6 +827,10 @@ Register a custom store: `.AddServerSideSessions<YourCustomStore>()`
 Session cleanup is a separate concern — implement `IUserSessionStoreCleanup` and register with `.AddSessionCleanupBackgroundProcess()`.
 
 ---
+
+## Upgrade Note
+
+Releases that change stored data (such as the server-side session store schema) do not support rolling upgrades; stop and upgrade all instances together. See [Rolling Upgrades And Downgrades](https://docs.duendesoftware.com/identityserver/upgrades/#rolling-upgrades-and-downgrades).
 
 ## Common Pitfalls
 

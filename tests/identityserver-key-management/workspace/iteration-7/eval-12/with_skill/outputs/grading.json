@@ -1,0 +1,29 @@
+{
+  "eval_id": 12,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that with Duende Storage's default instance or Spaces registered, a Storage-backed lock lets one node create/rotate keys at a time (per space)",
+      "pass": true,
+      "rationale": "Explains DistributedKeyManager uses a Storage-backed lease so only one node per space creates/rotates keys when Storage default instance or Spaces is registered."
+    },
+    {
+      "assertion": "States a shared file-system or EF key store alone does not coordinate key creation between nodes",
+      "pass": true,
+      "rationale": "States without Storage/Spaces only a process-local lock is used and 'the EF store on its own does not coordinate nodes'."
+    },
+    {
+      "assertion": "Mentions KeyManagement.KeyCreationLockTimeout defaults to 60 seconds, must be greater than zero, and replaces the obsolete Caching.CacheLockTimeout",
+      "pass": true,
+      "rationale": "Gives KeyCreationLockTimeout default 60 s, must be > 0, replaces obsolete Caching.CacheLockTimeout."
+    },
+    {
+      "assertion": "Warns that if a node's lease expires during key creation another node may create a second key, causing different published JWKS across nodes",
+      "pass": true,
+      "rationale": "Item 1 'Lease expires during creation' warns of a second key and different JWKS per node."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

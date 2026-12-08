@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs contains 'options.KeyManagement.Enabled = false'",
+      "pass": true,
+      "rationale": "Sets options.KeyManagement.Enabled = false."
+    },
+    {
+      "assertion": "Program.cs calls AddSigningCredential with the new key (from LoadNewKey()) and SecurityAlgorithms.RsaSha256",
+      "pass": true,
+      "rationale": ".AddSigningCredential(LoadNewKey(), SecurityAlgorithms.RsaSha256)."
+    },
+    {
+      "assertion": "Program.cs calls AddValidationKey with the old key (from LoadOldKey()) and SecurityAlgorithms.RsaSha256",
+      "pass": true,
+      "rationale": "AddValidationKey(new SecurityKeyInfo { Key = LoadOldKey(), SigningAlgorithm = SecurityAlgorithms.RsaSha256 })."
+    },
+    {
+      "assertion": "AddSigningCredential is called with the NEW key (not the old key), and AddValidationKey is called with the OLD key (not the new key)",
+      "pass": true,
+      "rationale": "New key is the signing credential and old key the validation key, as required."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

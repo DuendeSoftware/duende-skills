@@ -1,0 +1,29 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "The response identifies the root cause as the API starting before IdentityServer is ready",
+      "pass": true,
+      "rationale": "Lists the startup race (API starts before IdentityServer is listening) as the first cause."
+    },
+    {
+      "assertion": "The response recommends using .WaitFor(identityServer) on the API project in the AppHost",
+      "pass": true,
+      "rationale": "API project uses .WaitFor(identityServer)."
+    },
+    {
+      "assertion": "The response passes the IdentityServer endpoint URL to the API project from the AppHost (via .WithReference(identityServer) or .WithEnvironment with identityServer's endpoint)",
+      "pass": true,
+      "rationale": "Passes Authentication__Authority via WithEnvironment with identityServer.GetEndpoint(\"https\")."
+    },
+    {
+      "assertion": "The response mentions that IdentityServer needs health checks (e.g., MapHealthChecks or /health endpoint) for WaitFor to work",
+      "pass": true,
+      "rationale": "Adds WithHttpHealthCheck(\"/health\") and says to call MapDefaultEndpoints so /health exists."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

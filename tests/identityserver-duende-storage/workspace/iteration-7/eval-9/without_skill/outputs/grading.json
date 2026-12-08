@@ -1,0 +1,34 @@
+{
+  "eval_id": 9,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Installs Duende.Cli (dotnet tool install --global Duende.Cli, .NET 10 runtime) and runs duende storage migrate --provider postgresql, using --dry-run to generate SQL for review",
+      "pass": false,
+      "rationale": "No Duende.Cli or duende storage migrate; uses generic scripts and psql."
+    },
+    {
+      "assertion": "Passes the connection string via DUENDE_STORAGE_CONNECTION_STRING rather than --connection-string",
+      "pass": false,
+      "rationale": "No DUENDE_STORAGE_CONNECTION_STRING."
+    },
+    {
+      "assertion": "States the CLI supports Oracle (--provider oracle, with --schema for the owning schema) and mentions IStorageInstanceSchema.BuildMigrationScript for DBA review when the CLI cannot be used",
+      "pass": false,
+      "rationale": "Uses sqlplus scripts; no CLI Oracle provider or BuildMigrationScript."
+    },
+    {
+      "assertion": "Says not to call MigrateAsync at application startup in shared environments (concurrent migrations unsafe); run once as a deployment step and suggests duende storage verify (exit code 2 = migration pending)",
+      "pass": false,
+      "rationale": "Turns off startup migration but doesn't mention concurrency or duende storage verify."
+    },
+    {
+      "assertion": "Mentions running the CLI once per storage instance's connection string",
+      "pass": false,
+      "rationale": "No per-storage-instance guidance."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 5,
+  "score": 0
+}

@@ -31,7 +31,7 @@ Use this skill when:
 - `identityserver-deployment` — production deployment, data protection, health check implementations
 - `identityserver-data-storage` — EF Core stores for configuration and operational data
 
-Docs: https://docs.duendesoftware.com/identityserver/deployment/
+Docs: [deployment](https://docs.duendesoftware.com/identityserver/deployment/) · [high availability](https://docs.duendesoftware.com/identityserver/deployment/high-availability/) · [OpenTelemetry](https://docs.duendesoftware.com/identityserver/diagnostics/otel/) · [Data Protection](https://docs.duendesoftware.com/general/data-protection/)
 
 ---
 
@@ -218,12 +218,12 @@ IdentityServer project's EF stores must use this connection string name:
 ```csharp
 // In IdentityServer's Program.cs
 builder.Services.AddIdentityServer()
-    .AddConfigurationStore(options =>
+    .AddEntityFrameworkConfigurationStore(options =>
     {
         options.ConfigureDbContext = b =>
             b.UseSqlServer(builder.Configuration.GetConnectionString("identitydb"));
     })
-    .AddOperationalStore(options =>
+    .AddEntityFrameworkOperationalStore(options =>
     {
         options.ConfigureDbContext = b =>
             b.UseSqlServer(builder.Configuration.GetConnectionString("identitydb"));
@@ -270,34 +270,7 @@ app.MapHealthChecks("/health");
 
 ### Enhanced health checks with readiness validation
 
-For production-grade startup ordering, add checks that validate IdentityServer can
-actually serve discovery documents and signing keys:
-
-```csharp
-builder.Services.AddHealthChecks()
-    .AddCheck("self", () => HealthCheckResult.Healthy(), tags: ["live"])
-    .AddCheck<DiscoveryDocumentHealthCheck>("discovery", tags: ["ready"])
-    .AddCheck<DiscoveryKeysHealthCheck>("jwks", tags: ["ready"]);
-
-app.MapHealthChecks("/health");
-app.MapHealthChecks("/alive", new HealthCheckOptions
-{
-    Predicate = r => r.Tags.Contains("live")
-});
-app.MapHealthChecks("/ready", new HealthCheckOptions
-{
-    Predicate = r => r.Tags.Contains("ready")
-});
-```
-
-The `DiscoveryDocumentHealthCheck` and `DiscoveryKeysHealthCheck` verify that IdentityServer
-can serve its discovery document and signing keys. These checks catch configuration errors
-(missing signing credentials, database connection failures) before dependent services try
-to connect.
-
-> **Important:** The `DiscoveryDocumentHealthCheck` and `DiscoveryKeysHealthCheck`
-> implementations are covered in the `identityserver-deployment` skill. Use them to ensure
-> IdentityServer is fully operational before dependent services start.
+Add a liveness check plus tagged readiness checks (e.g. `AddDbContextCheck<ConfigurationDbContext>(tags: ["ready"])`) so `WaitFor()` only releases dependents when IdentityServer's stores are reachable. The current docs no longer recommend custom health checks that call the discovery/JWKS endpoint handlers; see `identityserver-deployment` (Health Checks) for the liveness/readiness pattern.
 
 If using `AddServiceDefaults()` from the Aspire service defaults project, the `/health`
 and `/alive` endpoints are already mapped. You still need to register the
@@ -455,4 +428,4 @@ The important details:
 ## Resources
 - .NET Aspire orchestration: https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/app-host-overview
 - Aspire service dependencies: https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/app-host-overview#waiting-for-resources
-- Duende IdentityServer documentation: https://docs.duendesoftware.com/
+- Duende IdentityServer documentation: https://docs.duendesoftware.com/identityserver/

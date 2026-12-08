@@ -1,0 +1,24 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains IClientAdmin and the other admin interfaces only work when configuration is stored with Duende Storage: call AddStorage(...) and AddConfigurationStorage()",
+      "pass": false,
+      "rationale": "Says the admin API belongs to the newer storage but never names AddStorage or AddConfigurationStorage."
+    },
+    {
+      "assertion": "Rotates a client secret by CreateSecretAsync with a CreateClientSecret (PlaintextValue) and then DeleteSecretAsync for the old SecretId, because UpdateAsync cannot update secrets",
+      "pass": false,
+      "rationale": "Rotates via EF ClientSecrets rows; no CreateSecretAsync/DeleteSecretAsync."
+    },
+    {
+      "assertion": "Updates an entity by calling ToUpdate() on the item from GetAsync and passing the update model with current.Version to UpdateAsync, handling version_conflict",
+      "pass": false,
+      "rationale": "Updates through EF SaveChanges; no ToUpdate or Version."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

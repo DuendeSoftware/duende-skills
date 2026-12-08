@@ -15,28 +15,19 @@ invocable: false
 - Adding dynamic identity providers loaded from a database at runtime
 - Implementing custom non-OIDC dynamic provider types (Google, SAML, etc.)
 - Building a CIBA (Client Initiated Backchannel Authentication) flow
-- Understanding edition requirements (Business vs Enterprise) for these features
+- Understanding edition requirements (Standard/Advanced; legacy Business/Enterprise) for these features
 
-Docs: https://docs.duendesoftware.com/identityserver/ui/server-side-sessions/
+Docs (IdentityServer 8.x): https://docs.duendesoftware.com/identityserver/ui/server-side-sessions/ · `session-management/` · `session-expiration/` · `inactivity-timeout/` · `session-lifetime-recipes/` · dynamic providers: https://docs.duendesoftware.com/identityserver/ui/login/dynamicproviders/ · CIBA: https://docs.duendesoftware.com/identityserver/ui/ciba/
 
 ## Server-Side Sessions
 
-### What Problem Do They Solve?
+### Why
 
-By default, ASP.NET Core stores all authentication session state in a self-contained cookie. This creates several challenges:
-
-| Problem                      | Impact                                                                            |
-| ---------------------------- | --------------------------------------------------------------------------------- |
-| Cookie size growth           | As clients are tracked, the cookie grows; large cookies can exceed browser limits |
-| No session visibility        | Cannot query how many active sessions exist                                       |
-| No administrative revocation | Cannot terminate a session from outside the user's browser                        |
-| No server-side coordination  | Cannot detect inactivity or synchronize session expiration across clients         |
-
-Server-side sessions store authentication state on the server, keeping only a session reference in the cookie.
+The default self-contained cookie grows with tracked clients, can't be queried or revoked server-side, and can't coordinate inactivity. Server-side sessions keep the ticket on the server and only a reference in the cookie.
 
 ### Edition Requirements
 
-Server-side sessions are part of the **Duende IdentityServer Business and Enterprise Edition**.
+Server-side sessions are part of the **Duende IdentityServer Standard, Advanced and Custom Edition** (and legacy Business and Enterprise).
 
 ### Enabling Server-Side Sessions
 
@@ -64,7 +55,15 @@ builder.Services.AddIdentityServer()
     });
 ```
 
-The EF Core implementation is included in the operational store and supports the `IServerSideSessionStore` interface automatically.
+The EF Core implementation is included in the operational store and supports the `IServerSideSessionStore` interface automatically. Duende Storage (`AddOperationalStorage()`) is also a supported store (see `identityserver-duende-storage`).
+
+### Concurrent Session Updates (8.1)
+
+8.1 uses optimistic concurrency on sessions: `IServerSideSessionStore.UpdateSessionAsync` now returns `Task<bool>` (`false` when the `Version` changed or the session was removed; stale update not written; `Version` 0 disables the check). The EF operational store needs a migration adding `Version` to `ServerSideSessions` (without it reads/deletes fail and new sign-ins don't persist a session) and 8.1 means **no rolling upgrade**: stop and upgrade all instances together. Custom stores must compare-and-increment the version atomically. A rejected ticket renewal that only moves issue/expiry times is skipped (debug log); other changes throw. A token call that loses an extension race still succeeds.
+
+### Session Overwrite and Orphaned Grants
+
+When a session key is reused by a different user/session, IdentityServer revokes the previous session's refresh tokens, reference tokens, auth codes and CIBA requests. In 8.1 only grants of clients with coordinated lifetime (`CoordinateLifetimeWithUserSession` or the global option) are revoked (plus grants of clients that no longer exist); others, e.g. `offline_access` clients with coordination off, survive. Customize with `ISessionReplacementService` (replacement is not a logout, so back-channel logout isn't involved).
 
 ### Custom Session Store
 
@@ -130,14 +129,7 @@ userSessions = await _sessionManagementService.QuerySessionsAsync(new SessionQue
     ResultsToken = userSessions.ResultsToken,
     CountRequested = 10,
 });
-
-// Previous page
-userSessions = await _sessionManagementService.QuerySessionsAsync(new SessionQuery
-{
-    ResultsToken = userSessions.ResultsToken,
-    RequestPriorResults = true,
-    CountRequested = 10,
-});
+// Previous page: same ResultsToken with RequestPriorResults = true
 ```
 
 ### Performance Note on Querying
@@ -172,16 +164,13 @@ await _sessionManagementService.RemoveSessionsAsync(new RemoveSessionsContext
 });
 ```
 
-### What Gets Cleaned Up
+### `id_token_hint` shape checks (8.0.11+)
 
-| Flag                                                | Effect                                                           |
-| --------------------------------------------------- | ---------------------------------------------------------------- |
-| `RemoveServerSideSession` (default: true)           | Deletes the session record from the store                        |
-| `RevokeTokens` (default: true)                      | Revokes refresh tokens and reference access tokens               |
-| `RevokeConsents` (default: true)                    | Removes persisted consent grants                                 |
-| `SendBackchannelLogoutNotification` (default: true) | Sends back-channel logout to clients with `BackChannelLogoutUri` |
+The end session endpoint ignores (not rejects) an `id_token_hint` that doesn't look like an identity token: it must have `sub`; its `typ` header (if present) must be in `IdentityServerOptions.IdentityTokenJwtTypes` (default only `JWT`); with missing/`JWT` typ it must not look like a logout token (`events` claim) or access token (`client_id` + `scope`). An ignored hint loses client-specific behavior (skipping the sign-out prompt, `post_logout_redirect_uri` validation context). If you issue identity tokens with another `typ`, add it to `IdentityTokenJwtTypes`.
 
-Internally, this uses `IServerSideTicketStore`, `IPersistedGrantStore`, and `IBackChannelLogoutService`.
+### What RemoveSessionsAsync Cleans Up
+
+`RemoveServerSideSession`, `RevokeTokens` (refresh + reference access tokens), `RevokeConsents` and `SendBackchannelLogoutNotification` (to clients with `BackChannelLogoutUri`) all default to **true**; set any to false to skip that step. Reference: https://docs.duendesoftware.com/identityserver/ui/server-side-sessions/session-management/
 
 ### What Logout Does and Doesn't Clean Up
 
@@ -304,13 +293,9 @@ When a session cookie expires without explicit logout, the server-side session r
 
 All options are on `options.ServerSideSessions`:
 
-| Option | Default | Description |
-| ------ | ------- | ----------- |
-| `RemoveExpiredSessions` | `true` | Enables periodic cleanup of expired sessions |
-| `RemoveExpiredSessionsFrequency` | 10 minutes | How often the cleanup job runs |
-| `RemoveExpiredSessionsBatchSize` | 100 | Number of expired records removed per batch |
-| `ExpiredSessionsTriggerBackchannelLogout` | `false` | Send back-channel logout to all clients in the session when it expires (coordinated-lifetime clients are always notified regardless) |
-| `FuzzExpiredSessionRemovalStart` | `true` | Randomize the first cleanup run to avoid multi-instance conflicts |
+Options on `options.ServerSideSessions` (reference: https://docs.duendesoftware.com/identityserver/ui/server-side-sessions/session-expiration/): `RemoveExpiredSessions` (default `true`), `RemoveExpiredSessionsFrequency` (10 min), `RemoveExpiredSessionsBatchSize` (100), `ExpiredSessionsTriggerBackchannelLogout` (`false`; notify all clients in the session on expiry, coordinated-lifetime clients are always notified), `FuzzExpiredSessionRemovalStart` (`true`; randomizes the first run to avoid multi-instance conflicts).
+
+**8.1:** with **Duende Storage** as operational store the cleanup job does not run; Duende Storage's background purge deletes expired sessions (IdentityServer then revokes tokens/sends back-channel logout), and `RemoveExpiredSessions*`, `FuzzExpiredSessionRemovalStart` and `ServerSideSessions.Lease` have no effect. Notification latency follows `StoragePurgeOptions.PurgeInterval` (default 60 min). With Spaces registered, cleanup is coordinated across nodes by a lease (`ServerSideSessions.Lease`; `StoragePurgeOptions.Lease` for Duende Storage); in-memory stores still clean per node. Multi-node: share data protection keys and the operational store; custom stores' `GetAndRemoveExpiredSessionsAsync` must only return sessions it actually removed.
 
 ### Customizing the Cleanup Interval
 
@@ -340,7 +325,7 @@ The server-side session lifetime is inherited from the cookie authentication han
 
 With server-side sessions the **cookie expiration can extend beyond the configured lifetime**: IdentityServer calls `SignInAsync` whenever the session's client list changes (e.g. the user signs into an additional client), re-issuing the cookie and resetting its timer. Without server-side sessions, the cookie expiration is set once at login.
 
-To enforce an absolute cap, combine:
+`UserSsoLifetime` and `AbsoluteRefreshTokenLifetime` are two separate limits counted from different starting points (`UserSsoLifetime` from login, checked only at the authorize endpoint; the refresh token from when it was issued), so together they do **not** give a strict cap measured from login (a client first authorized at hour 11 can refresh until hour 23). For a strict cap use `auth_time` + N as deadline: expire the client's cookie at it, reject token/refresh requests after it (custom token request validator), and limit access token lifetime to the time left. Combine:
 
 - `Client.UserSsoLifetime` — forces interactive re-authentication after N seconds, regardless of cookie renewals.
 - `Client.AbsoluteRefreshTokenLifetime` with `RefreshTokenExpiration = TokenExpiration.Absolute` — caps refresh-token-driven session extension.
@@ -355,19 +340,23 @@ var client = new Client
 };
 ```
 
+## Session and Token Lifetime Recipes
+
+Docs: https://docs.duendesoftware.com/identityserver/ui/server-side-sessions/session-lifetime-recipes/ . Settings: `Authentication.CookieLifetime` (10h), `CookieSlidingExpiration` (false), `Authentication.CoordinateClientLifetimesWithUserSession` (false), per-client `CoordinateLifetimeWithUserSession` (true/false wins over global; null falls back), `ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout`, `UserSsoLifetime`, refresh-token settings. With ASP.NET Core Identity use `ConfigureApplicationCookie` (`ExpireTimeSpan`/`SlidingExpiration`).
+- Without coordination refresh tokens live independently of the session. With coordination: tokens/codes/CIBA requests of that client are removed at logout (no server-side sessions needed); on session expiry the cleanup job removes them and sends back-channel logout to coordinated clients even if `ExpiredSessionsTriggerBackchannelLogout` is false; on token use (needs server-side sessions) refresh/userinfo/introspection with a `sid` checks the session exists (else `invalid_grant`) and **extends the session** by its original duration, so a refreshing client keeps the session alive.
+- The extension only renews the browser cookie on the user's next IdentityServer request, and only if `CookieSlidingExpiration` is true and the cookie is persistent.
+- Coordination ends refresh tokens early but never makes them live longer.
+- Recipes: (1) tokens die at logout → enable coordination; (2) sliding inactivity timeout across apps → `CookieLifetime` = idle window, `CookieSlidingExpiration = true`, coordination on, `ExpiredSessionsTriggerBackchannelLogout = true`, short access tokens, sliding refresh tokens, treat failed refresh as session end + back-channel logout (JWT access tokens can't be revoked); (3) hard max → see strict cap above; (4) long-lived offline access → set `CoordinateLifetimeWithUserSession = false` on that client.
+
 ## Dynamic Identity Providers
 
 ### Edition Requirements
 
-Dynamic identity providers are part of the **Duende IdentityServer Enterprise Edition**.
+Dynamic identity providers are part of the **Duende IdentityServer Advanced and Custom Edition** (and legacy Enterprise).
 
-### Problem Statement
+### Why
 
-Statically registering many authentication handlers via `AddOpenIdConnect()` has performance penalties in ASP.NET Core's DI system. It also requires application restart for configuration changes.
-
-### Solution
-
-Dynamic providers are loaded from a store at runtime, avoiding DI overhead and enabling live configuration changes.
+Static `AddOpenIdConnect()` handlers hurt DI performance at scale and need a restart to change; dynamic providers load from a store at runtime.
 
 ### Store Options
 
@@ -453,6 +442,10 @@ var dynamicSchemes = (await _identityProviderStore.GetAllSchemeNamesAsync())
 
 providers.AddRange(dynamicSchemes);
 ```
+
+### Dynamic Providers With Spaces (8.1)
+
+With Spaces, dynamic provider options and change tracking are cached per space (same scheme can have different settings per space; store changes apply without restart). Register custom provider types via `AddDynamicProvider` (not `DynamicProviders.AddProviderType` alone) and keep IdentityServer's `IOptionsMonitorCache<TOptions>`; replacing it fails startup with `OptionsValidationException` when Spaces is configured. Dynamic providers need a compatible license key for legacy Enterprise customers. SAML dynamic providers (`AddSamlDynamicProvider()` + `SamlProvider`): see `identityserver-saml` and https://docs.duendesoftware.com/identityserver/ui/login/saml-provider/ .
 
 ### Callback Path Convention
 
@@ -568,7 +561,7 @@ For customizations that need access to the `OidcProvider` data (e.g., the `Prope
 
 ### Edition Requirements
 
-CIBA is part of the **Duende IdentityServer Enterprise Edition**.
+CIBA is part of the **Duende IdentityServer Standard, Advanced and Custom Edition** (and legacy Enterprise).
 
 ### What Is CIBA?
 
@@ -685,6 +678,6 @@ IdentityServer supports the `poll` mode for clients to obtain results.
 
 4. **Dynamic provider store is read-only**: `IIdentityProviderStore` only has query methods. To add/update/delete providers, use `ConfigurationDbContext` directly (for EF) or your own mechanism (for custom stores).
 
-5. **CIBA requires Enterprise Edition**: Attempting to use CIBA features without the Enterprise Edition license will fail at runtime.
+5. **CIBA requires Standard/Advanced edition (or legacy Enterprise)**: Attempting to use CIBA features without a license that includes it will fail at runtime.
 
 6. **Access token lifetime must be shorter than session timeout**: For inactivity timeout to work, refresh token usage must happen regularly enough to signal activity. If the access token lives longer than the session timeout, the client won't refresh in time.

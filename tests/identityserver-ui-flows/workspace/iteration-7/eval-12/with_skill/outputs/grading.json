@@ -1,0 +1,29 @@
+{
+  "eval_id": 12,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Sets ProtocolMessage.AcrValues = \"idp:Google\" in OnRedirectToIdentityProvider",
+      "pass": true,
+      "rationale": "OnRedirectToIdentityProvider sets ctx.ProtocolMessage.AcrValues = \"idp:Google\"."
+    },
+    {
+      "assertion": "Reads AuthorizationRequest.IdP on the login page and challenges that scheme",
+      "pass": true,
+      "rationale": "Login page reads context.IdP and redirects to Challenge for that scheme."
+    },
+    {
+      "assertion": "Checks the scheme exists via IAuthenticationSchemeProvider.GetSchemeAsync (which also resolves dynamic providers) because IdentityServer does not redirect or validate by itself",
+      "pass": true,
+      "rationale": "Uses _schemeProvider.GetSchemeAsync (comment: resolves dynamic providers) and states IdentityServer doesn't redirect or verify."
+    },
+    {
+      "assertion": "Notes idp: can be combined with tenant: in acr_values, IdentityProviderRestrictions drop a disallowed idp, and idp:local is reserved",
+      "pass": true,
+      "rationale": "Covers combining with tenant:acme, restrictions silently dropping hint, and idp:local reserved."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

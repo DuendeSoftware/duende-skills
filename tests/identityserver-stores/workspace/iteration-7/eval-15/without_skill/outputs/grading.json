@@ -1,0 +1,19 @@
+{
+  "eval_id": 15,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States EF Core configuration/operational stores aren't partitioned by space and fail at startup with OptionsValidationException when registered with AddSpaces; use Duende Storage",
+      "pass": false,
+      "rationale": "Speculates EF stores 'could leak' and says to check support; no OptionsValidationException or Duende Storage recommendation."
+    },
+    {
+      "assertion": "States a custom ISigningKeyStore must keep keys per space itself (no space = Default space) and there is no startup validation, so an unpartitioned store leaks keys across spaces",
+      "pass": false,
+      "rationale": "Says to partition signing keys per space but omits the Default-space rule and the lack of startup validation."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 2,
+  "score": 0
+}

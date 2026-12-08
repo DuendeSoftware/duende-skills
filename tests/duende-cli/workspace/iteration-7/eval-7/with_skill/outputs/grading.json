@@ -1,0 +1,24 @@
+{
+  "eval_id": 7,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Names Duende.Storage.CliPlugin from nuget.org",
+      "pass": true,
+      "rationale": "Names Duende.Storage.CliPlugin from nuget.org."
+    },
+    {
+      "assertion": "Mentions cache location / NUGET_PACKAGES",
+      "pass": true,
+      "rationale": "Gives the cache path under ~/.nuget/packages and says NUGET_PACKAGES moves it."
+    },
+    {
+      "assertion": "Uses duende plugin cache clear",
+      "pass": true,
+      "rationale": "Uses `duende plugin cache clear`."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

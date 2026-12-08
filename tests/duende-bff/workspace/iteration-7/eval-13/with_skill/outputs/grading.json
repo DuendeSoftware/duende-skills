@@ -1,0 +1,29 @@
+{
+  "eval_id": 13,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that DefaultAccessTokenRetriever is internal in v4 and cannot be inherited",
+      "pass": true,
+      "rationale": "States DefaultAccessTokenRetriever is internal in v4 so it can't be inherited."
+    },
+    {
+      "assertion": "Shows implementing IAccessTokenRetriever interface directly",
+      "pass": true,
+      "rationale": "HeaderBasedTokenRetriever implements IAccessTokenRetriever directly."
+    },
+    {
+      "assertion": "Shows registration via WithAccessTokenRetriever<T>() on the remote API endpoint",
+      "pass": true,
+      "rationale": "Registers with .WithAccessTokenRetriever<HeaderBasedTokenRetriever>() on MapRemoteBffApiEndpoint."
+    },
+    {
+      "assertion": "Mentions AccessTokenResult and its implementations (BearerTokenResult, DPoPTokenResult, NoAccessTokenResult, or AccessTokenRetrievalError)",
+      "pass": true,
+      "rationale": "Mentions AccessTokenResult and returns BearerTokenResult."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

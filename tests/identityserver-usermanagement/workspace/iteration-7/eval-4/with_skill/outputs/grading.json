@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Reads the source ASP.NET Identity DB and calls IUserImporter.ImportAsync with UserImportRecord(s) (does not use a non-existent AddAspNetIdentityMigration option)",
+      "pass": true,
+      "rationale": "Reads AspNetUsers via an IdentityDbContext and calls importer.ImportAsync with UserImportRecord batches; says there is no built-in migration."
+    },
+    {
+      "assertion": "Stores existing hashes via PasswordImport(HashedPasswordData) and registers a custom IPasswordHashAlgorithm (AddPasswordHashAlgorithm<T>) to verify them, with re-hash on first successful login",
+      "pass": true,
+      "rationale": "Uses new PasswordImport(CreateImportData(hash)) and AddPasswordHashAlgorithm<AspNetIdentityPasswordHashAlgorithm>, with NeedsRehash => true."
+    },
+    {
+      "assertion": "Mentions re-runs skip existing users by default, and an IUserImportConflictResolver can overwrite",
+      "pass": true,
+      "rationale": "Says existing users are skipped by default and IUserImportConflictResolver can overwrite."
+    },
+    {
+      "assertion": "Mentions that after migration users can enroll in passwordless methods",
+      "pass": true,
+      "rationale": "Says to invite users to enroll in passkeys or passwordless OTP after cutover."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

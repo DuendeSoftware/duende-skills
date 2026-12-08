@@ -1,0 +1,29 @@
+{
+  "eval_id": 1,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Recommends Spaces for isolating configuration and operational data per tenant on top of Duende Storage",
+      "pass": false,
+      "rationale": "Hedges with 'if your Duende version offers Spaces' and mainly proposes custom tenant stores; never mentions Duende Storage."
+    },
+    {
+      "assertion": "States Multi-Issuer only changes the iss claim and does not separate data",
+      "pass": true,
+      "rationale": "States multi-issuer only changes the issuer value while clients, grants and stores stay shared."
+    },
+    {
+      "assertion": "States the tenant: acr_values hint is an untrusted client-supplied hint that cannot select a space",
+      "pass": false,
+      "rationale": "Does not discuss the tenant: acr_values hint at all."
+    },
+    {
+      "assertion": "Notes Spaces are part of the licensed Multi-Tenancy add-on (IdentityServer 8.1) and require Duende Storage",
+      "pass": false,
+      "rationale": "No mention of the Multi-Tenancy add-on, IdentityServer 8.1 or Duende Storage."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 4,
+  "score": 0.25
+}

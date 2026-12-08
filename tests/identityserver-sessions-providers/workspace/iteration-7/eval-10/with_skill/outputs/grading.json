@@ -1,0 +1,34 @@
+{
+  "eval_id": 10,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Metadata is stored in AuthenticationProperties.Items and passed to HttpContext.SignInAsync(user, properties)",
+      "pass": true,
+      "rationale": "props.Items[\"device_name\"]/[\"region\"] are set and passed to HttpContext.SignInAsync(isuser, props)."
+    },
+    {
+      "assertion": "The ASP.NET Identity path passes properties to SignInManager.SignInWithClaimsAsync (and notes overriding it in a custom SignInManager when PasswordSignInAsync is used)",
+      "pass": true,
+      "rationale": "Calls _signInManager.SignInWithClaimsAsync(user, props, ...) and shows a MetadataSignInManager override for the PasswordSignInAsync case."
+    },
+    {
+      "assertion": "Reading back uses ISessionManagementService.QuerySessionsAsync and session.AuthenticationTicket.Properties.Items.TryGetValue",
+      "pass": true,
+      "rationale": "SessionsViewer calls QuerySessionsAsync and reads s.AuthenticationTicket.Properties.Items.TryGetValue(...)."
+    },
+    {
+      "assertion": "Response states the metadata is NOT issued as claims",
+      "pass": true,
+      "rationale": "States that, unlike claims, the items are never issued in tokens and don't appear in tokens or userinfo."
+    },
+    {
+      "assertion": "Response notes custom metadata is not indexed and cannot be filtered via SessionQuery — query by subject/session/display name first, then inspect tickets",
+      "pass": true,
+      "rationale": "Query limitations say the items aren't indexed: query by subject/session/display name, then filter the decoded tickets."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

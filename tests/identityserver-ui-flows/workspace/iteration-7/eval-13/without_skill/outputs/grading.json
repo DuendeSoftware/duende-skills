@@ -1,0 +1,24 @@
+{
+  "eval_id": 13,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses IIdentityServerInteractionService.GetAuthenticationContextAsync(returnUrl, ...) and DenyAuthenticationAsync(context, InteractionError...) which works for both OIDC and SAML",
+      "pass": false,
+      "rationale": "Uses DenyAuthorizationAsync plus a guessed _samlInteraction service, not GetAuthenticationContextAsync/InteractionError."
+    },
+    {
+      "assertion": "Recommends InteractionError.UnmetAuthenticationRequirements for unsatisfied step-up/MFA requirements, mapped to SAML second-level status NoAuthnContext",
+      "pass": false,
+      "rationale": "Uses invented SamlStatusCodes.NoAuthnContext, not InteractionError.UnmetAuthenticationRequirements."
+    },
+    {
+      "assertion": "States the SAML top-level status is always Responder and gives mappings such as AccessDenied -> AuthnFailed, InteractionRequired -> NoPassive, ConsentRequired -> RequestDenied",
+      "pass": false,
+      "rationale": "Maps cancel to RequestDenied rather than AccessDenied->AuthnFailed and gives no InteractionError mapping."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

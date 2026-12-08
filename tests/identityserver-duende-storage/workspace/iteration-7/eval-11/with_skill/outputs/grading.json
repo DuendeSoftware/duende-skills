@@ -1,0 +1,24 @@
+{
+  "eval_id": 11,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains IClientAdmin and the other admin interfaces only work when configuration is stored with Duende Storage: call AddStorage(...) and AddConfigurationStorage()",
+      "pass": true,
+      "rationale": "States admin APIs are only implemented by Duende Storage and shows AddStorage(...).AddConfigurationStorage()."
+    },
+    {
+      "assertion": "Rotates a client secret by CreateSecretAsync with a CreateClientSecret (PlaintextValue) and then DeleteSecretAsync for the old SecretId, because UpdateAsync cannot update secrets",
+      "pass": true,
+      "rationale": "Rotates with CreateSecretAsync(new CreateClientSecret { PlaintextValue }) then DeleteSecretAsync(oldSecretId), noting UpdateAsync can't change secrets."
+    },
+    {
+      "assertion": "Updates an entity by calling ToUpdate() on the item from GetAsync and passing the update model with current.Version to UpdateAsync, handling version_conflict",
+      "pass": true,
+      "rationale": "Calls current.Item.ToUpdate() and UpdateAsync(id, update, current.Version, ct), handling version conflict."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

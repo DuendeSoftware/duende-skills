@@ -1,0 +1,34 @@
+{
+  "eval_id": 1,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Adds Duende.UserManagement.IdentityServer8 NuGet package",
+      "pass": false,
+      "rationale": "Uses Duende.UserManagement instead of Duende.UserManagement.IdentityServer8."
+    },
+    {
+      "assertion": "Adds Duende.Storage.Sqlite NuGet package (or references it)",
+      "pass": false,
+      "rationale": "References Duende.UserManagement.Storage.Sqlite, not Duende.Storage.Sqlite."
+    },
+    {
+      "assertion": "Calls AddUserManagement() on the IdentityServer builder with a configuration lambda",
+      "pass": true,
+      "rationale": "Calls .AddUserManagement(um => {...}) with a lambda (even though the options are made up)."
+    },
+    {
+      "assertion": "Selects the SQLite provider with AddStorage(storage => storage.AddSqlite(...)) on the IdentityServer builder (not inside the AddUserManagement lambda)",
+      "pass": false,
+      "rationale": "Uses a chained AddSqliteStore; no AddStorage(storage => storage.AddSqlite(...))."
+    },
+    {
+      "assertion": "Creates the database schema with IStorageInstanceSchema.MigrateAsync() resolved from IStorageInstanceSchemaFactory.GetStorageInstanceSchema(...)",
+      "pass": false,
+      "rationale": "Only vaguely says to use a migration or EnsureCreated helper; no IStorageInstanceSchema.MigrateAsync."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 5,
+  "score": 0.2
+}

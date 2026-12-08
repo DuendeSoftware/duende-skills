@@ -1,5 +1,7 @@
 # Resources and Scopes: Identity Resources, API Scopes, and API Resources
 
+Docs: [Resources](https://docs.duendesoftware.com/identityserver/fundamentals/resources/) · [Identity resources](https://docs.duendesoftware.com/identityserver/fundamentals/resources/identity/) · [API scopes](https://docs.duendesoftware.com/identityserver/fundamentals/resources/api-scopes/) · [API resources](https://docs.duendesoftware.com/identityserver/fundamentals/resources/api-resources/) · [Resource isolation](https://docs.duendesoftware.com/identityserver/fundamentals/resources/isolation/) · [Resource validator (v8)](https://docs.duendesoftware.com/identityserver/reference/v8/validators/resource-validator/) · [Scope parser (v8)](https://docs.duendesoftware.com/identityserver/reference/v8/parsers/scope-parser/)
+
 ## Resource Types: The Three Pillars
 
 IdentityServer manages access to resources through three distinct types. Understanding when to use each is fundamental.
@@ -303,7 +305,7 @@ var invoiceApi = new ApiResource("invoice", "Invoice API")
 };
 ```
 
-### Resource Isolation (Enterprise Edition)
+### Resource Isolation (Standard, Advanced, Custom; Enterprise legacy)
 
 Use the `resource` parameter (RFC 8707) to request tokens scoped to a single API resource, preventing over-privileged tokens.
 

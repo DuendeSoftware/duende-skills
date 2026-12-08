@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Reads the source ASP.NET Identity DB and calls IUserImporter.ImportAsync with UserImportRecord(s) (does not use a non-existent AddAspNetIdentityMigration option)",
+      "pass": false,
+      "rationale": "Uses a made-up userStore.CreateAsync(new ImportedUser{...}); no IUserImporter or UserImportRecord."
+    },
+    {
+      "assertion": "Stores existing hashes via PasswordImport(HashedPasswordData) and registers a custom IPasswordHashAlgorithm (AddPasswordHashAlgorithm<T>) to verify them, with re-hash on first successful login",
+      "pass": false,
+      "rationale": "Mentions rehash-on-login in general terms but has no PasswordImport/HashedPasswordData or IPasswordHashAlgorithm registration."
+    },
+    {
+      "assertion": "Mentions re-runs skip existing users by default, and an IUserImportConflictResolver can overwrite",
+      "pass": false,
+      "rationale": "Says nothing about re-run skip behaviour or a conflict resolver."
+    },
+    {
+      "assertion": "Mentions that after migration users can enroll in passwordless methods",
+      "pass": false,
+      "rationale": "Only mentions TOTP re-enrollment; doesn't mention enrolling in passwordless methods."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 4,
+  "score": 0
+}

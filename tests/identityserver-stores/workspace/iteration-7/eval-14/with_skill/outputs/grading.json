@@ -1,0 +1,24 @@
+{
+  "eval_id": 14,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "States that in 8.1 UpdateSessionAsync returns Task<bool> and ServerSideSession has an int Version property",
+      "pass": true,
+      "rationale": "States UpdateSessionAsync now returns Task<bool> and ServerSideSession gained int Version."
+    },
+    {
+      "assertion": "Explains to atomically compare session.Version with the stored version, save, increment and return true, or return false without writing/recreating when the version changed or the session was removed",
+      "pass": true,
+      "rationale": "Describes atomic compare of Version, save, increment, return true, else return false without writing or recreating when changed or removed."
+    },
+    {
+      "assertion": "Notes Version 0 disables the check and the EF operational store adds a non-null Version column (default 1)",
+      "pass": true,
+      "rationale": "States Version == 0 means no check and EF adds a non-null Version column default 1."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

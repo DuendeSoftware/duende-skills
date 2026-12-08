@@ -1,0 +1,29 @@
+{
+  "eval_id": 10,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "States a rolling upgrade is NOT supported for 8.1 because it changes stored data",
+      "pass": true,
+      "rationale": "Bold statement that 8.1 doesn't support rolling upgrades because it changes stored data."
+    },
+    {
+      "assertion": "Describes the procedure: back up the database, stop every instance, apply migrations, then start the 8.1 instances",
+      "pass": true,
+      "rationale": "Maintenance window: back up, stop all 4 instances, apply migrations, start 8.1."
+    },
+    {
+      "assertion": "Mentions the EF migrations: ServerSideSessions.Version (PersistedGrantDbContext, non-null int default 1) and Clients.MaxPrivateKeyJwtLifetime (ConfigurationDbContext, nullable int)",
+      "pass": true,
+      "rationale": "Gives ServerSideSessions.Version int NOT NULL DEFAULT 1 (PersistedGrantDbContext) and Clients.MaxPrivateKeyJwtLifetime int NULL (ConfigurationDbContext)."
+    },
+    {
+      "assertion": "States downgrades are unsupported and rollback means restoring the backup",
+      "pass": true,
+      "rationale": "Says downgrading isn't supported; rollback means restoring the backup."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

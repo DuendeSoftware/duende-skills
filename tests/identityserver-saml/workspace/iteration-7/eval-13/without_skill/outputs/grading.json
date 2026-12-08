@@ -1,0 +1,24 @@
+{
+  "eval_id": 13,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States DefaultAuthnContextMappings only fills AuthnContextClassRef of the assertion (acr then amr lookup) and does not enforce RequestedAuthnContext",
+      "pass": false,
+      "rationale": "Says it doesn't enforce, but doesn't describe the acr-then-amr lookup."
+    },
+    {
+      "assertion": "Recommends enforcing via the login UI (SamlAuthenticationContext.RequestedAuthnContext) or a decorated ISaml2SsoInteractionResponseGenerator",
+      "pass": false,
+      "rationale": "Suggests login-page enforcement via AcrValues, not SamlAuthenticationContext.RequestedAuthnContext or a decorated interaction generator."
+    },
+    {
+      "assertion": "States IdentityServer does not support assertion encryption and EncryptAssertions must be removed",
+      "pass": false,
+      "rationale": "Hedges with 'check if it's supported' and doesn't state that encryption is unsupported and must be removed."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

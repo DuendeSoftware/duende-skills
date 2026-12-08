@@ -1,0 +1,29 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Mentions audience mismatch as a common cause — Audience in JwtBearerOptions must match the ApiResource name in IdentityServer",
+      "pass": true,
+      "rationale": "Pitfall 1 covers the aud/Audience mismatch tied to ApiResource(\"api1\")."
+    },
+    {
+      "assertion": "Mentions the importance of ValidTypes = ['at+jwt'] and warns about JWT confusion attacks without it",
+      "pass": false,
+      "rationale": "Mentions that ValidTypes = at+jwt rejects id tokens, but doesn't warn about JWT confusion attacks without it."
+    },
+    {
+      "assertion": "Mentions scope claim format inconsistency — space-delimited vs array — as a cause of silent authorization failures",
+      "pass": true,
+      "rationale": "Pitfall 9 says RequireClaim(\"scope\", ...) fails when scope is a space-delimited string."
+    },
+    {
+      "assertion": "Mentions checking the middleware pipeline ordering (UseAuthentication before UseAuthorization)",
+      "pass": true,
+      "rationale": "Pitfall 6 says UseAuthentication() must come before UseAuthorization()."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

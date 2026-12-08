@@ -1,0 +1,29 @@
+{
+  "eval_id": 15,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Response explains that third-party authentication handlers need NuGet package updates for the new .NET version",
+      "pass": true,
+      "rationale": "Says handlers built for ASP.NET Core 3.1 must be updated, with package versions per provider."
+    },
+    {
+      "assertion": "Response specifically mentions WS-Federation handler needing an update",
+      "pass": true,
+      "rationale": "WS-Federation row says update Microsoft.AspNetCore.Authentication.WsFederation to 10.0.x."
+    },
+    {
+      "assertion": "Response mentions SAML2P handler (Sustainsys.Saml2 or equivalent) needing a compatible version for .NET 8+",
+      "pass": true,
+      "rationale": "Says upgrade to a Sustainsys.Saml2.AspNetCore2 release supporting .NET 10."
+    },
+    {
+      "assertion": "Response recommends testing all external login flows end-to-end after migration",
+      "pass": true,
+      "rationale": "Verify step: test each external login end to end."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 8,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains the v8 license key is a new format: a signed JWT carrying a kid header",
+      "pass": true,
+      "rationale": "Says keys are signed JWTs and validation expects a kid in the header."
+    },
+    {
+      "assertion": "States a v7/earlier key still works with v8 core, but a v8 key fails on v7/earlier or the BFF runtime with IDX10503",
+      "pass": false,
+      "rationale": "Says the old key is invalid for BFF and to get a new v8 key, the opposite of the correct fix; doesn't say old keys work on v8 core."
+    },
+    {
+      "assertion": "States that v8 throws at startup for Server-Side Sessions, Automatic Key Management, and SAML when licensed but lacking the entitlement, while other features only log a warning",
+      "pass": false,
+      "rationale": "Only mentions Server-Side Sessions throwing; no AKM/SAML tiers or warning-only features."
+    },
+    {
+      "assertion": "Recommends using the production license key in lower/non-prod environments to surface entitlement gaps before production",
+      "pass": false,
+      "rationale": "No recommendation to use the production key in lower environments."
+    },
+    {
+      "assertion": "Does NOT claim a new license purchase is required to run v8 core on an existing v7 key",
+      "pass": false,
+      "rationale": "Says 'the license for v8 must be current' and tells you to get a new v8 key, implying a new key is needed."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 5,
+  "score": 0.2
+}

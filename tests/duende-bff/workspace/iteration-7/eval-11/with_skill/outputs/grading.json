@@ -1,0 +1,29 @@
+{
+  "eval_id": 11,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Server-side code registers BFF Blazor support ('.AddBlazorServer()' on the AddBff() builder per the docs, or '.AddBffBlazorClient()' if the response explains it), with AddBffBlazorClient used on the WASM client",
+      "pass": true,
+      "rationale": "Server calls .AddBffBlazorClient() on the AddBff builder with a comment explaining it as server-side support for WASM clients; client uses AddBffBlazorClient."
+    },
+    {
+      "assertion": "Client-side code calls 'AddBffBlazorClient' and sets the polling interval to 30 seconds (e.g. WebAssemblyStateProviderPollingInterval = 30000 ms, or TimeSpan.FromSeconds(30) where the option is a TimeSpan)",
+      "pass": true,
+      "rationale": "Client AddBffBlazorClient sets WebAssemblyStateProviderPollingInterval = 30000 (30 s)."
+    },
+    {
+      "assertion": "Client-side code contains 'AddLocalApiHttpClient<WeatherClient>()'",
+      "pass": true,
+      "rationale": "Client code calls builder.Services.AddLocalApiHttpClient<WeatherClient>()."
+    },
+    {
+      "assertion": "Server-side code contains 'AddBff()' with '.ConfigureOpenIdConnect'",
+      "pass": true,
+      "rationale": "Server uses AddBff().ConfigureOpenIdConnect(...)."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

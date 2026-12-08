@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "A centrally defined authorization policy (any name) requires the 'admin' role via RequireRole(\"admin\")",
+      "pass": true,
+      "rationale": "AddAuthorization defines policy \"admin\" with policy.RequireRole(\"admin\")."
+    },
+    {
+      "assertion": "app.MapGroup(\"/admin\") is used to group the admin endpoints",
+      "pass": true,
+      "rationale": "Uses app.MapGroup(\"/admin\")."
+    },
+    {
+      "assertion": ".RequireAuthorization(\"<that policy name>\") is applied to the group, referencing the centrally defined policy by the same name",
+      "pass": true,
+      "rationale": "Group calls .RequireAuthorization(\"admin\"), matching the defined policy name."
+    },
+    {
+      "assertion": "The individual admin endpoints are registered on the group rather than on app directly",
+      "pass": true,
+      "rationale": "admin.MapGet(\"/users\") and admin.MapPost(\"/users\") are registered on the group."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 13,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response mentions a migration analysis tool or controller (MigrationAnalysisController) that can be added to the existing IS4 project",
+      "pass": false,
+      "rationale": "Says there is no official migration analyzer; suggests .NET Upgrade Assistant instead."
+    },
+    {
+      "assertion": "Response mentions that the tool inspects the running IdentityServer4 instance to provide recommendations",
+      "pass": false,
+      "rationale": "No tool inspecting the running IS4 instance; only static project analysis."
+    },
+    {
+      "assertion": "Response mentions that the tool checks client counts (interactive vs non-interactive) which helps determine the Duende license edition needed",
+      "pass": false,
+      "rationale": "No tool checking client counts; licensing only mentioned generically."
+    },
+    {
+      "assertion": "Response mentions that the tool checks data protection configuration (application discriminator and/or key repository)",
+      "pass": false,
+      "rationale": "No tool checking Data Protection configuration."
+    },
+    {
+      "assertion": "Response mentions that the tool checks authentication schemes for compatibility",
+      "pass": false,
+      "rationale": "No tool checking authentication schemes."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 5,
+  "score": 0
+}

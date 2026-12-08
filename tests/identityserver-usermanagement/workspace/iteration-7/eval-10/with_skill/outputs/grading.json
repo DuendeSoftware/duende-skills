@@ -1,0 +1,34 @@
+{
+  "eval_id": 10,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Calls users.EnableScim(...) inside AddUserManagement and app.MapScim()",
+      "pass": true,
+      "rationale": "Calls .AddUserManagement(users => users.EnableScim(...)) and app.MapScim()."
+    },
+    {
+      "assertion": "Uses DefaultScimUserSchema (or adds userName) because the default profile schema lacks userName",
+      "pass": true,
+      "rationale": "Builds the profile schema from DefaultScimUserSchema and notes that SCIM needs userName."
+    },
+    {
+      "assertion": "Registers ScimResources.ApiResource and scopes scim / scim.read, and a client_credentials client with the scim scope",
+      "pass": true,
+      "rationale": "Registers ScimResources.ApiResource, FullAccessScope/ReadOnlyScope (scim, scim.read) and client_credentials clients with the scim scope."
+    },
+    {
+      "assertion": "Lists the SCIM endpoints under /scim (Users, Groups, Bulk)",
+      "pass": true,
+      "rationale": "Lists /scim/Users, /Groups and /Bulk (plus the metadata endpoints)."
+    },
+    {
+      "assertion": "Warns that complex emails/name attributes don't become email/given_name/family_name claims; scalar attributes or a custom IProfileService are needed",
+      "pass": true,
+      "rationale": "Warns that complex emails/name don't become email/given_name/family_name claims; suggests scalar attributes or a custom IProfileService."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

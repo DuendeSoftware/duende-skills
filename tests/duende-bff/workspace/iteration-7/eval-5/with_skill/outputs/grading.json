@@ -1,0 +1,29 @@
+{
+  "eval_id": 5,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Configures UseForwardedHeaders with ForwardedHeaders.XForwardedFor and ForwardedHeaders.XForwardedProto",
+      "pass": true,
+      "rationale": "Configures ForwardedHeadersOptions with XForwardedFor | XForwardedProto (plus Host)."
+    },
+    {
+      "assertion": "Places UseForwardedHeaders before UseAuthentication in the middleware pipeline",
+      "pass": true,
+      "rationale": "app.UseForwardedHeaders() is placed first, before UseAuthentication."
+    },
+    {
+      "assertion": "Configures UsePathBase('/app') for the sub-path mount",
+      "pass": true,
+      "rationale": "app.UsePathBase(\"/app\") is included."
+    },
+    {
+      "assertion": "Mentions SameSite cookie configuration (Lax for cross-site IDP) as a potential contributing factor",
+      "pass": true,
+      "rationale": "Calls out SameSite=Lax for a cross-site IdP since Strict drops the cookie after redirect."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

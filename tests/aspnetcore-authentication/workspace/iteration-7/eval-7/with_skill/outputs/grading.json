@@ -1,0 +1,24 @@
+{
+  "eval_id": 7,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Response mentions implementing ITicketStore (backed by IDistributedCache or similar) to move the authentication ticket server-side so the cookie only holds a session key",
+      "pass": true,
+      "rationale": "Option 1 implements DistributedCacheTicketStore : ITicketStore over IDistributedCache and sets it as SessionStore, so the cookie holds only a key."
+    },
+    {
+      "assertion": "Response mentions using ClaimActions.DeleteClaims to remove unnecessary claims like sid, idp, auth_time, or amr from the cookie",
+      "pass": true,
+      "rationale": "Shows options.ClaimActions.DeleteClaims(\"sid\", \"idp\", \"auth_time\", \"amr\", ...)."
+    },
+    {
+      "assertion": "Response explains that SaveTokens=true stores access, refresh, and ID tokens in the cookie which contributes to the size problem",
+      "pass": true,
+      "rationale": "Opens by saying that SaveTokens = true puts the id_token, access_token and refresh_token in the cookie and pushes it past 4KB."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

@@ -39,9 +39,9 @@
         "files/begin-state/Program.cs"
       ],
       "assertions": [
-        "Output defines ApiScope entries for at least 'read' and 'write'",
-        "Output defines an ApiResource with name 'catalog-api' that includes both 'read' and 'write' in its Scopes collection",
-        "Output defines an ApiResource with name 'orders-api' that includes 'read' in its Scopes collection but not 'write'",
+        "Output defines ApiScope entries for the read and write scopes (either shared 'read'/'write' or resource-prefixed names such as catalog.read, catalog.write, orders.read)",
+        "Output defines an ApiResource named 'catalog-api' whose Scopes include both its read and write scopes",
+        "Output defines an ApiResource named 'orders-api' whose Scopes include its read scope but no write scope",
         "Output calls AddInMemoryApiResources to register the API resources with IdentityServer"
       ]
     },
@@ -71,7 +71,7 @@
         "Output calls .AddServerSideSessions() on the IdentityServer builder (not as an option property)",
         "Output sets options.ServerSideSessions.RemoveExpiredSessionsFrequency to TimeSpan.FromMinutes(5)",
         "Output sets options.ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout to true",
-        "Output sets options.Authentication.CoordinateClientLifetimesWithUserSession to true"
+        "Coordinates client lifetimes with the user session, via options.Authentication.CoordinateClientLifetimesWithUserSession = true or CoordinateLifetimeWithUserSession = true on the clients"
       ]
     },
     {
@@ -121,7 +121,9 @@
       "id": 101,
       "prompt": "I need to configure a machine-to-machine client called 'billing-service' for our payment processing backend. It needs access to two API scopes: 'invoices.read' and 'invoices.pay'. Show me the client definition and the API scope definitions. The secret should be loaded from configuration, not hardcoded.",
       "expected_output": "A Client definition with GrantTypes.ClientCredentials, RequireClientSecret = true (or default), and AllowedScopes containing both scopes. Two ApiScope definitions. Secret loaded from configuration rather than hardcoded.",
-      "sub_documents": ["client-types.md"],
+      "sub_documents": [
+        "client-types.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj",
@@ -138,7 +140,9 @@
       "id": 102,
       "prompt": "I'm building a React SPA at https://spa.myapp.com that needs to authenticate users via our IdentityServer instance. The SPA needs to access user profile info and call our API at scope 'orders.read'. Configure the client properly. It also needs to be able to get refresh tokens.",
       "expected_output": "A Client definition with GrantTypes.Code, RequireClientSecret = false (public client), RequirePkce = true, redirect URIs, CORS origins, AllowOfflineAccess = true, and appropriate scopes including openid, profile, and the API scope.",
-      "sub_documents": ["client-types.md"],
+      "sub_documents": [
+        "client-types.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj",
@@ -156,7 +160,9 @@
       "id": 103,
       "prompt": "We have two microservices: an Invoice API and a Customer API. They share some common scopes ('manage', 'enumerate') and each has their own specific scopes. I need the access tokens to include the correct 'aud' claim so each API can validate that the token is intended for it. Show me how to set up API Resources and API Scopes for this.",
       "expected_output": "ApiScope definitions for service-specific scopes and shared scopes. Two ApiResource definitions ('invoice' and 'customer') that each reference their own scopes plus the shared scopes. Explanation that the aud claim is derived from the API Resource name.",
-      "sub_documents": ["resources-scopes.md"],
+      "sub_documents": [
+        "resources-scopes.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj"
@@ -173,7 +179,9 @@
       "id": 104,
       "prompt": "I want to define a custom identity resource called 'employee_info' that includes claims 'employee_id', 'department', and 'hire_date'. An interactive client should be able to request this scope. Show me the full configuration including the identity resource, client setup, and registration.",
       "expected_output": "A custom IdentityResource with name 'employee_info' and UserClaims containing the three claim types. A client with 'employee_info' in its AllowedScopes alongside openid. Registration via AddInMemoryIdentityResources.",
-      "sub_documents": ["resources-scopes.md"],
+      "sub_documents": [
+        "resources-scopes.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj"
@@ -189,7 +197,9 @@
       "id": 105,
       "prompt": "I need to set up a confidential client that authenticates using private_key_jwt instead of a shared secret. The client has an X.509 certificate. Also enable JWT bearer client authentication on the server side. The client uses authorization code flow for a web app at https://webapp.example.com.",
       "expected_output": "A Client definition with a Secret of type X509CertificateBase64 (or JsonWebKey), GrantTypes.Code, redirect URIs, and a call to AddJwtBearerClientAuthentication() on the IdentityServer builder.",
-      "sub_documents": ["client-types.md"],
+      "sub_documents": [
+        "client-types.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj"
@@ -206,7 +216,9 @@
       "id": 106,
       "prompt": "I need to configure refresh token behavior for our mobile app client. Requirements: refresh tokens should be one-time use (rotated on each use), have an absolute lifetime of 7 days, a sliding window of 1 day, and claims should be updated on each refresh. Show me the client configuration.",
       "expected_output": "A Client definition with AllowOfflineAccess = true, RefreshTokenUsage = OneTimeOnly, AbsoluteRefreshTokenLifetime = 604800, SlidingRefreshTokenLifetime = 86400, RefreshTokenExpiration = Sliding, and UpdateAccessTokenClaimsOnRefresh = true.",
-      "sub_documents": ["client-types.md"],
+      "sub_documents": [
+        "client-types.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj"
@@ -223,7 +235,9 @@
       "id": 107,
       "prompt": "I want to support zero-downtime secret rotation for our 'payment-gateway' client credentials client. It currently uses one shared secret but we need to add a new secret while keeping the old one valid during a transition period. Show me how to configure this and explain the rollover process.",
       "expected_output": "A Client definition with multiple Secret entries in the ClientSecrets collection. Explanation that IdentityServer validates against all secrets, so the old one remains valid until removed.",
-      "sub_documents": ["client-types.md"],
+      "sub_documents": [
+        "client-types.md"
+      ],
       "files": [
         "files/begin-state/Program.cs"
       ],
@@ -238,7 +252,9 @@
       "id": 108,
       "prompt": "Our access tokens don't have an 'aud' claim and we need one for our single API. We don't want to set up full API Resources because we only have one API. What's the simplest way to get an audience claim in our tokens?",
       "expected_output": "Enable EmitStaticAudienceClaim in IdentityServerOptions, which emits '{issuer}/resources' as the aud claim. Alternatively, define a minimal ApiResource.",
-      "sub_documents": ["resources-scopes.md"],
+      "sub_documents": [
+        "resources-scopes.md"
+      ],
       "files": [
         "files/begin-state/Program.cs"
       ],
@@ -253,7 +269,9 @@
       "id": 109,
       "prompt": "I need parameterized scopes like 'transaction:abc123'. Write a scope parser that extracts the parameter, register it with IdentityServer, and show me how to read the parsed parameter value inside my IProfileService so I can emit it as a claim.",
       "expected_output": "A parser subclassing DefaultScopeParser overriding ParseScopeValue that calls SetParsedValues for the transaction scope. Registration via AddScopeParser<T>(). In IProfileService, reads context.RequestedResources.ParsedScopes to find the parsed scope by ParsedName and uses ParsedParameter.",
-      "sub_documents": ["resources-scopes.md"],
+      "sub_documents": [
+        "resources-scopes.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj"
@@ -270,7 +288,9 @@
       "id": 110,
       "prompt": "I need custom resource validation logic that runs at the authorize/token endpoints. Show me how to implement and register a custom IResourceValidator in Duende IdentityServer v8, including the correct method signature. I also want to wrap the default validator rather than replace it entirely.",
       "expected_output": "A class implementing IResourceValidator with ValidateRequestedResourcesAsync(ResourceValidationRequest request, CancellationToken ct). Registered via AddResourceValidator<T>(). When decorating the default, also registers services.AddTransient<DefaultResourceValidator>(). Notes the CancellationToken was added in v8.",
-      "sub_documents": ["resources-scopes.md"],
+      "sub_documents": [
+        "resources-scopes.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj"
@@ -278,10 +298,34 @@
       "assertions": [
         "Implements IResourceValidator with method ValidateRequestedResourcesAsync taking ResourceValidationRequest and a CancellationToken",
         "Notes that the CancellationToken parameter was added in v8",
-        "Registers the validator via AddResourceValidator<T>() on the IdentityServer builder",
+        "Registers the validator as IResourceValidator, via AddResourceValidator<T>() on the IdentityServer builder or an equivalent DI registration (e.g. services.AddTransient<IResourceValidator, T>())",
         "When wrapping/decorating the default, also registers services.AddTransient<DefaultResourceValidator>()",
         "References ResourceValidationRequest members such as Client, Scopes, and ResourceIndicators (RFC 8707)"
       ]
+    },
+    {
+      "id": 111,
+      "prompt": "We run IdentityServer 8.1 on four nodes with Duende Storage and automatic key management. Sometimes two nodes start at the same time after a key rotation. How are signing keys created safely across nodes, and what settings and caveats apply?",
+      "expected_output": "Storage-backed distributed lock per space; KeyCreationLockTimeout; caveats.",
+      "assertions": [
+        "Explains that when Duende Storage's default instance or Spaces is registered, IdentityServer uses a Storage-backed distributed lock so only one node creates or rotates signing keys at a time (per space)",
+        "States that without Storage or Spaces key creation uses a process-local lock, and a shared file-system or EF key store alone does not coordinate key creation across nodes",
+        "Mentions KeyManagement.KeyCreationLockTimeout (default 60 seconds, must be greater than zero) and that on timeout IdentityServer re-reads the store and uses an existing usable key, otherwise key retrieval fails",
+        "Warns that if a node pauses past its lease expiry two keys can be created and nodes may publish different JWKS temporarily",
+        "Notes KeyManagement.CacheLockTimeout is obsolete in 8.1"
+      ],
+      "files": []
+    },
+    {
+      "id": 112,
+      "prompt": "With IdentityServer 8.1, which method name do I use to register the EF Core configuration and operational stores, and what changed? Also, we want to turn on Spaces later - any issue?",
+      "expected_output": "AddEntityFrameworkConfigurationStore/AddEntityFrameworkOperationalStore; AddConfigurationStore obsolete; EF stores with Spaces fail at startup.",
+      "assertions": [
+        "Names AddEntityFrameworkConfigurationStore and AddEntityFrameworkOperationalStore as the 8.1 registration methods",
+        "States AddConfigurationStore and AddOperationalStore still work but are marked obsolete",
+        "States EF configuration/operational stores are not partitioned by Space and registering them with AddSpaces fails at startup with an OptionsValidationException, so Duende Storage is required for Spaces"
+      ],
+      "files": []
     }
   ]
 }

@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Output sets SaveTokens = true on the OpenIdConnect handler options",
+      "pass": true,
+      "rationale": "SaveTokens = true is set."
+    },
+    {
+      "assertion": "Output includes 'offline_access' in the OIDC scope list to enable refresh tokens",
+      "pass": true,
+      "rationale": "offline_access is added through the split scope loop."
+    },
+    {
+      "assertion": "Output wires up RevokeRefreshTokenAsync() in the cookie OnSigningOut event handler",
+      "pass": false,
+      "rationale": "RevokeRefreshTokenAsync is called in a /logout endpoint, not in the cookie OnSigningOut event."
+    },
+    {
+      "assertion": "Output calls AddOpenIdConnectAccessTokenManagement() to register user token management services",
+      "pass": true,
+      "rationale": "Calls AddOpenIdConnectAccessTokenManagement(...)."
+    },
+    {
+      "assertion": "Output registers the named 'invoices' HTTP client with the user's access token attached, via AddUserAccessTokenHttpClient or AddHttpClient(...).AddUserAccessTokenHandler()",
+      "pass": true,
+      "rationale": "AddHttpClient(\"invoices\", ...).AddUserAccessTokenHandler()."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 5,
+  "score": 0.8
+}

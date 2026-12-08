@@ -1,0 +1,39 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Output identifies the root cause as Data Protection keys not being shared across replicated instances",
+      "pass": true,
+      "rationale": "Explains each replica has its own key ring, so pod A data can't be decrypted on pod B."
+    },
+    {
+      "assertion": "Output includes a call to a .PersistKeysTo*() method (e.g., PersistKeysToStackExchangeRedis, PersistKeysToDbContext, or another durable shared store)",
+      "pass": true,
+      "rationale": "Shows .PersistKeysToDbContext plus Redis and Azure alternatives."
+    },
+    {
+      "assertion": "Output includes .SetApplicationName() with a consistent explicit name across all instances",
+      "pass": true,
+      "rationale": "Calls .SetApplicationName(\"identityserver\"), commented as identical on all pods."
+    },
+    {
+      "assertion": "Output mentions that the signing key store must also be shared (e.g., EF operational store instead of default file-system) for multi-instance deployments",
+      "pass": true,
+      "rationale": "Adds AddOperationalStore with the comment 'share IdentityServer's signing keys too'."
+    },
+    {
+      "assertion": "Output does NOT recommend using the default ephemeral or file-system-based Data Protection keys for multi-instance",
+      "pass": true,
+      "rationale": "Recommends only shared persistent stores and never suggests default or local file-system keys."
+    },
+    {
+      "assertion": "Output treats Data Protection as an ASP.NET Core-level concern (shared key ring and application name across all instances/apps using it), not something specific to IdentityServer configuration",
+      "pass": true,
+      "rationale": "Frames the issue as ASP.NET Core Data Protection needing a shared key ring and app name across replicas, with IdentityServer as one consumer."
+    }
+  ],
+  "pass_count": 6,
+  "total_count": 6,
+  "score": 1
+}

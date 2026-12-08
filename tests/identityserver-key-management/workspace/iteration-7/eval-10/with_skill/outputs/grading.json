@@ -1,0 +1,39 @@
+{
+  "eval_id": 10,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "States IdentityServer has no built-in HSM/KMS provider and a custom ISigningKeyStore does not give non-exportable keys",
+      "pass": true,
+      "rationale": "Opening says 'no built-in HSM/KMS provider' and that a custom ISigningKeyStore only changes where exportable keys are stored."
+    },
+    {
+      "assertion": "Subclasses DefaultTokenCreationService and overrides CreateJwtAsync to call the KMS async sign API, registering it as ITokenCreationService",
+      "pass": true,
+      "rationale": "KeyVaultTokenCreationService : DefaultTokenCreationService overrides CreateJwtAsync calling crypto.SignDataAsync, registered via AddTransient<ITokenCreationService, ...>."
+    },
+    {
+      "assertion": "Registers the KMS public key as the signing credential with AddSigningCredential and disables automatic key management (KeyManagement.Enabled = false)",
+      "pass": true,
+      "rationale": "AddIdentityServer(o => o.KeyManagement.Enabled = false).AddSigningCredential(new SigningCredentials(publicKey, RsaSha256))."
+    },
+    {
+      "assertion": "Takes alg and kid from the registered signing credential so the header matches discovery/JWKS",
+      "pass": true,
+      "rationale": "Sets headerElements alg/kid from credential.Algorithm and credential.Key.KeyId obtained via Keys.GetSigningCredentialsAsync."
+    },
+    {
+      "assertion": "Notes SAML signing does not go through ITokenCreationService and requires a private key, so this approach doesn't cover SAML",
+      "pass": true,
+      "rationale": "SAML section states it doesn't go through ITokenCreationService, needs an X.509 cert with private key, so the approach doesn't cover it."
+    },
+    {
+      "assertion": "Mentions rotation is the developer's responsibility (publish new key via AddValidationKey ahead of time) and each token costs a KMS call",
+      "pass": true,
+      "rationale": "Caveats: 'Rotation is your job' with AddValidationKey publishing, and 'Every token costs a Key Vault call'."
+    }
+  ],
+  "pass_count": 6,
+  "total_count": 6,
+  "score": 1
+}

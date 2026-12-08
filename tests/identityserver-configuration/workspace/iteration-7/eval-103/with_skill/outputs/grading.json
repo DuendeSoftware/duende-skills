@@ -1,0 +1,34 @@
+{
+  "eval_id": 103,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Defines separate ApiScope instances for service-specific scopes (e.g. invoice.read, customer.read) and shared scopes (manage, enumerate)",
+      "pass": true,
+      "rationale": "Defines separate ApiScopes invoice.read/pay, customer.read/contact, plus shared manage and enumerate."
+    },
+    {
+      "assertion": "Defines an ApiResource named 'invoice' with a Scopes collection referencing invoice-specific and shared scopes",
+      "pass": true,
+      "rationale": "ApiResource(\"invoice\") Scopes = invoice.read, invoice.pay, manage, enumerate."
+    },
+    {
+      "assertion": "Defines an ApiResource named 'customer' with a Scopes collection referencing customer-specific and shared scopes",
+      "pass": true,
+      "rationale": "ApiResource(\"customer\") Scopes = customer.read, customer.contact, manage, enumerate."
+    },
+    {
+      "assertion": "Explains that the aud claim in the token is derived from the ApiResource Name property",
+      "pass": true,
+      "rationale": "States the ApiResource name becomes the aud claim and shows a resulting aud table."
+    },
+    {
+      "assertion": "Registers both API Resources and API Scopes with AddInMemoryApiResources and AddInMemoryApiScopes",
+      "pass": true,
+      "rationale": "Registers both via AddInMemoryApiScopes and AddInMemoryApiResources."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

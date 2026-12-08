@@ -54,7 +54,7 @@
         "Creates a new ClaimsIdentity and adds it to the principal via principal.AddIdentity() — does NOT mutate the existing identity in-place",
         "Loads roles from a local repository or database based on the user's subject claim",
         "Registers the implementation with DI (e.g. AddTransient<IClaimsTransformation, ...>)",
-        "Warns against using IClaimsTransformation on the IdentityServer host for modifying token claims"
+        "Advises keeping the role enrichment on the API/consumer side (IClaimsTransformation there, not on the IdentityServer host), noting IdentityServer-side enrichment via IProfileService would put roles in the token"
       ]
     },
     {
@@ -76,7 +76,9 @@
       "id": 6,
       "prompt": "I'm implementing a token exchange extension grant (urn:ietf:params:oauth:grant-type:token-exchange) in Duende IdentityServer. Show me how to build the IExtensionGrantValidator and emit custom claims like the original client ID into the resulting token.",
       "expected_output": "An IExtensionGrantValidator implementation that validates the subject_token, extracts the subject, and returns a GrantValidationResult with custom claims. Registered via AddExtensionGrantValidator<T>().",
-      "sub_documents": ["extension-grant-claims.md"],
+      "sub_documents": [
+        "extension-grant-claims.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj"
@@ -107,14 +109,16 @@
       "id": 8,
       "prompt": "I need to set up an external Azure AD login on my IdentityServer and map the incoming AAD claims (like 'oid' and 'groups') to my internal claim types. Show me both the OIDC handler configuration with ClaimActions and the login callback claim mapping.",
       "expected_output": "An OIDC handler configuration for Azure AD with MapInboundClaims = false, ClaimActions.Clear() followed by explicit MapJsonKey calls, and a callback method that maps AAD-specific claims (oid, groups) to internal claim types.",
-      "sub_documents": ["external-provider-claims.md"],
+      "sub_documents": [
+        "external-provider-claims.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj"
       ],
       "assertions": [
         "Configures an OpenID Connect handler for Azure AD with MapInboundClaims = false",
-        "Calls ClaimActions.Clear() to remove default claim mappings before adding explicit ones",
+        "Explicitly controls the default ClaimActions before adding explicit mappings (e.g. ClaimActions.Clear(), or targeted Remove/DeleteClaim calls)",
         "Uses ClaimActions.MapJsonKey to map specific claims like 'oid' and 'groups'",
         "Sets SignInScheme to IdentityServerConstants.ExternalCookieAuthenticationScheme",
         "Shows mapping AAD 'groups' claims to role claims in either the callback or ClaimActions"

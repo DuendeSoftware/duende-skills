@@ -1,0 +1,29 @@
+{
+  "eval_id": 12,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs includes MigrationsAssembly set to the current project assembly in both store configurations",
+      "pass": true,
+      "rationale": "MigrationsAssembly set to host assembly in both stores."
+    },
+    {
+      "assertion": "The response includes a dotnet ef migrations add command with -c ConfigurationDbContext",
+      "pass": true,
+      "rationale": "dotnet ef migrations add ... -c ConfigurationDbContext is shown."
+    },
+    {
+      "assertion": "The response includes a dotnet ef migrations add command with -c PersistedGrantDbContext",
+      "pass": true,
+      "rationale": "dotnet ef migrations add ... -c PersistedGrantDbContext is shown."
+    },
+    {
+      "assertion": "The response includes dotnet ef database update commands for both contexts",
+      "pass": true,
+      "rationale": "dotnet ef database update -c for both contexts is shown."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

@@ -1,0 +1,19 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses dotnet tool update",
+      "pass": true,
+      "rationale": "Uses `dotnet tool update --global Duende.Cli`."
+    },
+    {
+      "assertion": "Uses duende version",
+      "pass": false,
+      "rationale": "Uses `duende --version` 'if supported', not `duende version`."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 2,
+  "score": 0.5
+}

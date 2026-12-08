@@ -31,7 +31,7 @@
         "Output includes 'offline_access' in the OIDC scope list to enable refresh tokens",
         "Output wires up RevokeRefreshTokenAsync() in the cookie OnSigningOut event handler",
         "Output calls AddOpenIdConnectAccessTokenManagement() to register user token management services",
-        "Output registers a named HTTP client using AddUserAccessTokenHttpClient with the user's access token"
+        "Output registers the named 'invoices' HTTP client with the user's access token attached, via AddUserAccessTokenHttpClient or AddHttpClient(...).AddUserAccessTokenHandler()"
       ]
     },
     {
@@ -42,7 +42,7 @@
       "assertions": [
         "Output replaces IClientCredentialsTokenManagementService with IClientCredentialsTokenManager",
         "Output uses ClientCredentialsClientName.Parse() for the client name argument instead of a raw string",
-        "Output checks tokenResult.Succeeded before calling .GetToken() instead of directly accessing .Value",
+        "Output checks the token result for success (Succeeded then GetToken(), or WasSuccessful(out token, out failure)) instead of directly accessing .Value",
         "Output removes or notes that AddDistributedMemoryCache() is no longer required because v4 uses HybridCache automatically",
         "Output uses strongly-typed property setters like ClientId.Parse(), ClientSecret.Parse(), and Scope.Parse()"
       ]
@@ -77,7 +77,7 @@
       ],
       "assertions": [
         "Output registers a user token HTTP client for the invoice API using AddUserAccessTokenHttpClient or AddHttpClient with AddUserAccessTokenHandler",
-        "Output registers a client credentials HTTP client for the master data API using AddClientAccessTokenHttpClient or AddHttpClient with AddClientAccessTokenHandler",
+        "Output registers a client credentials HTTP client for the master data API using AddClientAccessTokenHttpClient or AddHttpClient with AddClientAccessTokenHandler/AddClientCredentialsTokenHandler",
         "Output calls AddOpenIdConnectAccessTokenManagement() to enable both user and client token management",
         "Output sets distinct named or typed clients for each API with the correct BaseAddress"
       ]
@@ -156,10 +156,10 @@
       "assertions": [
         "Implements IClientAssertionService with a GetClientAssertionAsync method",
         "Sets the JWT Audience to the authorization server's issuer URL, NOT the token endpoint URL",
-        "Warns about CVE-2025-27370 or CVE-2025-27371 related to incorrect audience values",
+        "Warns about the 2025 client assertion audience vulnerability (CVE-2025-27370/27371) and explains that the aud must be the issuer, not the token endpoint URL",
         "Returns a ClientAssertion with Type set to OidcConstants.ClientAssertionTypes.JwtBearer (or the equivalent string 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer')",
         "Registers the IClientAssertionService implementation with DI (e.g., AddSingleton or AddTransient)",
-        "Sets the JWT 'typ' header to 'client-authentication+jwt' (e.g. via AdditionalHeaderClaims) to opt into strict audience validation (RFC 7523bis / StrictClientAssertionAudienceValidation)"
+        "Sets the JWT 'typ' header to 'client-authentication+jwt' (e.g. via AdditionalHeaderClaims) and keeps the issuer as the only audience (RFC 10070)"
       ]
     },
     {
@@ -177,7 +177,7 @@
         "Implements ITokenRequestCustomizer interface with a Customize method",
         "The Customize method accepts HttpRequestMessage, TokenRequestParameters, and CancellationToken",
         "Uses the 'with' expression or equivalent to create modified TokenRequestParameters (e.g., setting Resource or Scope per tenant)",
-        "Passes the customizer instance to AddClientCredentialsTokenHandler or AddUserAccessTokenHandler"
+        "Registers the customizer through an Add*Handler overload (instance, or factory delegate resolving it from the service provider) such as AddClientCredentialsTokenHandler or AddUserAccessTokenHandler"
       ]
     },
     {
@@ -215,7 +215,7 @@
       "assertions": [
         "Explains the library registers IConfigureNamedOptions<OpenIdConnectOptions> wrapping OnRedirectToIdentityProvider, OnAuthorizationCodeReceived, OnTokenValidated and OnPushAuthorization",
         "States assigning new event handlers/OpenIdConnectEvents replaces the DPoP handlers; capture the existing handler and invoke it from yours",
-        "States OpenIdConnectOptions.EventsType must not be used because it silently removes all library handlers",
+        "States OpenIdConnectOptions.EventsType must not be used (it silently removes the library's handlers)",
         "With PAR, signs the request in OnPushAuthorization before invoking the library handler (so dpop_jkt is included in the signed request and the client assertion is added afterwards); without PAR signs in OnRedirectToIdentityProvider after the library handler",
         "Notes the library adds the client assertion from IClientAssertionService to the code exchange and, on .NET 9+, the PAR request, but does not create JAR request objects"
       ],
@@ -234,6 +234,48 @@
       "assertions": [
         "States UseCacheAutoTuning defaults to false",
         "Explains when enabled the cache entry lifetime uses the actual token expiration, with the first request using DefaultCacheLifetime (5 minutes default)"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Our two Duende.AccessTokenManagement clients talk to different authorization servers. I want UseCacheAutoTuning on globally but off for the 'partner-api' client with a 2 minute default cache lifetime. How?",
+      "expected_output": "Uses ConfigureClientCache (v4.3+) with ClientCredentialsClientCacheOptions.",
+      "sub_documents": [
+        "customization.md"
+      ],
+      "files": [],
+      "assertions": [
+        "Uses ConfigureClientCache(\"partner-api\", ...) or Configure<ClientCredentialsClientCacheOptions>(\"partner-api\", ...)",
+        "Sets UseCacheAutoTuning = false and DefaultCacheLifetime = TimeSpan.FromMinutes(2) on the per-client options",
+        "States this requires Duende.AccessTokenManagement v4.3 and that null properties fall back to the global options"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "We implement a distributed IUserTokenRequestConcurrencyControl, and we request user tokens for different resources with the same refresh token. What should we change?",
+      "expected_output": "Implement the UserTokenRequestParameters overload and include parameters in the lock key.",
+      "sub_documents": [
+        "customization.md"
+      ],
+      "files": [],
+      "assertions": [
+        "Says to implement the ExecuteWithConcurrencyControlAsync overload that receives UserTokenRequestParameters (v4.3)",
+        "Says the lock key must include resource, scope and other request parameters (and DPoP key) in addition to the refresh token, e.g. via a hash",
+        "Warns that different parameters with one-time-use rotating refresh tokens is not supported"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "What should the aud of our private_key_jwt client assertion be, and can we use SAML bearer assertions for client auth?",
+      "expected_output": "Issuer as only audience per RFC 10070; no SAML bearer for new apps.",
+      "sub_documents": [
+        "client-assertions.md"
+      ],
+      "files": [],
+      "assertions": [
+        "Says aud must be the authorization server's issuer identifier from discovery, as the only audience, not the token endpoint URL",
+        "Explains the aud should be the authorization server's issuer identifier (per the updated client assertion guidance, RFC 10070 / CVE-2025-27370/27371), not the token endpoint URL",
+        "Says SAML bearer assertions should not be used for client authentication in new applications"
       ]
     }
   ]

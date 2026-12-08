@@ -1,0 +1,34 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States that AcceptConsumedTokenAsync runs before IdentityServer checks the DPoP/mTLS key the refresh token is bound to, so side effects such as revocation there can be triggered by a caller without the key",
+      "pass": false,
+      "rationale": "Endorses revoking inside AcceptConsumedTokenAsync and never mentions that it runs before DPoP key validation."
+    },
+    {
+      "assertion": "Recommends returning true from AcceptConsumedTokenAsync (no side effects) in a custom IRefreshTokenService and performing revocation in an ICustomTokenRequestValidator",
+      "pass": false,
+      "rationale": "Puts revocation inside AcceptConsumedTokenAsync returning false; no ICustomTokenRequestValidator."
+    },
+    {
+      "assertion": "Checks RefreshToken.ConsumedTime is set in the validator and fails the request with invalid_grant (otherwise new tokens are issued for the old refresh token)",
+      "pass": false,
+      "rationale": "No validator checking ConsumedTime and returning invalid_grant."
+    },
+    {
+      "assertion": "Notes that replay detection is mainly for public clients whose refresh tokens cannot be sender-constrained, and is unnecessary when the token is bound to an authenticated client or DPoP/mTLS key",
+      "pass": false,
+      "rationale": "Says a DPoP replay with the same key justifies revoking; never says replay detection is unnecessary for sender-constrained tokens."
+    },
+    {
+      "assertion": "Mentions registering the custom IRefreshTokenService before AddServerSideSessions() because it decorates the registered service",
+      "pass": false,
+      "rationale": "Registers via AddRefreshTokenService with no mention of ordering relative to AddServerSideSessions."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 5,
+  "score": 0
+}

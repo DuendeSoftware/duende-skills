@@ -1,0 +1,24 @@
+{
+  "eval_id": 9,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Replaces context.Client with context.Application on both ProfileDataRequestContext and IsActiveContext",
+      "pass": false,
+      "rationale": "Keeps context.Client (claims it's just nullable); no Application property."
+    },
+    {
+      "assertion": "Uses context.Application?.Identifier for the client ID / entity ID and pattern-matches on Client or SamlServiceProvider for protocol-specific members",
+      "pass": false,
+      "rationale": "Uses context.Client?.ClientId; no Identifier or SamlServiceProvider pattern matching."
+    },
+    {
+      "assertion": "Warns the profile service can now be invoked for SAML requests, identifiable in IsActiveAsync via context.Caller == IdentityServerConstants.ProfileIsActiveCallers.SamlSsoEndpoint",
+      "pass": false,
+      "rationale": "Gives client-less calls as the new runtime case; no SAML or SamlSsoEndpoint caller."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

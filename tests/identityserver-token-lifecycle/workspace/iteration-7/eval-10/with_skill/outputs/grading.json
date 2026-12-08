@@ -1,0 +1,24 @@
+{
+  "eval_id": 10,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains reference tokens allow immediate revocation by deleting the persisted grant record while JWTs remain valid until expiry",
+      "pass": true,
+      "rationale": "Says deleting the persisted grant record gives immediate revocation, and notes JWTs only stop working after their lifetime (worst case one access-token lifetime)."
+    },
+    {
+      "assertion": "Explains the trade-off that APIs must call the introspection endpoint (or use its cache), so they need connectivity to IdentityServer, a poor fit for offline/air-gapped scenarios",
+      "pass": true,
+      "rationale": "Explains APIs must call introspection (or cache) per request, a poor fit for offline scenarios."
+    },
+    {
+      "assertion": "Suggests short-lived JWTs with refresh tokens as an alternative for offline scenarios",
+      "pass": true,
+      "rationale": "Recommends short-lived JWTs plus refresh tokens with sample client config."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Code uses ISessionManagementService with QuerySessionsAsync and CountRequested = 10 for the first page",
+      "pass": true,
+      "rationale": "page1 = QuerySessionsAsync(new SessionQuery { CountRequested = 10 }) on an injected ISessionManagementService."
+    },
+    {
+      "assertion": "Code uses ResultsToken from the first query result to fetch the next page",
+      "pass": true,
+      "rationale": "page2 is queried with ResultsToken = page1.ResultsToken."
+    },
+    {
+      "assertion": "Code uses RemoveSessionsAsync with RevokeConsents = false to preserve consent grants",
+      "pass": true,
+      "rationale": "RemoveSessionsAsync is called with RevokeConsents = false, and the response notes the default is true."
+    },
+    {
+      "assertion": "Code sets SendBackchannelLogoutNotification = true (explicitly or by relying on the default) in RemoveSessionsContext",
+      "pass": true,
+      "rationale": "SendBackchannelLogoutNotification = true is set explicitly."
+    },
+    {
+      "assertion": "Response mentions preferring GetSessionsAsync over QuerySessionsAsync for simple session listing",
+      "pass": true,
+      "rationale": "The notes say GetSessionsAsync on the store is faster for plain listing without filters."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

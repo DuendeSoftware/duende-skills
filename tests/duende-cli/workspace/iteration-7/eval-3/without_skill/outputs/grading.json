@@ -1,0 +1,29 @@
+{
+  "eval_id": 3,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses DUENDE_STORAGE_CONNECTION_STRING env var",
+      "pass": true,
+      "rationale": "Exports DUENDE_STORAGE_CONNECTION_STRING."
+    },
+    {
+      "assertion": "Uses duende storage migrate --provider postgresql",
+      "pass": true,
+      "rationale": "Runs `duende storage migrate --provider postgresql`."
+    },
+    {
+      "assertion": "Suggests --dry-run first or explains it makes no changes",
+      "pass": false,
+      "rationale": "Never mentions --dry-run."
+    },
+    {
+      "assertion": "Explains why env var is preferred (shell history/process list)",
+      "pass": true,
+      "rationale": "Says arguments end up in shell history and process lists."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Changes return types from IEnumerable<T> to IReadOnlyCollection<T>",
+      "pass": true,
+      "rationale": "All four Find methods return Task<IReadOnlyCollection<T>>."
+    },
+    {
+      "assertion": "Shows using .ToList() or .ToArray() to convert query results",
+      "pass": true,
+      "rationale": "Shows ToListAsync(ct), ToArray() and .ToList() to materialize results."
+    },
+    {
+      "assertion": "Adds CancellationToken parameter to the affected methods",
+      "pass": true,
+      "rationale": "Each method takes a CancellationToken ct."
+    },
+    {
+      "assertion": "Mentions this applies to multiple interfaces (IResourceStore, etc.)",
+      "pass": true,
+      "rationale": "Says nine interfaces changed and cites IPersistedGrantStore.GetAllAsync as another."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

@@ -26,7 +26,7 @@ builder.Services.AddIdentityServer(options =>
     options.Authentication.CookieSlidingExpiration = false;
 });
 
-// Enable server-side sessions (Business/Enterprise edition) — call on the builder
+// Enable server-side sessions (Standard and above; legacy Business/Enterprise) — call on the builder
 idsvrBuilder.AddServerSideSessions();
 ```
 

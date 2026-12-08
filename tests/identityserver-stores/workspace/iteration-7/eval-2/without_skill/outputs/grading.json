@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "A class implementing IClientStore is created with a constructor accepting IMongoDatabase",
+      "pass": true,
+      "rationale": "MongoClientStore : IClientStore with IMongoDatabase constructor."
+    },
+    {
+      "assertion": "The FindClientByIdAsync method does NOT include a CancellationToken parameter (v7 target)",
+      "pass": true,
+      "rationale": "FindClientByIdAsync(string clientId) has no CancellationToken."
+    },
+    {
+      "assertion": "The custom store class is registered as the client store (AddClientStore<T>, or AddClientStoreCache<T>, which registers T itself)",
+      "pass": true,
+      "rationale": "AddClientStoreCache<MongoClientStore>() registers the store."
+    },
+    {
+      "assertion": "Registration calls AddInMemoryCaching() and AddClientStoreCache<T>() to wrap the custom store with caching",
+      "pass": false,
+      "rationale": "Never calls AddInMemoryCaching(); it uses AddDistributedMemoryCache instead, which isn't the required call."
+    },
+    {
+      "assertion": "ClientStoreExpiration is set to TimeSpan.FromMinutes(5) or equivalent 5-minute duration",
+      "pass": true,
+      "rationale": "ClientStoreExpiration = TimeSpan.FromMinutes(5)."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 5,
+  "score": 0.8
+}

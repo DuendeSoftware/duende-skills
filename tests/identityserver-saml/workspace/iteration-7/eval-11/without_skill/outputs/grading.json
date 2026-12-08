@@ -1,0 +1,24 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States SAML service provider extended properties are validated/stored/returned through ISamlServiceProviderAdmin",
+      "pass": false,
+      "rationale": "Doesn't mention ISamlServiceProviderAdmin; only speculates that properties may be dropped."
+    },
+    {
+      "assertion": "States they are not projected onto the runtime SamlServiceProvider returned by ISamlServiceProviderStore, so they can't be used as input to SAML protocol processing",
+      "pass": false,
+      "rationale": "Doesn't say they aren't projected onto the runtime SP, and even suggests reading ctx.ServiceProvider.Properties."
+    },
+    {
+      "assertion": "Suggests using another mechanism (e.g. your own store/lookup keyed by EntityId) for protocol-time data",
+      "pass": true,
+      "rationale": "Suggests keeping the metadata in your own table keyed by EntityId."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 3,
+  "score": 0.3333333333333333
+}

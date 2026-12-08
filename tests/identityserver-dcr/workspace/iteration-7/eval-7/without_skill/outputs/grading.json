@@ -1,0 +1,34 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Calls AddIdentityServerConfiguration() on the separate host's service collection (and does not invent a base-URL option such as IdentityServerBaseUrl, which doesn't exist)",
+      "pass": false,
+      "rationale": "Sets opt.IdentityServerBaseUrl, an option that does not exist in the Configuration API."
+    },
+    {
+      "assertion": "Sets up JWT bearer authentication pointing to the main IdentityServer as Authority",
+      "pass": true,
+      "rationale": "AddJwtBearer with Authority = \"https://identity.example.com\"."
+    },
+    {
+      "assertion": "Calls MapDynamicClientRegistration() with RequireAuthorization()",
+      "pass": true,
+      "rationale": "app.MapDynamicClientRegistration().RequireAuthorization(\"DCR\")."
+    },
+    {
+      "assertion": "Does NOT call AddIdentityServer() — this is a separate host, not an IdentityServer instance",
+      "pass": true,
+      "rationale": "The DCR host Program.cs does not call AddIdentityServer(); AddIdentityServer appears only in the separate IdentityServer host changes."
+    },
+    {
+      "assertion": "Mentions that the IClientConfigurationStore must be backed by the same database IdentityServer reads from",
+      "pass": true,
+      "rationale": "States both apps share the same client database via the EF configuration store."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 5,
+  "score": 0.8
+}

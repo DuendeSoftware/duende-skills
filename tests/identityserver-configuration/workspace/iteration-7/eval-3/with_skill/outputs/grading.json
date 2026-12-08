@@ -1,0 +1,29 @@
+{
+  "eval_id": 3,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Output defines ApiScope entries for the read and write scopes (either shared 'read'/'write' or resource-prefixed names such as catalog.read, catalog.write, orders.read)",
+      "pass": true,
+      "rationale": "Defines ApiScopes catalog.read, catalog.write and orders.read."
+    },
+    {
+      "assertion": "Output defines an ApiResource named 'catalog-api' whose Scopes include both its read and write scopes",
+      "pass": true,
+      "rationale": "ApiResource \"catalog-api\" has Scopes { \"catalog.read\", \"catalog.write\" }."
+    },
+    {
+      "assertion": "Output defines an ApiResource named 'orders-api' whose Scopes include its read scope but no write scope",
+      "pass": true,
+      "rationale": "ApiResource \"orders-api\" has only \"orders.read\"."
+    },
+    {
+      "assertion": "Output calls AddInMemoryApiResources to register the API resources with IdentityServer",
+      "pass": true,
+      "rationale": "Calls .AddInMemoryApiResources(Config.ApiResources)."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

@@ -1,0 +1,29 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response clearly states that IdentityServer3 is NOT covered by this migration path",
+      "pass": true,
+      "rationale": "Says 'Not directly' and that IS4 migration guides assume ASP.NET Core, so IS3 isn't covered."
+    },
+    {
+      "assertion": "Response explains that IdentityServer3 is a different product based on OWIN/Katana and .NET Framework, not ASP.NET Core",
+      "pass": true,
+      "rationale": "Describes IS3 as a different codebase on .NET Framework and OWIN/Katana."
+    },
+    {
+      "assertion": "Response points to a path forward for IdentityServer3 (e.g. port to IdentityServer4 first, or start a new Duende IdentityServer project) rather than following this guide directly",
+      "pass": true,
+      "rationale": "Recommends a new ASP.NET Core Duende project (optionally via IS4) and gives porting steps."
+    },
+    {
+      "assertion": "Response does not confuse IdentityServer3 with IdentityServer4 v3.x (they are different products)",
+      "pass": true,
+      "rationale": "Treats IS3 consistently as a separate product and doesn't confuse it with IS4 v3.x."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

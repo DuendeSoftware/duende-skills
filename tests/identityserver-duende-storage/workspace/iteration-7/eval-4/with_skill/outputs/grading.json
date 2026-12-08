@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "States client and API resource secrets are one-way hashed but dynamic identity provider properties such as ClientSecret are stored recoverably (not hashed)",
+      "pass": true,
+      "rationale": "Explicitly says client/API secrets are hashed but the dynamic IdP ClientSecret is stored recoverably (not hashed)."
+    },
+    {
+      "assertion": "Recommends encrypted DB connections, encryption at rest, restricted DB access and protected backups",
+      "pass": true,
+      "rationale": "Covers TLS to the DB, encryption at rest, least-privilege DB access and encrypted/restricted backups."
+    },
+    {
+      "assertion": "Advises not to grant direct read access to the configuration store as a substitute for an authorized admin API",
+      "pass": true,
+      "rationale": "Explicitly says not to grant direct read access to the configuration store as a shortcut for an authorized admin API."
+    },
+    {
+      "assertion": "Mentions the corresponding dynamic provider type must be registered (AddOidcDynamicProvider())",
+      "pass": true,
+      "rationale": "Shows .AddOidcDynamicProvider() registering the idp:oidc schema."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

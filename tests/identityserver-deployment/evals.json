@@ -30,7 +30,7 @@
         "Output includes .SetApplicationName() with a consistent explicit name across all instances",
         "Output mentions that the signing key store must also be shared (e.g., EF operational store instead of default file-system) for multi-instance deployments",
         "Output does NOT recommend using the default ephemeral or file-system-based Data Protection keys for multi-instance",
-        "Output references the general data protection documentation or mentions this is a cross-cutting concern for all Duende SDKs"
+        "Output treats Data Protection as an ASP.NET Core-level concern (shared key ring and application name across all instances/apps using it), not something specific to IdentityServer configuration"
       ]
     },
     {
@@ -44,7 +44,7 @@
       "assertions": [
         "Output registers health checks using builder.Services.AddHealthChecks()",
         "Output adds AddDbContextCheck<ConfigurationDbContext> and AddDbContextCheck<PersistedGrantDbContext> tagged with a 'ready' tag",
-        "Output maps /health/live with a Predicate that runs no checks (_ => false) so the liveness probe only confirms IdentityServer middleware is running",
+        "Output maps /health/live so it runs no dependency checks (e.g. Predicate = _ => false, or only a trivial always-healthy self check), so the liveness probe only confirms the process/IdentityServer is running",
         "Output maps /health/ready with a Predicate filtering on the 'ready' tag",
         "Output does NOT rely on custom IHealthCheck classes that invoke the discovery/JWKS endpoint handlers via IEnumerable<Hosting.Endpoint>"
       ]
@@ -153,6 +153,50 @@
         "Recommends sharing ASP.NET Core Data Protection keys and setting the same explicit application name",
         "Mentions synchronized clocks across regions",
         "Suggests active-passive/regional failover with defined RPO/RTO if synchronous consistency across regions is not achievable"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "We use Duende Storage and want a GitHub Actions pipeline that migrates the database before deploying a new IdentityServer version. How should we structure it and what gates the deploy?",
+      "expected_output": "Stop, backup, migrate, verify with exit codes, deploy.",
+      "assertions": [
+        "Says not to migrate at application startup; run migration as a separate pipeline step with schema-change rights",
+        "Orders stages: stop all instances and background workers, back up, migrate and verify, then deploy",
+        "Uses `duende storage migrate` (optionally --dry-run first) and `duende storage verify`",
+        "Explains exit codes: verify returns 2 when a migration is pending, 1 on other failure, 0 when current; fail the pipeline on non-zero",
+        "Mentions concurrency group with cancel-in-progress false so two runs can't migrate at once"
+      ],
+      "sub_documents": [
+        "database-migrations.md"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Our compliance team wants FIPS 140-3 and asks if IdentityServer has a FIPS mode and whether we must stop using RS256. What do we tell them?",
+      "expected_output": "No FIPS mode; OS module; RS256 is fine with >=2048-bit keys.",
+      "assertions": [
+        "States IdentityServer has no FIPS mode/toggle and is not a validated cryptographic module; it relies on .NET and the OS module (CNG, OpenSSL, Apple)",
+        "Says the customer must run on an OS with a FIPS 140-3 validated module with FIPS mode enabled and verify on the CMVP list",
+        "States RS*, PS* (RSA >= 2048 bits) and ES* algorithms are approved under FIPS 186-5, so RS256 need not be avoided",
+        "Mentions KeyManagement.RsaKeySize (e.g. 3072) to raise the automatic key size"
+      ],
+      "sub_documents": [
+        "fips-and-post-quantum.md"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Can IdentityServer sign tokens with ML-DSA for post-quantum readiness, and what do we need to do?",
+      "expected_output": "No built-in; static credentials, JWKS customization, per-API algorithms.",
+      "assertions": [
+        "States there is no built-in post-quantum signing in IdentityServer 8.1 but ML-DSA is possible through extensibility",
+        "Recommends enabling hybrid post-quantum TLS (e.g. X25519MLKEM768) first",
+        "Notes automatic key management only supports RS/PS/ES so ML-DSA keys must be static signing credentials",
+        "Notes JWKS needs AKP key support (override CreateJwkDocumentAsync) and ID token hash claims (at_hash) don't work, so keep ID tokens on a classical algorithm via AllowedIdentityTokenSigningAlgorithms",
+        "Uses ApiResource.AllowedAccessTokenSigningAlgorithms per API and warns about larger tokens and macOS being unsupported"
+      ],
+      "sub_documents": [
+        "fips-and-post-quantum.md"
       ]
     }
   ]

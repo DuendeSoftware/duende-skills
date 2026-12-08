@@ -1,0 +1,29 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States Duende Storage does not replace the Entity Framework Core provider, which remains fully supported",
+      "pass": true,
+      "rationale": "Says EF Core stores are still supported and the new option is an alternative, not a replacement."
+    },
+    {
+      "assertion": "States that no action is required if the application already uses EF Core and is satisfied",
+      "pass": true,
+      "rationale": "Recommends 'If your EF Core setup works, stay on it'."
+    },
+    {
+      "assertion": "Lists reasons to adopt Duende Storage (admin APIs, schema-validated custom properties, optimistic concurrency, storage pools for Spaces, shared model across Duende products)",
+      "pass": false,
+      "rationale": "Mentions only admin APIs, extensibility and schema features vaguely; no optimistic concurrency, Spaces storage pools or shared model."
+    },
+    {
+      "assertion": "States there is no automated or in-place migration; the schemas and persistence models differ",
+      "pass": false,
+      "rationale": "Talks about planning a data migration but never says there is no automated or in-place migration or that the schemas differ."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 4,
+  "score": 0.5
+}

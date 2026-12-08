@@ -1,0 +1,34 @@
+{
+  "eval_id": 3,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Configures both AddJwtBearer and AddOAuth2Introspection handlers",
+      "pass": true,
+      "rationale": "Registers both AddJwtBearer and AddOAuth2Introspection."
+    },
+    {
+      "assertion": "Routes reference tokens (no dot in the token) to the introspection handler via ForwardDefaultSelector, using Selector.ForwardReferenceToken or an equivalent hand-written selector",
+      "pass": true,
+      "rationale": "Hand-written selector returns \"introspection\" when the token has no dot."
+    },
+    {
+      "assertion": "The scheme name passed to ForwardReferenceToken matches the scheme name used in AddOAuth2Introspection",
+      "pass": true,
+      "rationale": "The selector returns \"introspection\", which matches the AddOAuth2Introspection scheme name."
+    },
+    {
+      "assertion": "Sets ValidTypes to include 'at+jwt' on the JWT bearer handler",
+      "pass": true,
+      "rationale": "ValidTypes = new[] { \"at+jwt\" }."
+    },
+    {
+      "assertion": "Adds a JWT bearer handler package (Microsoft.AspNetCore.Authentication.JwtBearer, or Duende.AspNetCore.Authentication.JwtBearer) alongside the introspection handler",
+      "pass": true,
+      "rationale": "Adds Microsoft.AspNetCore.Authentication.JwtBearer and the introspection package."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

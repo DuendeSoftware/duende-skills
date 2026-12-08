@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Warns against using in-memory stores in production",
+      "pass": true,
+      "rationale": "Says AddInMemorySamlServiceProviders is for development only and gives production alternatives."
+    },
+    {
+      "assertion": "Implements ISamlServiceProviderStore with FindByEntityIdAsync(string entityId, CancellationToken ct)",
+      "pass": true,
+      "rationale": "DbSamlServiceProviderStore implements FindByEntityIdAsync(string entityId, CancellationToken ct)."
+    },
+    {
+      "assertion": "Implements GetAllSamlServiceProvidersAsync returning IAsyncEnumerable<SamlServiceProvider>",
+      "pass": true,
+      "rationale": "Implements async IAsyncEnumerable<SamlServiceProvider> GetAllSamlServiceProvidersAsync with [EnumeratorCancellation]."
+    },
+    {
+      "assertion": "Uses AddSamlServiceProviderStore<T>() for registration",
+      "pass": true,
+      "rationale": "Names .AddSamlServiceProviderStore<T>() as the registration for a store without caching."
+    },
+    {
+      "assertion": "Shows AddSamlServiceProviderStoreCache<T>() for adding HybridCache layer",
+      "pass": true,
+      "rationale": "Registers .AddSamlServiceProviderStoreCache<DbSamlServiceProviderStore>() as the HybridCache-backed store."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States that EF migrations are required even if not using SAML",
+      "pass": true,
+      "rationale": "Says migrations are still needed whether or not you use SAML."
+    },
+    {
+      "assertion": "Shows the dotnet ef migrations add command(s) to create the v8 migration (any migration name) for the IdentityServer DbContexts",
+      "pass": true,
+      "rationale": "dotnet ef migrations add for both contexts."
+    },
+    {
+      "assertion": "Mentions that v8 adds SAML-related tables to the schema",
+      "pass": true,
+      "rationale": "Mentions the SAML service-provider tables added in v8."
+    },
+    {
+      "assertion": "Includes dotnet ef database update or equivalent to apply the migration",
+      "pass": true,
+      "rationale": "dotnet ef database update for both contexts."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

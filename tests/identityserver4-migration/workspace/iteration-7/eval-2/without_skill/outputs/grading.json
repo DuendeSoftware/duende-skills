@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Output uses WebApplication.CreateBuilder (minimal hosting) instead of the Startup class pattern",
+      "pass": true,
+      "rationale": "Single Program.cs with WebApplication.CreateBuilder."
+    },
+    {
+      "assertion": "Output calls builder.Services.AddIdentityServer() with Duende namespace instead of IdentityServer4",
+      "pass": true,
+      "rationale": "builder.Services.AddIdentityServer with Duende namespace usings."
+    },
+    {
+      "assertion": "Output calls AddEntityFrameworkConfigurationStore and AddEntityFrameworkOperationalStore (the non-obsolete v8.1 names; the legacy AddConfigurationStore/AddOperationalStore names are acceptable only if flagged obsolete) with UseSqlServer and MigrationsAssembly configuration",
+      "pass": false,
+      "rationale": "Uses legacy AddConfigurationStore/AddOperationalStore without flagging them obsolete."
+    },
+    {
+      "assertion": "Output includes UseIdentityServer() in the middleware pipeline after UseRouting() and before UseAuthorization()",
+      "pass": true,
+      "rationale": "UseRouting -> UseIdentityServer -> UseAuthorization order is present."
+    },
+    {
+      "assertion": "Output removes AddDeveloperSigningCredential() or replaces it with Duende key management",
+      "pass": true,
+      "rationale": "Removes AddDeveloperSigningCredential with a comment that automatic key management replaces it."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 5,
+  "score": 0.8
+}

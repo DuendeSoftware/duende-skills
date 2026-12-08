@@ -1,0 +1,317 @@
+{
+  "metadata": {
+    "skill_name": "identityserver-token-security",
+    "iteration": 7,
+    "model": "claude-opus-5.5",
+    "date": "2026-12-08"
+  },
+  "summary": {
+    "with_skill": {
+      "total_assertions": 65,
+      "passed": 65,
+      "failed": 0,
+      "pass_rate": 1
+    },
+    "without_skill": {
+      "total_assertions": 65,
+      "passed": 39,
+      "failed": 26,
+      "pass_rate": 0.6
+    },
+    "delta": {
+      "assertions_improved": 26,
+      "delta_pass_rate": 0.4
+    }
+  },
+  "evals": [
+    {
+      "eval_id": 1,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "pass_rate": 0.8
+      },
+      "delta": 0.19999999999999996,
+      "without_skill_failures": [
+        "Mentions that DPoP requires Standard, Advanced or Custom Edition (Enterprise legacy) and version >= 6.3"
+      ]
+    },
+    {
+      "eval_id": 10,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 2,
+        "failed": 3,
+        "total": 5,
+        "pass_rate": 0.4
+      },
+      "delta": 0.6,
+      "without_skill_failures": [
+        "Calls ConfigureDPoPTokensForScheme(\"token\", options => ...) on IServiceCollection with ProofTokenExpirationMode = DPoPProofExpirationMode.Nonce (or Both)",
+        "Restricts ProofTokenValidationParameters.ValidAlgorithms to ES256 (SecurityAlgorithms.EcdsaSha256)",
+        "Registers AddKeyedHybridCache(ServiceProviderKeys.ProofTokenReplayHybridCache) for replay detection and a distributed cache (e.g. Redis) for multi-instance so replays are detected across instances"
+      ]
+    },
+    {
+      "eval_id": 11,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 2,
+        "failed": 3,
+        "total": 5,
+        "pass_rate": 0.4
+      },
+      "delta": 0.6,
+      "without_skill_failures": [
+        "Configures AddJwtRequestUriHttpClient with a short timeout and MaxResponseContentBufferSize and a primary handler that validates the IP at connection time (e.g. idunno.Security.Ssrf SsrfSocketsHttpHandlerFactory)",
+        "Warns that a DelegatingHandler that only validates the URL is insufficient (localhost host names, redirects, DNS rebinding)",
+        "Advises not adding retries to that HTTP client and restricting outbound traffic/protecting cloud metadata endpoints"
+      ]
+    },
+    {
+      "eval_id": 12,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 1,
+        "failed": 4,
+        "total": 5,
+        "pass_rate": 0.2
+      },
+      "delta": 0.8,
+      "without_skill_failures": [
+        "Tells clients to use the authorization server's issuer identifier (from discovery) as the only aud value, not the token endpoint URL, including for PAR requests",
+        "Sets IdentityServerOptions.StrictClientAssertionAudienceValidation = true on the v8 host (Preview.StrictClientAssertionAudienceValidation in v7)",
+        "Explains that with the option off (default) legacy audiences such as the token endpoint URL are still accepted, unless the assertion sets typ client-authentication+jwt, in which case strict validation applies to it",
+        "Notes strict mode requires the typ header and accepts a single-element aud array in v8, while FAPI 2.0 expects a string aud"
+      ]
+    },
+    {
+      "eval_id": 13,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 4,
+        "total": 4,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "Sets IdentityServerOptions.MaxPrivateKeyJwtLifetime = 60 (seconds) and Client.MaxPrivateKeyJwtLifetime = 300 on the legacy client",
+        "States this is available in IdentityServer 8.1 and the default is null (no limit)",
+        "Explains an assertion whose exp is further in the future than the limit is rejected with invalid_client and that a per-client value can be tighter or looser than the global value",
+        "Mentions values <= 0 are invalid and that the global limit also applies to API resource assertions at the introspection endpoint"
+      ]
+    },
+    {
+      "eval_id": 14,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 1,
+        "failed": 4,
+        "total": 5,
+        "pass_rate": 0.2
+      },
+      "delta": 0.8,
+      "without_skill_failures": [
+        "States IdentityServer 8.1 has no built-in post-quantum signing algorithms but ML-DSA signing is possible through extensibility points",
+        "Explains automatic key management only supports RSA and ECDSA so ML-DSA keys must be loaded as static signing credentials and rotated manually",
+        "Mentions the JWKS endpoint must be customized to publish AKP keys and ID tokens should stay on a classical algorithm (at_hash issue), using AllowedIdentityTokenSigningAlgorithms",
+        "Mentions using ApiResource.AllowedAccessTokenSigningAlgorithms to roll out one API at a time and large token size (~4,800 chars) affecting cookies, headers, and IdTokenHint/LoginHintToken limits"
+      ]
+    },
+    {
+      "eval_id": 2,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "pass_rate": 0.75
+      },
+      "delta": 0.25,
+      "without_skill_failures": [
+        "Registers the keyed HybridCache for DPoP replay detection and mentions a distributed cache (e.g. Redis) as L2 for multi-instance deployments"
+      ]
+    },
+    {
+      "eval_id": 3,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "delta": 0,
+      "without_skill_failures": []
+    },
+    {
+      "eval_id": 4,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "pass_rate": 0.8
+      },
+      "delta": 0.19999999999999996,
+      "without_skill_failures": [
+        "Mentions PAR is available in current editions (Lite and up) and requires IdentityServer 7.0 or later"
+      ]
+    },
+    {
+      "eval_id": 5,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "delta": 0,
+      "without_skill_failures": []
+    },
+    {
+      "eval_id": 6,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 3,
+        "failed": 2,
+        "total": 5,
+        "pass_rate": 0.6
+      },
+      "delta": 0.4,
+      "without_skill_failures": [
+        "Sets DPoP.SupportedDPoPSigningAlgorithms with PS256/PS384/PS512 and ES256/ES384/ES512 algorithms",
+        "Sets JwtValidationClockSkew to TimeSpan.FromSeconds(10) as required by FAPI 2.0"
+      ]
+    },
+    {
+      "eval_id": 7,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "delta": 0,
+      "without_skill_failures": []
+    },
+    {
+      "eval_id": 8,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "pass_rate": 0.75
+      },
+      "delta": 0.25,
+      "without_skill_failures": [
+        "Warns that the DPoPJsonWebKey is a critical secret — losing it makes bound tokens unusable, leaking it nullifies DPoP security"
+      ]
+    },
+    {
+      "eval_id": 9,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 3,
+        "failed": 2,
+        "total": 5,
+        "pass_rate": 0.6
+      },
+      "delta": 0.4,
+      "without_skill_failures": [
+        "Sets Kestrel ClientCertificateMode.NoCertificate because the reverse proxy terminates TLS",
+        "Uses AllowedCertificateTypes = CertificateTypes.Chained for production PKI certificates"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "eval_id": 7,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Identifies Data Protection key ring as the root cause — each instance generates its own keys",
+      "pass": true,
+      "rationale": "Explains each instance has its own Data Protection key ring so cookies from A can't be decrypted on B."
+    },
+    {
+      "assertion": "Recommends configuring a shared key store (e.g., PersistKeysToDbContext, PersistKeysToAzureBlobStorage, or Redis)",
+      "pass": true,
+      "rationale": "Recommends PersistKeysToDbContext, with Azure Blob and Redis alternatives."
+    },
+    {
+      "assertion": "Recommends server-side sessions with a shared store (AddEntityFrameworkServerSideSessions) instead of in-memory sessions",
+      "pass": true,
+      "rationale": "Recommends AddEntityFrameworkServerSideSessions instead of in-memory AddServerSideSessions."
+    },
+    {
+      "assertion": "Shows code for AddDataProtection() with a persistent key store",
+      "pass": true,
+      "rationale": "Shows AddDataProtection().SetApplicationName(...).PersistKeysToDbContext<...>() code."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

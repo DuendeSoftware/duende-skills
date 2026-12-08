@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "A class extending DefaultProfileService or implementing IProfileService is defined",
+      "pass": true,
+      "rationale": "DatabaseProfileService implements IProfileService."
+    },
+    {
+      "assertion": "The GetProfileDataAsync method uses context.AddRequestedClaims() rather than directly adding all claims to IssuedClaims",
+      "pass": true,
+      "rationale": "Uses context.AddRequestedClaims(user.Claims)."
+    },
+    {
+      "assertion": "The implementation checks for token exchange authentication method and forwards the JwtClaimTypes.Actor claim when present",
+      "pass": false,
+      "rationale": "Forwards the Actor claim unconditionally whenever present; it does not check the token exchange authentication method."
+    },
+    {
+      "assertion": "The profile service is registered via AddProfileService<T>() on the IdentityServer builder",
+      "pass": true,
+      "rationale": "Registered with .AddProfileService<DatabaseProfileService>()."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 8,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Creates a StorageInstanceId (e.g. StorageInstanceId.Create(\"user-management\"))",
+      "pass": false,
+      "rationale": "No StorageInstanceId."
+    },
+    {
+      "assertion": "Registers the second database with AddStorage(storageInstanceId, storage => storage.AddPostgreSql(...))",
+      "pass": false,
+      "rationale": "Uses AddPostgreSqlStore(...) instead of a named AddStorage instance."
+    },
+    {
+      "assertion": "Maps User Management to it with AddUserManagement(storageInstanceId, ...)",
+      "pass": false,
+      "rationale": "Calls AddUserManagement() with no instance id."
+    },
+    {
+      "assertion": "Migrates the named instance explicitly using IStorageInstanceSchemaFactory.GetStorageInstanceSchema(storageInstanceId, ct).MigrateAsync",
+      "pass": false,
+      "rationale": "Suggests dotnet ef migrations script; no IStorageInstanceSchemaFactory."
+    },
+    {
+      "assertion": "Does NOT call AddStorage twice for the default instance (selecting a second provider for the same instance throws InvalidOperationException)",
+      "pass": true,
+      "rationale": "Calls AddStorage only once for the default instance."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 5,
+  "score": 0.2
+}

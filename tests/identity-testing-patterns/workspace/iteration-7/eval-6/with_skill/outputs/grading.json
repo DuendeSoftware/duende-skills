@@ -1,0 +1,34 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses JsonWebTokenHandler.ReadJsonWebToken (or JwtSecurityTokenHandler) to parse the access token string",
+      "pass": true,
+      "rationale": "`new JsonWebTokenHandler().ReadJsonWebToken(tokenResponse.AccessToken)`."
+    },
+    {
+      "assertion": "Asserts the client_id claim matches the test client's ID",
+      "pass": true,
+      "rationale": "`Assert.Equal(\"test.service\", jwt.GetClaim(JwtClaimTypes.ClientId).Value)`."
+    },
+    {
+      "assertion": "Asserts the scope claim contains the expected scope value",
+      "pass": true,
+      "rationale": "Collects scope claims (splitting space-separated values) and `Assert.Contains(\"api1\", scopes)`."
+    },
+    {
+      "assertion": "Asserts the issuer (iss) claim matches the expected authority URL",
+      "pass": true,
+      "rationale": "`Assert.Equal(expectedIssuer, jwt.Issuer)` with the issuer taken from the test server base address."
+    },
+    {
+      "assertion": "Does NOT make a network call to validate the token — parses it locally",
+      "pass": true,
+      "rationale": "Main test parses locally; the optional signature check fetches JWKS from the in-memory TestServer, not over the network."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

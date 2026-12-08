@@ -1,0 +1,29 @@
+{
+  "eval_id": 12,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Output calls AddClientCredentialsTokenManagement() to register the token management services",
+      "pass": true,
+      "rationale": "Calls AddClientCredentialsTokenManagement()."
+    },
+    {
+      "assertion": "Output calls .AddClient() with at least TokenEndpoint, ClientId, and Scope configured",
+      "pass": true,
+      "rationale": "AddClient sets TokenEndpoint, ClientId and Scope (and the secret)."
+    },
+    {
+      "assertion": "Output registers an HTTP client with AddClientCredentialsHttpClient or AddClientCredentialsTokenHandler",
+      "pass": true,
+      "rationale": "Uses AddClientCredentialsHttpClient(\"api\", ...)."
+    },
+    {
+      "assertion": "Output does NOT require any sub-documents to answer correctly (core SKILL.md is sufficient)",
+      "pass": true,
+      "rationale": "The answer is self-contained minimal registration code with no sub-documents needed."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

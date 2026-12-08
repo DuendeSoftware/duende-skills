@@ -32,7 +32,7 @@
         "Response describes the authorize endpoint redirect including the code_challenge and code_challenge_method=S256 parameters",
         "Response explains that the authorization code returned in the callback is exchanged at the token endpoint along with the original code_verifier",
         "Response explains that PKCE prevents authorization code interception attacks because an attacker who intercepts the code cannot produce the matching code_verifier",
-        "Response mentions that Duende IdentityServer requires PKCE by default (RequirePkce = true) and ASP.NET Core's OIDC handler sends PKCE automatically since .NET 7"
+        "Response mentions that Duende IdentityServer requires PKCE by default (RequirePkce = true) and that ASP.NET Core's OIDC handler sends PKCE automatically (UsePkce defaults to true)"
       ]
     },
     {
@@ -98,7 +98,7 @@
         "Response includes verifying the client ID in the request exactly matches the server registration",
         "Response includes checking the client secret for encoding issues (e.g., Sha256 hash vs plaintext mismatch)",
         "Response includes verifying that the requested scopes are registered in AllowedScopes on the client and the grant type is in AllowedGrantTypes",
-        "Response covers checking redirect URI for exact string match including scheme, host, port, path, and trailing slash"
+        "Response covers redirect URI exact string match against the registration (scheme, host, port, path, trailing slash; no wildcard/partial matching), ideally noting it is a different failure class than invalid_client"
       ]
     },
     {

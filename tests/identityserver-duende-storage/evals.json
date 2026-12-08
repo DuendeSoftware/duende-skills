@@ -4,14 +4,14 @@
     {
       "id": 1,
       "prompt": "I want to store IdentityServer clients, resources, grants and sessions in a SQL database using Duende Storage with SQLite for local dev. Show me the packages and Program.cs.",
-      "expected_output": "Install Duende.Storage.Sqlite with --prerelease, AddStorage(storage => storage.AddSqlite(...)), AddConfigurationStorage(), AddOperationalStorage(), AddServerSideSessions separately, MigrateAsync in development; mention preview status.",
+      "expected_output": "Install Duende.Storage.Sqlite, AddStorage(storage => storage.AddSqlite(...)), AddConfigurationStorage(), AddOperationalStorage(), AddServerSideSessions separately, MigrateAsync in development.",
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj",
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "Adds Duende.Storage.Sqlite (and Duende.IdentityServer) packages with --prerelease and notes Duende Storage is a preview",
+        "Adds Duende.Storage.Sqlite (and Duende.IdentityServer) packages without needing --prerelease (Duende Storage is part of IdentityServer 8.1)",
         "Calls AddStorage(storage => storage.AddSqlite(...)) with a connection string on the IdentityServer builder",
         "Calls both AddConfigurationStorage() and AddOperationalStorage() (AddStorage alone does not store IdentityServer data)",
         "Runs IStorageInstanceSchema.MigrateAsync (development) and does not hide a missing connection string",
@@ -21,7 +21,7 @@
     {
       "id": 2,
       "prompt": "Is Duende Storage replacing Entity Framework Core in IdentityServer? Our app already uses AddConfigurationStore/AddOperationalStore and works fine. Should we migrate?",
-      "expected_output": "No: Duende Storage is an opt-in preview alternative; EF Core remains fully supported; migrating is optional and there is no automated in-place migration.",
+      "expected_output": "No: Duende Storage is an opt-in alternative; EF Core remains fully supported; migrating is optional and there is no automated in-place migration.",
       "files": [
         "files/begin-state/Program.cs"
       ],
@@ -40,7 +40,7 @@
         "files/begin-state/Program.cs"
       ],
       "assertions": [
-        "Uses IApiScopeAdmin.CreateAsync with ApiScopeConfiguration before creating the resource/client that references it",
+        "Uses IApiScopeAdmin.CreateAsync with CreateApiScope before creating the resource/client that references it",
         "Uses IApiResourceAdmin and IClientAdmin.CreateAsync with CreateClient and CreateClientSecret { PlaintextValue = ... }",
         "Checks SaveResult.IsSuccess and GetResult.Found",
         "Updates via GetAsync then UpdateAsync(id, item, current.Version, ct) to get optimistic concurrency",
@@ -55,7 +55,7 @@
         "files/begin-state/Program.cs"
       ],
       "assertions": [
-        "States client and API resource secrets are one-way hashed but dynamic identity provider properties such as ClientSecret are stored without hashing or Duende Storage field-level encryption",
+        "States client and API resource secrets are one-way hashed but dynamic identity provider properties such as ClientSecret are stored recoverably (not hashed)",
         "Recommends encrypted DB connections, encryption at rest, restricted DB access and protected backups",
         "Advises not to grant direct read access to the configuration store as a substitute for an authorized admin API",
         "Mentions the corresponding dynamic provider type must be registered (AddOidcDynamicProvider())"
@@ -123,15 +123,57 @@
     {
       "id": 9,
       "prompt": "How do I apply the Duende Storage schema in CI/CD against PostgreSQL and Oracle without giving the app DDL rights?",
-      "expected_output": "Duende CLI storage migrate with --dry-run for PostgreSQL; Oracle not supported by CLI -> BuildMigrationScript.",
+      "expected_output": "Duende CLI storage migrate with --dry-run for PostgreSQL; Oracle is also supported by the CLI (--provider oracle --schema); BuildMigrationScript is the no-CLI option; migrate as a separate deployment step, not at startup.",
       "files": [
         "files/begin-state/Program.cs"
       ],
       "assertions": [
-        "Installs Duende.Cli (preview) and runs duende storage migrate --provider postgresql, using --dry-run to generate SQL for review",
-        "Passes the connection string via DUENDE_STORAGE_CONNECTION_STRING",
-        "States the preview CLI does not support Oracle and recommends IStorageInstanceSchema.BuildMigrationScript for DBA review",
-        "Mentions running one migration process at a time and running the CLI once per storage instance's connection string"
+        "Installs Duende.Cli (dotnet tool install --global Duende.Cli, .NET 10 runtime) and runs duende storage migrate --provider postgresql, using --dry-run to generate SQL for review",
+        "Passes the connection string via DUENDE_STORAGE_CONNECTION_STRING rather than --connection-string",
+        "States the CLI supports Oracle (--provider oracle, with --schema for the owning schema) and mentions IStorageInstanceSchema.BuildMigrationScript for DBA review when the CLI cannot be used",
+        "Says not to call MigrateAsync at application startup in shared environments (concurrent migrations unsafe); run once as a deployment step and suggests duende storage verify (exit code 2 = migration pending)",
+        "Mentions running the CLI once per storage instance's connection string"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "I need to list clients whose custom 'region' attribute is 'emea' and that are enabled, sorted by region, and walk through all pages in a background job. How?",
+      "expected_output": "SearchExpression filter via FilterBy<ClientFilter>, SortBy.Attribute, cursor paging with ContinuationTokenDataRange/HasNextResults.",
+      "files": [
+        "files/begin-state/Program.cs"
+      ],
+      "assertions": [
+        "Uses a SCIM-style filter expression such as SearchExpression.Create(\"region eq \\\"emea\\\" and enabled eq true\") because the typed ClientFilter has no extended attribute properties",
+        "Sorts by the attribute with SortBy.Attribute(...) on a queryable, single-valued attribute (set via an object initializer on QueryRequest, not QueryRequest.Create)",
+        "Pages with a continuation token: starts with ContinuationTokenDataRange.Beginning(), follows page.ResultsToken via DataRange.FromContinuationToken until HasNextResults is false",
+        "Notes the attribute must be IsQueryable and keeps the same filter for the whole traversal; results are in page.Results"
+      ],
+      "sub_documents": []
+    },
+    {
+      "id": 11,
+      "prompt": "We are using EF Core stores and call IClientAdmin from an admin tool; we get NotSupportedException. Also how do I rotate a client secret and update an API scope with the admin API?",
+      "expected_output": "Admin APIs require AddStorage + AddConfigurationStorage; CreateSecretAsync/DeleteSecretAsync for rotation; ToUpdate() + version.",
+      "files": [
+        "files/begin-state/Program.cs"
+      ],
+      "assertions": [
+        "Explains IClientAdmin and the other admin interfaces only work when configuration is stored with Duende Storage: call AddStorage(...) and AddConfigurationStorage()",
+        "Rotates a client secret by CreateSecretAsync with a CreateClientSecret (PlaintextValue) and then DeleteSecretAsync for the old SecretId, because UpdateAsync cannot update secrets",
+        "Updates an entity by calling ToUpdate() on the item from GetAsync and passing the update model with current.Version to UpdateAsync, handling version_conflict"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Our SQLite in-memory integration tests fail with 'Table __schema_info is missing' when we use Data Source=:memory:. How do we set up Duende Storage for tests?",
+      "expected_output": "Use AddSqliteInMemory(), migrate per provider; SQLite only for tests.",
+      "files": [
+        "files/begin-state/Program.cs"
+      ],
+      "assertions": [
+        "Explains Data Source=:memory: is unsupported because every connection is a separate empty database",
+        "Recommends AddSqliteInMemory() (optionally AddSqliteInMemory(\"name\")), building a new ServiceProvider per test and calling IStorageInstanceSchema.MigrateAsync before using stores",
+        "States SQLite is for automated tests and local development only and production should use SQL Server, PostgreSQL or Oracle"
       ]
     }
   ]

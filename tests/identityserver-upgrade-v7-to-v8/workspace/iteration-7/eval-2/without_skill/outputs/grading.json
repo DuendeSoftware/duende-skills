@@ -1,0 +1,29 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Replaces ICache<T> with HybridCache from Microsoft.Extensions.Caching.Hybrid",
+      "pass": false,
+      "rationale": "Mentions HybridCache but then shows implementing a v8 ICache<Client> and registering it as a singleton, so ICache<T> isn't replaced."
+    },
+    {
+      "assertion": "Uses [FromKeyedServices(\"ConfigurationStoreCache\")] or ServiceProviderKeys.ConfigurationStoreCache for keyed injection",
+      "pass": false,
+      "rationale": "No keyed injection with ConfigurationStoreCache."
+    },
+    {
+      "assertion": "Uses GetOrCreateAsync (not GetOrAddAsync) for the cache retrieval pattern",
+      "pass": false,
+      "rationale": "Keeps GetOrAddAsync and never uses GetOrCreateAsync."
+    },
+    {
+      "assertion": "Mentions that CachingOptions.CacheLockTimeout is obsolete",
+      "pass": false,
+      "rationale": "Doesn't mention CacheLockTimeout."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 4,
+  "score": 0
+}

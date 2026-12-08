@@ -1,0 +1,29 @@
+{
+  "eval_id": 9,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that HttpContext is not available in Blazor Server circuits after the initial HTTP request",
+      "pass": true,
+      "rationale": "Explains the circuit is SignalR and HttpContext exists only for the first request."
+    },
+    {
+      "assertion": "Calls AddBlazorServerAccessTokenManagement<T>() with a custom IUserTokenStore implementation",
+      "pass": true,
+      "rationale": ".AddBlazorServerAccessTokenManagement<ServerSideTokenStore>()."
+    },
+    {
+      "assertion": "The custom IUserTokenStore implements GetTokenAsync, StoreTokenAsync, and ClearTokenAsync methods",
+      "pass": true,
+      "rationale": "ServerSideTokenStore implements GetTokenAsync, StoreTokenAsync and ClearTokenAsync with DB code."
+    },
+    {
+      "assertion": "Shows capturing tokens during the OnTokenValidated OIDC event to persist them to the custom store",
+      "pass": true,
+      "rationale": "OnTokenValidated stores TokenEndpointResponse tokens through IUserTokenStore.StoreTokenAsync."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

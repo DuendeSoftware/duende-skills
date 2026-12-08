@@ -118,7 +118,7 @@
         "files/begin-state/BffHost.csproj"
       ],
       "assertions": [
-        "Shows AddUserAccessTokenHttpClient for the named HttpClient pattern with automatic token attachment",
+        "Shows a named HttpClient with automatic user-token attachment, via AddUserAccessTokenHttpClient or AddHttpClient(...).AddUserAccessTokenHandler()",
         "Shows GetUserAccessTokenAsync for the manual pattern",
         "Both API endpoints use .AsBffApiEndpoint() for CSRF protection",
         "Does NOT return the raw access token to the browser (no Results.Json with the token value)",
@@ -148,9 +148,9 @@
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "Program.cs contains 'AddReverseProxy()' with '.AddBffExtensions()'",
-        "Program.cs contains 'LoadFromMemory' with RouteConfig and ClusterConfig",
-        "Program.cs contains '.WithAccessToken(TokenType.User)' on the RouteConfig (YARP uses TokenType, not RequiredTokenType)",
+        "Program.cs registers YARP with BFF extensions, either 'AddReverseProxy().AddBffExtensions()' or the BFF 4.x 'AddBff().AddYarpConfig(...)'",
+        "Routes and clusters are defined in code (RouteConfig and ClusterConfig passed to 'LoadFromMemory' or to 'AddYarpConfig'), not appsettings.json",
+        "The RouteConfig calls '.WithAccessToken(RequiredTokenType.User)' (or the older TokenType.User) to attach the user's access token",
         "Program.cs contains '.WithAntiforgeryCheck()' on the RouteConfig",
         "Program.cs contains 'MapReverseProxy' with a pipeline that calls 'UseAntiforgeryCheck()'"
       ]
@@ -165,10 +165,13 @@
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "Server-side code contains '.AddBffBlazorClient()' in the service configuration",
-        "Client-side code contains 'AddBffBlazorClient' with polling interval set to 30 seconds (TimeSpan.FromSeconds(30))",
+        "Server-side code registers BFF Blazor support ('.AddBlazorServer()' on the AddBff() builder per the docs, or '.AddBffBlazorClient()' if the response explains it), with AddBffBlazorClient used on the WASM client",
+        "Client-side code calls 'AddBffBlazorClient' and sets the polling interval to 30 seconds (e.g. WebAssemblyStateProviderPollingInterval = 30000 ms, or TimeSpan.FromSeconds(30) where the option is a TimeSpan)",
         "Client-side code contains 'AddLocalApiHttpClient<WeatherClient>()'",
         "Server-side code contains 'AddBff()' with '.ConfigureOpenIdConnect'"
+      ],
+      "sub_documents": [
+        "blazor.md"
       ]
     },
     {
@@ -186,6 +189,9 @@
         "Each frontend has its own ConfigureOpenIdConnect with distinct client configuration",
         "Each frontend has AddRemoteApi or equivalent remote API proxying configuration",
         "Uses AddBff() as the base builder"
+      ],
+      "sub_documents": [
+        "multi-frontend.md"
       ]
     },
     {
@@ -236,7 +242,7 @@
       "assertions": [
         "Explains the BFF now removes the Cookie request header on every YARP-proxied route so the BFF session cookie never reaches remote APIs",
         "Recommends authenticating the remote API with the access token the BFF attaches instead of cookies",
-        "Mentions BffOptions.RemoveCookieHeaderFromYarpRequests = false as an opt-out, warns it forwards the session cookie, and suggests RequestHeaderRemove/WithTransformRequestHeaderRemove(\"Cookie\") per route",
+        "Mentions BffOptions.RemoveCookieHeaderFromYarpRequests = false as an opt-out and warns that it forwards the BFF session cookie to proxied APIs (suggesting per-route removal of the Cookie header via a YARP transform is a bonus)",
         "Explains remote APIs defined on a frontend (WithRemoteApis or configuration) now require the X-CSRF: 1 anti-forgery header, otherwise the BFF returns 401",
         "Mentions there is no per-API opt-out and that BffOptions.DisableAntiForgeryCheck is the only delegate-based way to skip the check"
       ]

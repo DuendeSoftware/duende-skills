@@ -14,7 +14,7 @@
         "Sets RequireDPoP = true on the client configuration",
         "Sets DPoPClockSkew to TimeSpan.FromMinutes(2) on the client",
         "Explains that DPoP binds the token to the client's key via the cnf claim with a jkt (JWK thumbprint) value",
-        "Mentions that DPoP requires Enterprise Edition and version >= 6.3",
+        "Mentions that DPoP requires Standard, Advanced or Custom Edition (Enterprise legacy) and version >= 6.3",
         "Client still uses AllowedGrantTypes = GrantTypes.ClientCredentials with a shared secret, demonstrating DPoP is separate from client authentication"
       ]
     },
@@ -64,7 +64,7 @@
         "Sets options.PushedAuthorization.Lifetime = 300 (5 minutes in seconds, as int not TimeSpan)",
         "Sets RequirePushedAuthorization = true on the banking_app client",
         "Sets PushedAuthorizationLifetime = 900 on the banking_app client to override global lifetime",
-        "Mentions PAR requires Business or Enterprise edition (version >= 7.0)"
+        "Mentions PAR is available in current editions (Lite and up) and requires IdentityServer 7.0 or later"
       ]
     },
     {
@@ -126,7 +126,7 @@
       "assertions": [
         "Calls AddClientCredentialsTokenManagement and AddClient with DPoPJsonWebKey set on the client options",
         "Sets the TokenEndpoint to 'https://identity.example.com/connect/token'",
-        "Shows JWK generation using RsaSecurityKey with RSA.Create(2048) and JsonWebKeyConverter.ConvertFromSecurityKey, with Alg set to PS256",
+        "Shows JWK generation with a supported asymmetric key (e.g. RSA 2048 with PS256, or EC P-256 with ES256) converted via JsonWebKeyConverter and with Alg set",
         "Warns that the DPoPJsonWebKey is a critical secret — losing it makes bound tokens unusable, leaking it nullifies DPoP security"
       ]
     },
@@ -180,6 +180,44 @@
         "Warns that a DelegatingHandler that only validates the URL is insufficient (localhost host names, redirects, DNS rebinding)",
         "Advises not adding retries to that HTTP client and restricting outbound traffic/protecting cloud metadata endpoints"
       ]
+    },
+    {
+      "id": 12,
+      "prompt": "Our private_key_jwt clients send the token endpoint URL as the aud claim. We want to comply with the latest guidance (RFC 10070) and FAPI 2.0. What do we change on the clients and the IdentityServer v8 host, and what does the server do before we flip the switch?",
+      "expected_output": "Clients use the issuer as the sole aud and typ client-authentication+jwt; host sets StrictClientAssertionAudienceValidation = true.",
+      "assertions": [
+        "Tells clients to use the authorization server's issuer identifier (from discovery) as the only aud value, not the token endpoint URL, including for PAR requests",
+        "Tells clients to set the typ header to client-authentication+jwt",
+        "Sets IdentityServerOptions.StrictClientAssertionAudienceValidation = true on the v8 host (Preview.StrictClientAssertionAudienceValidation in v7)",
+        "Explains that with the option off (default) legacy audiences such as the token endpoint URL are still accepted, unless the assertion sets typ client-authentication+jwt, in which case strict validation applies to it",
+        "Notes strict mode requires the typ header and accepts a single-element aud array in v8, while FAPI 2.0 expects a string aud"
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "Security asked us to limit how long a private_key_jwt client assertion can live: 60 seconds globally, but one legacy client needs 5 minutes. How do we configure that in IdentityServer 8.1?",
+      "expected_output": "Set IdentityServerOptions.MaxPrivateKeyJwtLifetime = 60 and Client.MaxPrivateKeyJwtLifetime = 300 for the legacy client.",
+      "assertions": [
+        "Sets IdentityServerOptions.MaxPrivateKeyJwtLifetime = 60 (seconds) and Client.MaxPrivateKeyJwtLifetime = 300 on the legacy client",
+        "States this is available in IdentityServer 8.1 and the default is null (no limit)",
+        "Explains an assertion whose exp is further in the future than the limit is rejected with invalid_client and that a per-client value can be tighter or looser than the global value",
+        "Mentions values <= 0 are invalid and that the global limit also applies to API resource assertions at the introspection endpoint"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "Our security team wants post-quantum readiness for IdentityServer. Can we sign access tokens with ML-DSA in IdentityServer 8.1, and what should we do first?",
+      "expected_output": "No built-in support; start with PQ TLS; ML-DSA possible via static credentials and extensibility; caveats listed.",
+      "assertions": [
+        "States IdentityServer 8.1 has no built-in post-quantum signing algorithms but ML-DSA signing is possible through extensibility points",
+        "Recommends starting with TLS 1.3 and hybrid post-quantum key exchange (e.g. X25519MLKEM768) because of harvest-now-decrypt-later",
+        "Explains automatic key management only supports RSA and ECDSA so ML-DSA keys must be loaded as static signing credentials and rotated manually",
+        "Mentions the JWKS endpoint must be customized to publish AKP keys and ID tokens should stay on a classical algorithm (at_hash issue), using AllowedIdentityTokenSigningAlgorithms",
+        "Mentions using ApiResource.AllowedAccessTokenSigningAlgorithms to roll out one API at a time and large token size (~4,800 chars) affecting cookies, headers, and IdTokenHint/LoginHintToken limits"
+      ],
+      "files": []
     }
   ]
 }

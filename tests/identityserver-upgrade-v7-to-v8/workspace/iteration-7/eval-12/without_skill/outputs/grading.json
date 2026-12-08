@@ -1,0 +1,29 @@
+{
+  "eval_id": 12,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that in 8.1 the session, idsrv.external and scheme cookies are scoped to the IdentityServer base path (Path=/identity)",
+      "pass": false,
+      "rationale": "Attributes the path to ASP.NET PathBase defaults, not 8.1 scoping of the session/external/scheme cookies."
+    },
+    {
+      "assertion": "Explains __Host- requires Path=/ so issuing it throws",
+      "pass": true,
+      "rationale": "Explains __Host- requires Path=/ and an InvalidOperationException is thrown."
+    },
+    {
+      "assertion": "Recommends switching to a __Secure- cookie name",
+      "pass": true,
+      "rationale": "Recommends __Secure-idsrv as the better choice for a shared host."
+    },
+    {
+      "assertion": "Notes existing Path=/ cookies are not removed or migrated",
+      "pass": false,
+      "rationale": "Doesn't mention existing Path=/ cookies not being removed or migrated; even suggests forcing Path=/."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 4,
+  "score": 0.5
+}

@@ -1,0 +1,24 @@
+{
+  "eval_id": 6,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs maps a /logout endpoint (via MapGet, controller action, or Razor page)",
+      "pass": true,
+      "rationale": "Maps /logout with app.MapPost."
+    },
+    {
+      "assertion": "The logout handler calls SignOutAsync for the cookie authentication scheme to clear the local session",
+      "pass": true,
+      "rationale": "Results.SignOut includes the cookie scheme, which calls SignOutAsync for it and clears the local session."
+    },
+    {
+      "assertion": "The logout handler calls SignOutAsync for the OIDC scheme to trigger redirect to IdentityServer's end session endpoint",
+      "pass": true,
+      "rationale": "Results.SignOut also includes the OIDC scheme, which triggers the end_session redirect that the flow section describes."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

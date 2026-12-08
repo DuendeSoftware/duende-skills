@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs removes or replaces at least one static AddOpenIdConnect registration with dynamic provider configuration",
+      "pass": true,
+      "rationale": "Static AddGoogle/AddOpenIdConnect(\"EntraId\") calls are removed in favor of a bare AddAuthentication() and the configuration store."
+    },
+    {
+      "assertion": "Program.cs or a seed file creates an OidcProvider with Scheme set to 'demoidsrv' and Authority set to 'https://demo.duendesoftware.com'",
+      "pass": true,
+      "rationale": "SeedData adds new OidcProvider { Scheme = \"demoidsrv\", Authority = \"https://demo.duendesoftware.com\" }.ToEntity()."
+    },
+    {
+      "assertion": "Program.cs calls AddConfigurationStoreCache() for caching dynamic provider lookups",
+      "pass": true,
+      "rationale": ".AddConfigurationStoreCache() is called after AddConfigurationStore."
+    },
+    {
+      "assertion": "Response mentions or acknowledges that dynamic identity providers require the Advanced Edition (or legacy Enterprise)",
+      "pass": true,
+      "rationale": "The opening line says dynamic providers need the Advanced or Custom Edition (or legacy Enterprise)."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

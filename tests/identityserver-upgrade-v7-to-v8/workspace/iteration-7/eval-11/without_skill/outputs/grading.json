@@ -1,0 +1,24 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "UpdateSessionAsync must return Task<bool> and atomically compare the submitted Version, save/increment only on match, return false otherwise",
+      "pass": false,
+      "rationale": "Talks about CancellationToken/paging; no Task<bool> or Version compare-and-swap."
+    },
+    {
+      "assertion": "Renames QueryResult<T>.HasPrevResults to HasPreviousResults (including Pages/ServerSideSessions/Index.cshtml)",
+      "pass": true,
+      "rationale": "Renames to HasPreviousResults and points to the ServerSideSessions page."
+    },
+    {
+      "assertion": "Replaces AddConfigurationStore/AddOperationalStore with AddEntityFrameworkConfigurationStore/AddEntityFrameworkOperationalStore",
+      "pass": false,
+      "rationale": "Suggests generic AddConfigurationStore<T> and suppressing CS0618, not the AddEntityFramework* methods."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 3,
+  "score": 0.3333333333333333
+}

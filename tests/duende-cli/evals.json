@@ -1,0 +1,117 @@
+{
+  "skill_name": "duende-cli",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "How do I install the Duende CLI and what runtime does it need?",
+      "expected_output": "Install with `dotnet tool install --global Duende.Cli`; requires .NET 10 runtime. Mentions local tool manifest alternative.",
+      "files": [],
+      "assertions": [
+        "Mentions dotnet tool install --global Duende.Cli",
+        "States .NET 10 runtime is required",
+        "Mentions local tool manifest (dotnet new tool-manifest) and dotnet tool run duende / dotnet duende"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "How do I update the Duende CLI to the latest version and check what I have?",
+      "expected_output": "dotnet tool update --global Duende.Cli; duende version.",
+      "files": [],
+      "assertions": [
+        "Uses dotnet tool update",
+        "Uses duende version"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Show me how to migrate a PostgreSQL Duende Storage database with the CLI without putting the password on the command line.",
+      "expected_output": "Set DUENDE_STORAGE_CONNECTION_STRING and run duende storage migrate --provider postgresql, optionally dry-run first.",
+      "files": [],
+      "assertions": [
+        "Uses DUENDE_STORAGE_CONNECTION_STRING env var",
+        "Uses duende storage migrate --provider postgresql",
+        "Suggests --dry-run first or explains it makes no changes",
+        "Explains why env var is preferred (shell history/process list)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I ran `duende storage migrate --provider sqlite --schema main` and it failed. Why?",
+      "expected_output": "SQLite doesn't support schemas; --schema with sqlite is an error (exit code 1).",
+      "files": [],
+      "assertions": [
+        "States SQLite does not support schemas",
+        "Says remove --schema",
+        "Mentions exit code 1"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "What do the exit codes of `duende storage verify` mean and how should my pipeline react?",
+      "expected_output": "0 valid, 1 newer/drift/failed, 2 pending migration (precedence over 1).",
+      "files": [],
+      "assertions": [
+        "Lists 0, 1, and 2 with correct meanings",
+        "States 2 takes precedence over 1",
+        "Recommends failing or branching pipeline on non-zero"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "My deployment agent only has the Duende CLI installed, no project. `duende storage migrate` says it can't determine a plugin version. Fix it.",
+      "expected_output": "Pass --plugin-version (or --plugin-path) because no project context exists.",
+      "files": [],
+      "assertions": [
+        "Recommends --plugin-version matching the app's Duende.Storage version",
+        "Mentions --plugin-path as alternative",
+        "Explains version resolution order: plugin-path, plugin-version, project context (restored project)"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Where does the CLI get the storage plugin from and how do I force a re-download?",
+      "expected_output": "Duende.Storage.CliPlugin from nuget.org, cached under NuGet global packages duende.storage.cliplugin/<version>; use duende plugin cache clear.",
+      "files": [],
+      "assertions": [
+        "Names Duende.Storage.CliPlugin from nuget.org",
+        "Mentions cache location / NUGET_PACKAGES",
+        "Uses duende plugin cache clear"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Write a GitHub Actions deployment step that migrates and verifies the Duende Storage schema on SQL Server before deploying.",
+      "expected_output": "Install CLI, set secret env var, migrate with --plugin-version, verify, fail on non-zero, run before deploy.",
+      "files": [],
+      "assertions": [
+        "Installs Duende.Cli with .NET 10",
+        "Passes connection string via secret env var DUENDE_STORAGE_CONNECTION_STRING",
+        "Runs migrate --provider mssql then verify",
+        "Passes --plugin-version",
+        "Runs before app deployment, not at app startup"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Our DBA wants to review the SQL before it is applied to Oracle. How?",
+      "expected_output": "Use --dry-run with --provider oracle and --schema; DBA runs the SQL.",
+      "files": [],
+      "assertions": [
+        "Uses duende storage migrate --provider oracle --dry-run",
+        "Mentions --schema for Oracle",
+        "Notes dry-run still connects to read the current version but changes nothing"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Verify says the schema is at the current version but exits 1. What does it mean?",
+      "expected_output": "Structural drift (keys, nullability, FK rules, indexes) or insufficient permissions to see objects.",
+      "files": [],
+      "assertions": [
+        "Explains structural drift despite current version",
+        "Mentions checking account visibility on SQL Server/Oracle",
+        "Gives a practical next step: investigate/fix the reported drift (not deploy) and, if schema changes are needed, run migrations"
+      ]
+    }
+  ]
+}

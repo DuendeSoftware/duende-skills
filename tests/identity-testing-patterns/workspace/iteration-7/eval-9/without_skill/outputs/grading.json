@@ -1,0 +1,29 @@
+{
+  "eval_id": 9,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "The test client keeps cookies and disables auto-redirect (CookieContainer/HttpClientHandler with AllowAutoRedirect = false, or WebApplicationFactoryClientOptions with HandleCookies = true and AllowAutoRedirect = false)",
+      "pass": true,
+      "rationale": "CreateBffClient sets AllowAutoRedirect = false and HandleCookies = true."
+    },
+    {
+      "assertion": "Test asserts /bff/user returns HttpStatusCode.Unauthorized (401) without a prior login",
+      "pass": true,
+      "rationale": "BffUser_without_session_returns_401 asserts HttpStatusCode.Unauthorized."
+    },
+    {
+      "assertion": "Test asserts the local API route rejects the request (401 Unauthorized in current BFF, or 400 as the prompt states) when the x-csrf header is missing",
+      "pass": true,
+      "rationale": "Missing-header test asserts BadRequest or Unauthorized, both accepted."
+    },
+    {
+      "assertion": "Includes the x-csrf: 1 header on the antiforgery-passing test case",
+      "pass": true,
+      "rationale": "The Get helper adds the X-CSRF: 1 header (header names are case-insensitive) for csrf: true cases."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

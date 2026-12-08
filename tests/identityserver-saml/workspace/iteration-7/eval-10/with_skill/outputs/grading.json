@@ -1,0 +1,29 @@
+{
+  "eval_id": 10,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "States that SAML signing requires an X.509 certificate",
+      "pass": true,
+      "rationale": "Says SAML XML signatures need an X.509 certificate with a private key."
+    },
+    {
+      "assertion": "Explains that Automatic Key Management RSA keys are auto-wrapped into a self-signed X.509 container",
+      "pass": true,
+      "rationale": "Says Automatic Key Management RSA keys are auto-wrapped in a self-signed X.509 container."
+    },
+    {
+      "assertion": "States that AddDeveloperSigningCredential() (raw RSA) cannot be auto-wrapped and an X.509 cert with a private key is required instead",
+      "pass": true,
+      "rationale": "Says raw RSA keys, including AddDeveloperSigningCredential(), cannot be auto-wrapped, and offers an X.509 certificate with a private key instead."
+    },
+    {
+      "assertion": "Notes that UseX509Certificate is not required just to enable SAML and is not supported for EC keys (custom ISamlSigningService needed)",
+      "pass": true,
+      "rationale": "Says AKM works for SAML without extra setup, and that EC via UseX509Certificate isn't supported and needs a custom ISamlSigningService."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

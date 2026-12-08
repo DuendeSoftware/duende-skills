@@ -86,6 +86,10 @@ AdditionalHeaderClaims = new Dictionary<string, object>
 
 This explicitly marks the JWT as a client-authentication assertion and opts into **strict audience validation** on the server (RFC 7523bis). Enable the matching server-side check with the IdentityServer option `StrictClientAssertionAudienceValidation`. Combined with `Audience = <issuer>`, it closes token-endpoint confusion attacks.
 
+### RFC 10070 and SAML Bearer Assertions
+
+The current docs align with [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070.html): the authorization server's issuer identifier (exactly the `issuer` value from the discovery document, which is not necessarily the Authority URL) must be the **only** `aud` value, and the same applies to PAR requests and token requests (a `ClientAssertionFactory` is called for both). Don't use the token or PAR endpoint URL. Don't use SAML bearer assertions (`urn:ietf:params:oauth:client-assertion-type:saml2-bearer`, `OidcConstants.ClientAssertionTypes.SamlBearer`) for client authentication in new applications; this does not affect SAML SSO or the SAML bearer authorization grant. The same audience rule applies to the `UpdateClientAssertion` event of the OAuth2 introspection handler (don't use the introspection endpoint URL).
+
 ### Pitfall: Incorrect Audience Value
 
 ```csharp

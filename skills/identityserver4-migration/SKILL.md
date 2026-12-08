@@ -1,6 +1,6 @@
 ---
 name: identityserver4-migration
-description: Migrating from IdentityServer4 to Duende IdentityServer v8. Covers NuGet package replacement, namespace changes, API surface changes, EF Core database schema migrations, .NET target framework upgrade, license configuration, signing key migration, data protection, and UI template updates.
+description: Migrating from IdentityServer4 to Duende IdentityServer v8 (guide targets v8.1). Covers NuGet package replacement, namespace changes, API surface changes, EF Core database schema migrations, .NET target framework upgrade, license configuration, signing key migration, data protection, and UI template updates.
 invocable: false
 ---
 
@@ -37,7 +37,7 @@ invocable: false
 
 **Licensing is required for production use.** Duende IdentityServer requires a valid license key for production. Without one, it runs in community/trial mode and logs a warning on startup.
 
-Docs: https://docs.duendesoftware.com/identityserver/upgrades
+Docs: [IS4 → Duende v8 guide](https://docs.duendesoftware.com/identityserver/upgrades/identityserver4-to-duende-identityserver-v8/) · [migration analysis tool](https://docs.duendesoftware.com/identityserver/upgrades/identityserver4-upgrade-analysis/) · [IS4 v3 → v4](https://docs.duendesoftware.com/identityserver/upgrades/identityserver4-v3-to-identityserver4-v4/) · [IS4 v4 → Duende v6](https://docs.duendesoftware.com/identityserver/upgrades/identityserver4-v4-to-duende-identityserver-v6/) · [upgrade index](https://docs.duendesoftware.com/identityserver/upgrades/)
 
 ---
 
@@ -67,17 +67,7 @@ The tool is a single file, [`MigrationAnalysisController.cs`](https://docs.duend
 
 ### What the tool inspects
 
-| Data Point | Why It Matters |
-|------------|---------------|
-| **.NET runtime version** | Flags if you need to upgrade to .NET 10 |
-| **IdentityServer4 version** | Determines if Stage 1 (v3 → v4) is needed before proceeding |
-| **Client inventory** | Counts interactive (authorization code) vs. non-interactive (client credentials) clients — this determines which [Duende license edition](https://duendesoftware.com/products/identityserver) you need |
-| **Issuer URI** | Reports the configured `IssuerUri` — must be preserved in Duende to avoid breaking existing tokens and client trust relationships |
-| **Signing credential store type** | Identifies custom signing stores that may need compatibility updates |
-| **Signing credential key ID** | Records the current key ID for signing key migration planning |
-| **Data protection application name** | Flags missing or path-based discriminators that will break after .NET upgrade |
-| **Data protection repository type** | Warns if keys are stored ephemerally (lost on restart) instead of a persistent store |
-| **Authentication schemes** | Lists all registered authentication handlers — third-party handlers (non-Microsoft, non-IdentityServer4) may need version updates for the new ASP.NET Core version |
+Run against your live instance, it reports: .NET runtime and IdentityServer4 versions (is Stage 1 needed?), **client inventory** (interactive authorization-code vs non-interactive client-credentials counts, which determine the [Duende license edition](https://duendesoftware.com/products/identityserver)), the configured **issuer URI** (must be preserved), signing credential store type and key ID, **data protection** application name and key repository type (flags missing/path-based discriminators and ephemeral storage), and all registered **authentication schemes** (third-party handlers may need updates for the new ASP.NET Core version).
 
 ### Usage
 
@@ -240,31 +230,7 @@ And restructures the `ApiScopes` relationship (scopes become independent, linked
    dotnet ef migrations add Config_v4 -c ConfigurationDbContext -o Migrations/ConfigurationDb
    ```
 
-2. Embed a custom delta SQL script that migrates data before dropping old tables:
-   ```sql
-   -- Move data from old tables to new tables
-   INSERT INTO ApiResourceClaims (Id, [Type], ApiResourceId)
-   SELECT Id, [Type], ApiResourceId FROM ApiClaims;
-
-   INSERT INTO ApiResourceProperties (Id, [Key], [Value], ApiResourceId)
-   SELECT Id, [Key], [Value], ApiResourceId FROM ApiProperties;
-
-   INSERT INTO ApiResourceSecrets (Id, [Description], [Value], [Expiration], [Type], [Created], ApiResourceId)
-   SELECT Id, [Description], [Value], [Expiration], [Type], [Created], ApiResourceId FROM ApiSecrets;
-
-   INSERT INTO IdentityResourceClaims (Id, [Type], IdentityResourceId)
-   SELECT Id, [Type], IdentityResourceId FROM IdentityClaims;
-
-   INSERT INTO IdentityResourceProperties (Id, [Key], [Value], IdentityResourceId)
-   SELECT Id, [Key], [Value], IdentityResourceId FROM IdentityProperties;
-
-   -- Migrate scope-resource relationship to join table
-   INSERT INTO ApiResourceScopes ([Scope], [ApiResourceId])
-   SELECT [Name], [ApiResourceId] FROM ApiScopes;
-
-   -- Remove old foreign key column from ApiScopes
-   -- (handled by EF migration after data is moved)
-   ```
+2. Embed a custom delta SQL script that copies rows from the old tables into the renamed ones (`ApiClaims` → `ApiResourceClaims`, etc.) and moves the scope/resource relationship into the `ApiResourceScopes` join table, *before* the old tables are dropped. A complete, working script is in the reference sample below.
 
 3. Modify the generated migration to execute the SQL script before the destructive operations.
 
@@ -304,10 +270,10 @@ Follow the Microsoft ASP.NET Core migration guides for each major version jump. 
 <PackageReference Include="IdentityModel" Version="5.2.0" />
 
 <!-- New (Duende) -->
-<PackageReference Include="Duende.IdentityServer" Version="8.0.0" />
-<PackageReference Include="Duende.IdentityServer.EntityFramework" Version="8.0.0" />
-<PackageReference Include="Duende.IdentityServer.AspNetIdentity" Version="8.0.0" />
-<PackageReference Include="Duende.IdentityModel" Version="8.0.0" />
+<PackageReference Include="Duende.IdentityServer" Version="8.1.*" />
+<PackageReference Include="Duende.IdentityServer.EntityFramework" Version="8.1.*" />
+<PackageReference Include="Duende.IdentityServer.AspNetIdentity" Version="8.1.*" />
+<PackageReference Include="Duende.IdentityModel" Version="8.0.*" />
 ```
 
 Also update EF Core and other ASP.NET Core packages to match the new target framework:
@@ -319,37 +285,14 @@ Also update EF Core and other ASP.NET Core packages to match the new target fram
 
 ### Step 2.3: Update Namespaces
 
-Search and replace all `IdentityServer4` namespaces with `Duende.IdentityServer`:
+Search and replace all `IdentityServer4` namespaces with `Duende.IdentityServer`, keeping the sub-namespace:
 
-```csharp
-// Old
-using IdentityServer4;
-using IdentityServer4.Models;
-using IdentityServer4.Services;
-using IdentityServer4.Stores;
-using IdentityServer4.Extensions;
-using IdentityServer4.Events;
-using IdentityServer4.Test;
-using IdentityServer4.Validation;
-using IdentityServer4.EntityFramework.DbContexts;
-using IdentityServer4.EntityFramework.Mappers;
-using IdentityServer4.EntityFramework.Options;
-using IdentityModel;
-
-// New
-using Duende.IdentityServer;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Services;
-using Duende.IdentityServer.Stores;
-using Duende.IdentityServer.Extensions;
-using Duende.IdentityServer.Events;
-using Duende.IdentityServer.Test;
-using Duende.IdentityServer.Validation;
-using Duende.IdentityServer.EntityFramework.DbContexts;
-using Duende.IdentityServer.EntityFramework.Mappers;
-using Duende.IdentityServer.EntityFramework.Options;
-using Duende.IdentityModel;
-```
+| Old | New |
+|-----|-----|
+| `IdentityServer4` | `Duende.IdentityServer` |
+| `IdentityServer4.Models` / `.Services` / `.Stores` / `.Validation` / `.Events` / `.Extensions` / `.Test` | `Duende.IdentityServer.Models` / `.Services` / ... |
+| `IdentityServer4.EntityFramework.DbContexts` / `.Mappers` / `.Options` | `Duende.IdentityServer.EntityFramework.DbContexts` / `.Mappers` / `.Options` |
+| `IdentityModel` | `Duende.IdentityModel` |
 
 Also update any fully-qualified type references in code and configuration files.
 
@@ -381,8 +324,8 @@ public class Startup
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddIdentityServer()
-    .AddConfigurationStore(options => { /* ... */ })
-    .AddOperationalStore(options => { /* ... */ });
+    .AddEntityFrameworkConfigurationStore(options => { /* ... */ })
+    .AddEntityFrameworkOperationalStore(options => { /* ... */ });
 
 var app = builder.Build();
 
@@ -430,17 +373,17 @@ Without a license key, IdentityServer runs in community/trial mode and logs a wa
 
 ### Step 2.7: Remove AddDeveloperSigningCredential
 
-IdentityServer4 projects commonly used `AddDeveloperSigningCredential()` for development signing keys. Duende IdentityServer includes automatic key management (Business/Enterprise editions):
+IdentityServer4 projects commonly used `AddDeveloperSigningCredential()` for development signing keys. Duende IdentityServer includes automatic key management (Standard add-on, Advanced; legacy Business/Enterprise):
 
 ```csharp
 // Old (remove)
 services.AddIdentityServer()
     .AddDeveloperSigningCredential();
 
-// New: Automatic key management is built-in (Business/Enterprise)
+// New: Automatic key management is built-in (Standard add-on/Advanced)
 // No explicit call needed — keys are created and rotated automatically
 
-// Or for Community edition, configure a static signing credential:
+// Or for Community or Lite edition, configure a static signing credential:
 builder.Services.AddIdentityServer()
     .AddSigningCredential(new X509Certificate2("signing.pfx", "password"));
 ```
@@ -450,10 +393,10 @@ builder.Services.AddIdentityServer()
 Create EF Core migrations for both contexts:
 
 ```bash
-dotnet ef migrations add UpdateToDuende_v8 -c PersistedGrantDbContext \
+dotnet ef migrations add UpdateToDuende_v8_1 -c PersistedGrantDbContext \
     -o Data/Migrations/IdentityServer/PersistedGrantDb
 
-dotnet ef migrations add UpdateToDuende_v8 -c ConfigurationDbContext \
+dotnet ef migrations add UpdateToDuende_v8_1 -c ConfigurationDbContext \
     -o Data/Migrations/IdentityServer/ConfigurationDb
 ```
 
@@ -464,24 +407,17 @@ dotnet ef database update -c PersistedGrantDbContext
 dotnet ef database update -c ConfigurationDbContext
 ```
 
-**New tables and columns in Duende IdentityServer v8:**
+**New tables and columns in Duende IdentityServer v8 (main ones):**
 
-| Context | Change | Purpose |
-|---------|--------|---------|
-| Operational | `Keys` table (new) | Automatic key management storage |
-| Operational | `ServerSideSessions` table (new) | Server-side session management |
-| Operational | `PushedAuthorizationRequests` table (new) | PAR support |
-| Operational | `SamlSignInStates` table (new) | SAML SSO state |
-| Operational | `SamlLogoutSessions` table (new) | SAML SLO session tracking |
-| Operational | `ConsumedTime` index on `PersistedGrants` | Performance optimization |
-| Configuration | `IdentityProviders` table (new) | Dynamic OIDC provider configuration |
-| Configuration | `SamlServiceProviders` table (new) | SAML SP registration |
-| Configuration | `RequireResourceIndicator` column on `ApiResources` | Resource indicator support |
-| Configuration | Timestamp columns on entities | Created, updated, last accessed tracking |
-| Configuration | Unique constraints on child tables | Prevent duplicate entries |
-| Client | `InitiateLoginUri` | Third-party initiated login |
-| Client | `RequireDPoP`, `DPoPValidationMode`, `DPoPClockSkew` | DPoP enforcement |
-| Client | `RequirePushedAuthorization`, `PushedAuthorizationLifetime` | PAR requirement |
+- Operational: `Keys` (automatic key management), `ServerSideSessions` (plus 8.1 `Version` int NOT NULL default `1` for optimistic concurrency), `PushedAuthorizationRequests` (PAR), `SamlSigninStates`/`SamlLogoutSessions`/`SamlLogoutSessionRequestIndices` (SAML state, only used with the SAML IdP feature).
+- Configuration: `IdentityProviders` (dynamic OIDC providers), the `Saml*` tables (`SamlServiceProviders`, `SamlSingleLogoutServices`, ... only needed if using the SAML IdP feature), 8.1 `Clients.MaxPrivateKeyJwtLifetime` (nullable int), `ApiResources.RequireResourceIndicator`, timestamp columns, unique constraints on child tables.
+- New client columns: `InitiateLoginUri`, DPoP (`RequireDPoP`, `DPoPValidationMode`, `DPoPClockSkew`), PAR (`RequirePushedAuthorization`, `PushedAuthorizationLifetime`).
+
+Review the generated migrations; full schema change list is in the [IdentityServer4 → Duende IdentityServer v8 guide](https://docs.duendesoftware.com/identityserver/upgrades/identityserver4-to-duende-identityserver-v8/).
+
+**EF store registration (8.1):** `AddConfigurationStore`/`AddOperationalStore` are obsolete (still work, but fail warnings-as-errors builds). Use `AddEntityFrameworkConfigurationStore`/`AddEntityFrameworkOperationalStore`.
+
+**Custom stores (8.1):** a custom `IServerSideSessionStore.UpdateSessionAsync` returns `Task<bool>` (atomic version compare, increment on match, `false` otherwise); decorators of `ISecretValidator`/`ISecretsListValidator` must forward the overload taking `SecretValidationContext`. All store/service methods take `CancellationToken cancellationToken`; `IClientStore` needs `GetAllClientsAsync`. See `identityserver-upgrade-v7-to-v8` (docs/v8_0-to-v8_1.md). Don't do a rolling upgrade when several instances share a database — stop all, migrate, start.
 
 **Note on redirect URI column length:** The `RedirectUri` column length was reduced from 2000 to 400 characters. This is safe unless you use redirect URIs longer than 400 characters, which is extremely uncommon.
 
@@ -626,7 +562,7 @@ Use this checklist to track your migration progress:
 | Duende IdentityServer v5.x | .NET 5 / .NET 6 | EF Core 5.0 / 6.0 |
 | Duende IdentityServer v6.x | .NET 6 / .NET 7 | EF Core 6.0 / 7.0 |
 | Duende IdentityServer v7.x | .NET 8 | EF Core 8.0 |
-| Duende IdentityServer v8.x | .NET 10 | EF Core 10.0 |
+| Duende IdentityServer v8.x (8.0, 8.1) | .NET 10 | EF Core 10.0 |
 
 ---
 

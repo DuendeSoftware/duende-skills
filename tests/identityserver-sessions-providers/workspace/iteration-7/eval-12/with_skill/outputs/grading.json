@@ -1,0 +1,34 @@
+{
+  "eval_id": 12,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "States SignOutAsync removes the IdentityServer cookie and the server-side session record but not the external IdP session, client sessions, refresh/reference tokens, or consents by default",
+      "pass": true,
+      "rationale": "The table shows the cookie and session record removed, while the external IdP, client sessions (unless notified), refresh/reference tokens and consents are not."
+    },
+    {
+      "assertion": "States JWT access tokens are never revoked and expire on their own",
+      "pass": true,
+      "rationale": "The table row says JWT access tokens are never revoked and expire on their own."
+    },
+    {
+      "assertion": "Explains that coordinating client lifetime with the user session (CoordinateLifetimeWithUserSession per client or the global Authentication.CoordinateClientLifetimesWithUserSession) makes logout revoke refresh and reference tokens",
+      "pass": true,
+      "rationale": "Names both the per-client and global coordination settings as the way to clean up refresh/reference tokens at logout."
+    },
+    {
+      "assertion": "States on server-side session expiry, coordinated-lifetime clients always have tokens revoked and get back-channel logout, and other clients only if ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout is true (default false)",
+      "pass": true,
+      "rationale": "The expiry section says coordinated clients are always revoked and notified, and others get back-channel logout only if the flag is true (default false)."
+    },
+    {
+      "assertion": "Mentions ISessionManagementService.RemoveSessionsAsync for admin-initiated termination",
+      "pass": true,
+      "rationale": "Covers admin termination via ISessionManagementService.RemoveSessionsAsync."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

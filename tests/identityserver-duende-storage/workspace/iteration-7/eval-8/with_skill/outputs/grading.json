@@ -1,0 +1,39 @@
+{
+  "eval_id": 8,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Says there is no automated migration and to rehearse on a production-like copy",
+      "pass": true,
+      "rationale": "States there is no automated or in-place migration and to rehearse on a production-like copy."
+    },
+    {
+      "assertion": "Migrates configuration through the admin APIs (not direct writes), importing scopes and identity resources before resources and clients",
+      "pass": true,
+      "rationale": "Imports only through the admin APIs, never direct inserts, in the order scopes/identity resources → API resources → clients."
+    },
+    {
+      "assertion": "Explains EF secrets are one-way hashes and must be re-provisioned from a secure source or rotated, not imported as plaintext",
+      "pass": true,
+      "rationale": "Says EF stores one-way hashes; never import a hash as plaintext; re-provision from a vault or rotate."
+    },
+    {
+      "assertion": "Recommends a controlled reset of operational data (grants, refresh/reference tokens, sessions) because there is no supported transfer tool, noting users must re-authenticate",
+      "pass": true,
+      "rationale": "Plans a controlled reset of refresh/reference tokens, sessions and grants with no transfer tool, noting users sign in again."
+    },
+    {
+      "assertion": "Mentions signing key continuity so JWT access tokens issued before cutover remain valid, and not removing old validation keys until tokens expire",
+      "pass": true,
+      "rationale": "Keeps signing keys continuous so JWT access tokens stay valid, and doesn't remove old validation keys until they expire."
+    },
+    {
+      "assertion": "Recommends keeping the EF database read-only as a rollback path and not dual-writing",
+      "pass": true,
+      "rationale": "Keeps the EF database read-only as the rollback path, with 'No dual writes'."
+    }
+  ],
+  "pass_count": 6,
+  "total_count": 6,
+  "score": 1
+}

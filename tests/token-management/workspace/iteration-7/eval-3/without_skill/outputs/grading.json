@@ -1,0 +1,34 @@
+{
+  "eval_id": 3,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Output replaces IClientCredentialsTokenManagementService with IClientCredentialsTokenManager",
+      "pass": true,
+      "rationale": "Uses IClientCredentialsTokenManager and states it replaces the v3 service."
+    },
+    {
+      "assertion": "Output uses ClientCredentialsClientName.Parse() for the client name argument instead of a raw string",
+      "pass": true,
+      "rationale": "Uses a static ClientCredentialsClientName.Parse(\"api-client\")."
+    },
+    {
+      "assertion": "Output checks the token result for success (Succeeded then GetToken(), or WasSuccessful(out token, out failure)) instead of directly accessing .Value",
+      "pass": true,
+      "rationale": "Uses result.WasSuccessful(out var token, out var failure)."
+    },
+    {
+      "assertion": "Output removes or notes that AddDistributedMemoryCache() is no longer required because v4 uses HybridCache automatically",
+      "pass": true,
+      "rationale": "Keeps the call but comments that it is an optional L2 because HybridCache is used internally, which notes it is not required."
+    },
+    {
+      "assertion": "Output uses strongly-typed property setters like ClientId.Parse(), ClientSecret.Parse(), and Scope.Parse()",
+      "pass": true,
+      "rationale": "Uses ClientId.Parse, ClientSecret.Parse and Scope.Parse."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

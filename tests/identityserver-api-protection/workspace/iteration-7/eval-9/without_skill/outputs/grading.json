@@ -1,0 +1,29 @@
+{
+  "eval_id": 9,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States the local API authentication handler validates DPoP proof tokens automatically for DPoP-bound access tokens (IdentityServer v8.0+)",
+      "pass": false,
+      "rationale": "Says the handler validates DPoP only 'in recent versions', without the v8.0+ version attribution."
+    },
+    {
+      "assertion": "States requests must include exactly one DPoP header, and multiple DPoP headers are rejected with an invalid_dpop_proof error",
+      "pass": true,
+      "rationale": "Says exactly one DPoP proof header is required, and failures return invalid_dpop_proof."
+    },
+    {
+      "assertion": "Explains that from 8.0.11 a client without a secret (RequireClientSecret = false) or an implicit-only client calling the introspection endpoint receives 401, whereas earlier versions accepted it by skipping the credential check",
+      "pass": true,
+      "rationale": "Explains that the 8.0.11 hardening rejects RequireClientSecret = false clients, which were previously authenticated by client_id alone, with 401."
+    },
+    {
+      "assertion": "Recommends authenticating the caller (e.g. API resource with ApiSecrets) for introspection",
+      "pass": true,
+      "rationale": "Recommends calling introspection as the ApiResource with ApiSecrets, or giving the client a credential."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

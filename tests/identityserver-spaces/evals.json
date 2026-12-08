@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "We're a SaaS vendor and want each customer isolated in one IdentityServer deployment: separate clients, grants, and issuer. Should I use Multi-Issuer or something else?",
-      "expected_output": "Spaces (licensed preview add-on) isolate config + operational data per tenant; Multi-Issuer only varies iss; tenant acr hint is only a hint.",
+      "expected_output": "Spaces (licensed Multi-Tenancy add-on) isolate config + operational data per tenant; Multi-Issuer only varies iss; tenant acr hint is only a hint.",
       "files": [
         "files/begin-state/Program.cs"
       ],
@@ -12,7 +12,7 @@
         "Recommends Spaces for isolating configuration and operational data per tenant on top of Duende Storage",
         "States Multi-Issuer only changes the iss claim and does not separate data",
         "States the tenant: acr_values hint is an untrusted client-supplied hint that cannot select a space",
-        "Notes Spaces are a licensed add-on in preview and require Duende Storage"
+        "Notes Spaces are part of the licensed Multi-Tenancy add-on (IdentityServer 8.1) and require Duende Storage"
       ]
     },
     {
@@ -24,9 +24,9 @@
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "Adds Duende.Spaces and Duende.Storage.Sqlite with --prerelease",
-        "Registers AddStorage(...), AddConfigurationStorage(), AddOperationalStorage() and builder.Services.AddSpaces()",
-        "Creates the space with ISpaceAdmin.CreateAsync using CreateSpaceConfiguration and SpaceMatchPattern { Origin, Path = \"/acme\" } after querying by name first",
+        "Installs Duende.IdentityServer and Duende.Storage.Sqlite without --prerelease (Duende.IdentityServer includes Spaces; no separate Duende.Spaces package)",
+        "Registers AddStorage(...), AddConfigurationStorage(), AddOperationalStorage() and chains .AddSpaces(options => ...) on the IdentityServer builder",
+        "Creates the space with ISpaceAdmin.CreateAsync using CreateSpace and SpaceMatchPattern { Origin, Path = \"/acme\" } after querying by name first",
         "Orders middleware UseForwardedHeaders, UseSpaceResolution, then UseRouting before UseIdentityServer",
         "Configures ForwardedHeaders with known proxies/networks rather than trusting all sources",
         "Does not set IdentityServerOptions.IssuerUri"
@@ -43,7 +43,7 @@
         "Explains setting IssuerUri forces the same issuer/iss for every space",
         "Recommends leaving IssuerUri unset so the issuer is inferred from each request's origin and path base",
         "Notes that data and discovery endpoints remain separate per space even with a fixed IssuerUri",
-        "Mentions the same applies to Multi-Issuer"
+        "Notes the host fails at startup when Spaces is registered with IssuerUri set, unless SpacesOptions.AllowSharedIssuerUri is true"
       ]
     },
     {
@@ -72,7 +72,7 @@
         "Lists signing credentials, ASP.NET Core Data Protection, external caches, telemetry, rate limits and custom services as things to review",
         "Notes shared signing credentials reduce cryptographic separation between spaces",
         "Notes user databases are not space-aware unless they use the shared IStorageFactory, while Duende User Management data is routed per space by default",
-        "Suggests a deliberately separate architecture if users must be shared across spaces"
+        "Advises that if users must be shared across spaces, the shared user database needs explicit scoping/filtering by space or a deliberately separate design"
       ]
     },
     {
@@ -83,7 +83,7 @@
         "files/begin-state/Program.cs"
       ],
       "assertions": [
-        "Injects ISpaceContextAccessor into a scoped UI service and reads the resolved SpaceId",
+        "Injects ISpaceContextAccessor (into a scoped UI service or the page/controller) and reads the resolved SpaceId",
         "States Spaces do not add per-space UI/branding; you load your own space-aware settings",
         "Advises preferring the resolved space over trusting a client-supplied tenant: acr_values hint",
         "Notes space resolution is independent of acr_values and runs before routing"
@@ -99,7 +99,48 @@
       "assertions": [
         "States deleting a space is a soft delete: pool data is blocked from reads and writes but retained",
         "Mentions ISpaceAdmin.UndeleteAsync restores the space and its matching rules",
-        "Advises authorizing and auditing pool reassignment and deletion as security-boundary changes, reserved for deliberate procedures"
+        "Advises authorizing and auditing space deletion/purge as security-boundary changes, reserved for deliberate procedures",
+        "States permanent removal requires PurgeAsync on a soft-deleted space and is irreversible; a purge_incomplete result means retry"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "We host spaces under /t/{name} and set the session cookie name to __Host-idsrv. Sign-in now throws an exception. Why, and what happens to old cookies?",
+      "expected_output": "__Host- requires Path=/, spaces scope cookie path to the space; use __Secure-; old cookies not migrated.",
+      "files": [
+        "files/begin-state/Program.cs"
+      ],
+      "assertions": [
+        "Explains IdentityServer sets the cookie Path to the space path (hosting PathBase + space path) and __Host- requires Path=/, so it throws InvalidOperationException",
+        "Recommends the __Secure- prefix instead",
+        "Explains the cookie Path is derived from the resolved space path (path-based spaces), so a non-root Path is what conflicts with the __Host- prefix",
+        "Notes existing Path=/ cookies aren't migrated or removed (they persist until they expire or are cleared)"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "A background job must process data for one tenant space outside of any HTTP request, and Data Protection throws 'no resolved space'. How do I fix it and what about turning off partitioning?",
+      "expected_output": "ISpaceContextAccessor.SetSpace in a using block; GetUnpartitioned for shared data; don't disable PartitionDataProtection after go-live.",
+      "files": [
+        "files/begin-state/Program.cs"
+      ],
+      "assertions": [
+        "Uses ISpaceContextAccessor.SetSpace(spaceId) inside a using block (it returns IDisposable and restores the previous space), optionally verifying with ISpaceStore.TryGetSpace",
+        "Explains Data Protection throws when PartitionDataProtection is enabled and no space is resolved",
+        "Recommends GetUnpartitioned() for values every space must read rather than disabling partitioning",
+        "Warns that turning PartitionDataProtection off after deployment makes previously protected data unreadable (sign-outs, broken grants, TOTP users locked out)"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Can we use our existing EF Core configuration/operational stores with Spaces? Also how do I rename a space and block it temporarily?",
+      "expected_output": "No, EF stores fail with OptionsValidationException; use ISpaceAdmin GetAsync/ToUpdate/UpdateAsync.",
+      "files": [
+        "files/begin-state/Program.cs"
+      ],
+      "assertions": [
+        "States EF Core stores are not partitioned by space and registering them with AddSpaces fails at startup with OptionsValidationException; use AddConfigurationStorage()/AddOperationalStorage()",
+        "Updates via ISpaceAdmin: GetAsync, current.Item.ToUpdate(), set Name/Enabled = false, UpdateAsync(id, update, current.Version) and handles version_conflict"
       ]
     }
   ]

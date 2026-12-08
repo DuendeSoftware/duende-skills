@@ -1,0 +1,29 @@
+{
+  "eval_id": 10,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains the id_token is minimal by default and profile claims are available at the userinfo endpoint",
+      "pass": true,
+      "rationale": "Explains id_token is kept small and identity claims come from userinfo in code flow."
+    },
+    {
+      "assertion": "Recommends GetClaimsFromUserInfoEndpoint = true on the client OIDC handler (or AlwaysIncludeUserClaimsInIdToken = true to embed claims in the id_token, noting the size tradeoff)",
+      "pass": true,
+      "rationale": "Recommends GetClaimsFromUserInfoEndpoint = true and alternatively AlwaysIncludeUserClaimsInIdToken (keep tokens small)."
+    },
+    {
+      "assertion": "Suggests enabling Duende.IdentityServer debug logging, noting the default profile service logs requested vs issued claim types",
+      "pass": false,
+      "rationale": "Suggests Debug logging but has the user add their own logging/LogProfileRequest; doesn't note the default profile service logs requested vs issued types."
+    },
+    {
+      "assertion": "Does NOT conclude the claim is missing from the profile service or from token issuance",
+      "pass": true,
+      "rationale": "Says profile service and config are fine; no rewrite needed."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

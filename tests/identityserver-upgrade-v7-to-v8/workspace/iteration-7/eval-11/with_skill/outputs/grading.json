@@ -1,0 +1,24 @@
+{
+  "eval_id": 11,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "UpdateSessionAsync must return Task<bool> and atomically compare the submitted Version, save/increment only on match, return false otherwise",
+      "pass": true,
+      "rationale": "Shows Task<bool> UpdateSessionAsync with a version-matched ExecuteUpdate that increments and returns false otherwise."
+    },
+    {
+      "assertion": "Renames QueryResult<T>.HasPrevResults to HasPreviousResults (including Pages/ServerSideSessions/Index.cshtml)",
+      "pass": true,
+      "rationale": "Renames to HasPreviousResults and names Pages/ServerSideSessions/Index.cshtml."
+    },
+    {
+      "assertion": "Replaces AddConfigurationStore/AddOperationalStore with AddEntityFrameworkConfigurationStore/AddEntityFrameworkOperationalStore",
+      "pass": true,
+      "rationale": "Switches to AddEntityFrameworkConfigurationStore/AddEntityFrameworkOperationalStore."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

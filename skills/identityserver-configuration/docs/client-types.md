@@ -1,5 +1,7 @@
 # Client Types, Authentication Methods, and Properties Reference
 
+Docs: [Clients](https://docs.duendesoftware.com/identityserver/fundamentals/clients/) · [Client model reference (v8)](https://docs.duendesoftware.com/identityserver/reference/v8/models/client/) · [Client authentication](https://docs.duendesoftware.com/identityserver/tokens/client-authentication/) · [CORS](https://docs.duendesoftware.com/identityserver/tokens/cors/)
+
 ## Decision Matrix: Choosing the Right Client Type
 
 | Scenario                      | Grant Type                     | `RequireClientSecret` | Has User |
@@ -53,48 +55,13 @@ new Client
 
 ## Client Properties Reference
 
-### Basics
+Full list with descriptions: [Client model reference (v8)](https://docs.duendesoftware.com/identityserver/reference/v8/models/client/) and [Clients](https://docs.duendesoftware.com/identityserver/fundamentals/clients/). Defaults that matter in practice:
 
-| Property               | Default    | Description                                      |
-| ---------------------- | ---------- | ------------------------------------------------ |
-| `ClientId`             | (required) | Unique client identifier                         |
-| `ClientSecrets`        | empty      | Credentials for token endpoint                   |
-| `RequireClientSecret`  | `true`     | Set `false` for public clients (SPA, mobile)     |
-| `AllowedGrantTypes`    | (required) | Grant types the client can use                   |
-| `RequirePkce`          | `true`     | Require PKCE for authorization code flow         |
-| `AllowPlainTextPkce`   | `false`    | Allow plain text PKCE (not recommended)          |
-| `RedirectUris`         | empty      | Allowed redirect URIs                            |
-| `AllowedScopes`        | empty      | Scopes the client can request                    |
-| `AllowOfflineAccess`   | `false`    | Allow refresh tokens                             |
-| `RequireRequestObject` | `false`    | Require JWT-secured authorization requests (JAR) |
-
-### Token Settings
-
-| Property                           | Default       | Description                              |
-| ---------------------------------- | ------------- | ---------------------------------------- |
-| `AccessTokenLifetime`              | 3600 (1 hour) | Access token lifetime in seconds         |
-| `IdentityTokenLifetime`            | 300 (5 min)   | Identity token lifetime in seconds       |
-| `AuthorizationCodeLifetime`        | 300 (5 min)   | Authorization code lifetime in seconds   |
-| `AccessTokenType`                  | `Jwt`         | `Jwt` or reference token                 |
-| `IncludeJwtId`                     | `true`        | Include `jti` claim in JWT access tokens |
-| `AlwaysIncludeUserClaimsInIdToken` | `false`       | Put user claims in id_token vs userinfo  |
-
-### Refresh Token Settings
-
-| Property                           | Default           | Description                                         |
-| ---------------------------------- | ----------------- | --------------------------------------------------- |
-| `AbsoluteRefreshTokenLifetime`     | 2592000 (30 days) | Max refresh token lifetime                          |
-| `SlidingRefreshTokenLifetime`      | 1296000 (15 days) | Sliding window lifetime                             |
-| `RefreshTokenUsage`                | `ReUse`           | `ReUse` (same handle) or `OneTimeOnly` (new handle) |
-| `RefreshTokenExpiration`           | `Absolute`        | `Absolute` or `Sliding`                             |
-| `UpdateAccessTokenClaimsOnRefresh` | `false`           | Refresh claims on token refresh                     |
-
-### Session Settings
-
-| Property                            | Default | Description                            |
-| ----------------------------------- | ------- | -------------------------------------- |
-| `UserSsoLifetime`                   | `null`  | Max duration since last authentication |
-| `CoordinateLifetimeWithUserSession` | `false` | Tie token lifetimes to user session    |
+- `RequireClientSecret` `true` (set `false` for public SPA/mobile clients); `RequirePkce` `true`; `AllowPlainTextPkce` `false`; `AllowOfflineAccess` `false` (set `true` to get refresh tokens); `RedirectUris`/`AllowedScopes` empty.
+- Lifetimes (seconds): `AccessTokenLifetime` 3600, `IdentityTokenLifetime` 300, `AuthorizationCodeLifetime` 300; `AccessTokenType` `Jwt` (or `Reference`).
+- `AlwaysIncludeUserClaimsInIdToken` `false`; `IncludeJwtId` `true`; `RequireRequestObject` `false` (JAR).
+- Refresh tokens: `AbsoluteRefreshTokenLifetime` 2592000 (30 days), `SlidingRefreshTokenLifetime` 1296000 (15 days), `RefreshTokenUsage` `ReUse` (or `OneTimeOnly`), `RefreshTokenExpiration` `Absolute` (or `Sliding`), `UpdateAccessTokenClaimsOnRefresh` `false`.
+- Sessions: `UserSsoLifetime` `null`, `CoordinateLifetimeWithUserSession` `false`.
 
 ## Client Authentication Methods
 

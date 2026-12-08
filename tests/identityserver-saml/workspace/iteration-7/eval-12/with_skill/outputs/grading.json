@@ -1,0 +1,24 @@
+{
+  "eval_id": 12,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains AddSaml() replaces the ISamlLogoutNotificationService registration",
+      "pass": true,
+      "rationale": "Says AddSaml() unconditionally replaces the ISamlLogoutNotificationService registration."
+    },
+    {
+      "assertion": "Says to register the custom ISamlLogoutNotificationService after AddSaml()",
+      "pass": true,
+      "rationale": "Registers it with Services.Replace(...) after AddSaml()."
+    },
+    {
+      "assertion": "Notes other SAML defaults are registered without overwriting, so earlier custom registrations win",
+      "pass": true,
+      "rationale": "Explains the other services use TryAdd semantics, so earlier registrations win."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

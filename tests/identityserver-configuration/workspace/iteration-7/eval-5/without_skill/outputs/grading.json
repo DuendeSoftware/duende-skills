@@ -1,0 +1,29 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Output calls .AddServerSideSessions() on the IdentityServer builder (not as an option property)",
+      "pass": true,
+      "rationale": ".AddServerSideSessions() is chained on the builder."
+    },
+    {
+      "assertion": "Output sets options.ServerSideSessions.RemoveExpiredSessionsFrequency to TimeSpan.FromMinutes(5)",
+      "pass": true,
+      "rationale": "RemoveExpiredSessionsFrequency = TimeSpan.FromMinutes(5)."
+    },
+    {
+      "assertion": "Output sets options.ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout to true",
+      "pass": true,
+      "rationale": "ExpiredSessionsTriggerBackchannelLogout = true."
+    },
+    {
+      "assertion": "Coordinates client lifetimes with the user session, via options.Authentication.CoordinateClientLifetimesWithUserSession = true or CoordinateLifetimeWithUserSession = true on the clients",
+      "pass": true,
+      "rationale": "Client sets CoordinateLifetimeWithUserSession = true."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

@@ -12,7 +12,7 @@
       ],
       "assertions": [
         "Implements a TestAuthHandler that extends AuthenticationHandler<AuthenticationSchemeOptions>",
-        "Includes an ITestClaimsProvider (or equivalent) interface that allows setting claims per-test",
+        "Provides a per-test way to set the ClaimsPrincipal's claims (e.g. an injectable ITestClaimsProvider, or claims passed through test request headers read by the handler)",
         "The WebApplicationFactory registers the test auth scheme via AddAuthentication and AddScheme",
         "Shows a test that calls ClearClaims (or equivalent) and asserts 401 Unauthorized",
         "Does NOT disable authorization entirely — authorization policies remain active"
@@ -29,8 +29,8 @@
       ],
       "assertions": [
         "Creates a static RsaSecurityKey using RSA.Create(2048) or similar",
-        "The CreateAccessToken method accepts subject, audience, and claims parameters",
-        "Uses SecurityTokenDescriptor and JsonWebTokenHandler (or JwtSecurityTokenHandler) to create the token",
+        "The token factory method lets the caller set the audience and claims, with the subject settable (as a parameter or via the claims)",
+        "Creates and signs the token with the RSA key using JsonWebTokenHandler or JwtSecurityTokenHandler (via SecurityTokenDescriptor or a JwtSecurityToken)",
         "The WebApplicationFactory replaces JWT Bearer options with TokenValidationParameters that set IssuerSigningKey to the test key",
         "Sets ValidAudience to 'my-api' in the token validation parameters"
       ]
@@ -80,7 +80,7 @@
         "Test with role=admin claims asserts HttpStatusCode.NoContent (204)",
         "Test with role=viewer claims asserts HttpStatusCode.Forbidden (403)",
         "Test with no claims (unauthenticated) asserts HttpStatusCode.Unauthorized (401)",
-        "Each test sets distinct claims via the TestClaimsProvider before making the request",
+        "Each test sets distinct claims/roles for its request through the TestAuthHandler mechanism (e.g. a TestClaimsProvider or per-request test headers)",
         "Uses IClassFixture<T> or equivalent to share the WebApplicationFactory across tests"
       ]
     },
@@ -135,15 +135,17 @@
       "id": 9,
       "prompt": "I'm testing a Duende BFF application. How do I test that the /bff/user endpoint returns 401 when there's no session, and that local API routes return 400 when the antiforgery header is missing?",
       "expected_output": "BFF test factory with cookie-based session simulation using CookieContainer + HttpClientHandler with AllowAutoRedirect = false. Tests verify /bff/user returns 401 without a session and local API routes return 400 without the x-csrf: 1 header.",
-      "sub_documents": ["bff-testing.md"],
+      "sub_documents": [
+        "bff-testing.md"
+      ],
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/WebApi.csproj"
       ],
       "assertions": [
-        "Uses CookieContainer and HttpClientHandler with AllowAutoRedirect = false for cookie-based session simulation",
+        "The test client keeps cookies and disables auto-redirect (CookieContainer/HttpClientHandler with AllowAutoRedirect = false, or WebApplicationFactoryClientOptions with HandleCookies = true and AllowAutoRedirect = false)",
         "Test asserts /bff/user returns HttpStatusCode.Unauthorized (401) without a prior login",
-        "Test asserts the local API route returns HttpStatusCode.BadRequest (400) when the x-csrf header is missing",
+        "Test asserts the local API route rejects the request (401 Unauthorized in current BFF, or 400 as the prompt states) when the x-csrf header is missing",
         "Includes the x-csrf: 1 header on the antiforgery-passing test case"
       ]
     },
@@ -183,10 +185,10 @@
       "files": [],
       "assertions": [
         "Uses a CookieContainer with HttpClientHandler so cookies flow across requests",
-        "Uses AngleSharp (HtmlParser().ParseDocumentAsync) to parse the login page HTML",
-        "Reads the antiforgery token from input[name='__RequestVerificationToken'] via GetAttribute(\"value\")",
-        "POSTs FormUrlEncodedContent with Username, Password, __RequestVerificationToken, and button=login to the form's resolved action URL",
-        "Asserts success by comparing the final RequestMessage.RequestUri.Host to the original protected host",
+        "Parses the login page HTML to find the form and its hidden fields (e.g. AngleSharp HtmlParser, or another parser/regex)",
+        "Extracts the __RequestVerificationToken antiforgery token value from the login form",
+        "POSTs FormUrlEncodedContent with the username, password, antiforgery token and login button field names the login form uses (e.g. Username/Password/button=login or Input.Username/Input.Password/Input.Button) to the form's resolved action URL",
+        "Asserts the login succeeded by a concrete check at the end of the flow (e.g. landing back on the original protected host, or receiving an authorization code/tokens)",
         "Does NOT require Playwright, Selenium, or another headless browser"
       ]
     }

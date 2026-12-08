@@ -1,0 +1,29 @@
+{
+  "eval_id": 9,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs registers RedisPersistedGrantStore as IPersistedGrantStore using AddTransient or AddScoped",
+      "pass": true,
+      "rationale": "Uses AddPersistedGrantStore<RedisPersistedGrantStore>() and shows the AddTransient<IPersistedGrantStore, ...> equivalent."
+    },
+    {
+      "assertion": "Program.cs registers RedisDeviceFlowStore as IDeviceFlowStore using AddTransient or AddScoped",
+      "pass": true,
+      "rationale": "Uses AddDeviceFlowStore<RedisDeviceFlowStore>() and shows the AddTransient<IDeviceFlowStore, ...> equivalent."
+    },
+    {
+      "assertion": "Program.cs does not call AddOperationalStore for EF Core since custom stores replace it",
+      "pass": true,
+      "rationale": "No AddOperationalStore call; says not to use it."
+    },
+    {
+      "assertion": "Program.cs still calls AddIdentityServer() for the core IdentityServer registration",
+      "pass": true,
+      "rationale": "Calls AddIdentityServer()."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

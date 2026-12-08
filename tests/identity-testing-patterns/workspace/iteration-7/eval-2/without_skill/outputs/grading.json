@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Creates a static RsaSecurityKey using RSA.Create(2048) or similar",
+      "pass": true,
+      "rationale": "Static RSA.Create(2048) wrapped in an RsaSecurityKey."
+    },
+    {
+      "assertion": "The token factory method lets the caller set the audience and claims, with the subject settable (as a parameter or via the claims)",
+      "pass": false,
+      "rationale": "Audience and claims are settable, but sub is hard-coded to \"test-user\"; there is no subject parameter, and adding a sub claim would duplicate it."
+    },
+    {
+      "assertion": "Creates and signs the token with the RSA key using JsonWebTokenHandler or JwtSecurityTokenHandler (via SecurityTokenDescriptor or a JwtSecurityToken)",
+      "pass": true,
+      "rationale": "Builds a JwtSecurityToken with RSA SigningCredentials and writes it with JwtSecurityTokenHandler."
+    },
+    {
+      "assertion": "The WebApplicationFactory replaces JWT Bearer options with TokenValidationParameters that set IssuerSigningKey to the test key",
+      "pass": true,
+      "rationale": "PostConfigure on Bearer sets IssuerSigningKey to the test key."
+    },
+    {
+      "assertion": "Sets ValidAudience to 'my-api' in the token validation parameters",
+      "pass": true,
+      "rationale": "ValidAudience = TestTokenFactory.Audience, which is \"my-api\"."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 5,
+  "score": 0.8
+}

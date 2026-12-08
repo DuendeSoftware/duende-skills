@@ -1,0 +1,24 @@
+{
+  "eval_id": 9,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses duende storage migrate --provider oracle --dry-run",
+      "pass": true,
+      "rationale": "Shows `duende storage migrate --provider oracle ... --dry-run`."
+    },
+    {
+      "assertion": "Mentions --schema for Oracle",
+      "pass": true,
+      "rationale": "Explains --schema for Oracle (defaults to the user's schema; e.g. IDS_OWNER)."
+    },
+    {
+      "assertion": "Notes dry-run still connects to read the current version but changes nothing",
+      "pass": true,
+      "rationale": "Says the dry run connects to read the current version and changes nothing."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

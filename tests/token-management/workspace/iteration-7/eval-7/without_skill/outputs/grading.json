@@ -1,0 +1,34 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Output identifies that SaveTokens = true is missing on the OIDC handler and explains it's required for user token management",
+      "pass": true,
+      "rationale": "Finding 2 says SaveTokens is missing and user token management has nothing to use."
+    },
+    {
+      "assertion": "Output identifies that offline_access scope is missing so no refresh tokens will be issued",
+      "pass": true,
+      "rationale": "Finding 3 says there is no offline_access and so no refresh token."
+    },
+    {
+      "assertion": "Output identifies the manual _cachedToken field as incorrect double-caching that won't stay in sync with the library's cache",
+      "pass": true,
+      "rationale": "Finding 6 says _cachedToken never expires or refreshes, and the library already caches."
+    },
+    {
+      "assertion": "Output identifies that .GetToken() is called without first checking .Succeeded, which will throw InvalidOperationException on failure",
+      "pass": true,
+      "rationale": "Finding 7 flags GetToken() being called without checking the result; it doesn't name the exception, but it does identify the issue."
+    },
+    {
+      "assertion": "Output identifies that AddClientCredentialsTokenHandler is used without AddDefaultAccessTokenResiliency(), meaning 401 responses won't be retried",
+      "pass": false,
+      "rationale": "Never mentions AddDefaultAccessTokenResiliency or retrying 401s."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 5,
+  "score": 0.8
+}

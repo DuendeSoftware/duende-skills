@@ -1,0 +1,29 @@
+{
+  "eval_id": 7,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "States deleting a space is a soft delete: pool data is blocked from reads and writes but retained",
+      "pass": true,
+      "rationale": "Says delete is soft: the pool is blocked but data stays in the database."
+    },
+    {
+      "assertion": "Mentions ISpaceAdmin.UndeleteAsync restores the space and its matching rules",
+      "pass": true,
+      "rationale": "Shows UndeleteAsync restoring the space and its match rules."
+    },
+    {
+      "assertion": "Advises authorizing and auditing space deletion/purge as security-boundary changes, reserved for deliberate procedures",
+      "pass": true,
+      "rationale": "Calls these security-boundary changes, limits them to trusted admin paths and requires auditing every operation."
+    },
+    {
+      "assertion": "States permanent removal requires PurgeAsync on a soft-deleted space and is irreversible; a purge_incomplete result means retry",
+      "pass": true,
+      "rationale": "PurgeAsync works only on a deleted space, can't be undone, and purge_incomplete means retry."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

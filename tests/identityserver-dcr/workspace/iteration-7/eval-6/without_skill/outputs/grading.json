@@ -1,0 +1,34 @@
+{
+  "eval_id": 6,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Implements the IClientConfigurationStore interface",
+      "pass": true,
+      "rationale": "MongoClientConfigurationStore implements IClientConfigurationStore."
+    },
+    {
+      "assertion": "Includes an AddAsync method for persisting new clients",
+      "pass": true,
+      "rationale": "Implements AddAsync, which inserts a document."
+    },
+    {
+      "assertion": "Shows the interface accurately: IClientConfigurationStore only defines AddAsync (lookups are done through IClientStore)",
+      "pass": true,
+      "rationale": "Shows the interface with only AddAsync and says IdentityServer reads through IClientStore."
+    },
+    {
+      "assertion": "Does NOT invent members on IClientConfigurationStore such as FindByClientIdAsync, UpdateAsync or DeleteAsync",
+      "pass": true,
+      "rationale": "No extra interface members are invented; FindClientByIdAsync appears only on IClientStore."
+    },
+    {
+      "assertion": "Mentions that client secrets should be stored securely (hashed, not plaintext)",
+      "pass": true,
+      "rationale": "A comment says secrets arrive hashed and plaintext must never be stored."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

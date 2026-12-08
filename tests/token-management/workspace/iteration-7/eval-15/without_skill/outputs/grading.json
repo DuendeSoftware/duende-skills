@@ -1,0 +1,19 @@
+{
+  "eval_id": 15,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States UseCacheAutoTuning defaults to false",
+      "pass": false,
+      "rationale": "Incorrectly states the default is true."
+    },
+    {
+      "assertion": "Explains when enabled the cache entry lifetime uses the actual token expiration, with the first request using DefaultCacheLifetime (5 minutes default)",
+      "pass": false,
+      "rationale": "Doesn't mention DefaultCacheLifetime being used for the first request; it describes fixed versus expires_in only."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 2,
+  "score": 0
+}

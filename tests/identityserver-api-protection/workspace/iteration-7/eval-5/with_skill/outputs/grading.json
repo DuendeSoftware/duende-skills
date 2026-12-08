@@ -1,0 +1,29 @@
+{
+  "eval_id": 5,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Calls ConfigureDPoPTokensForScheme on IServiceCollection (builder.Services), NOT inside the AddJwtBearer options lambda",
+      "pass": true,
+      "rationale": "builder.Services.ConfigureDPoPTokensForScheme(\"token\", ...) is called outside AddJwtBearer, and the response warns against the lambda placement."
+    },
+    {
+      "assertion": "Registers the keyed HybridCache for DPoP replay detection (AddKeyedHybridCache(ServiceProviderKeys.ProofTokenReplayHybridCache)); a distributed cache such as Redis is optional for multi-instance APIs",
+      "pass": true,
+      "rationale": "Calls AddKeyedHybridCache(ServiceProviderKeys.ProofTokenReplayHybridCache) and notes Redis as optional for multi-instance."
+    },
+    {
+      "assertion": "Sets ValidTypes to include 'at+jwt' on the JWT bearer handler",
+      "pass": true,
+      "rationale": "Sets TokenValidationParameters.ValidTypes = [\"at+jwt\"]."
+    },
+    {
+      "assertion": "Mentions or adds the Duende.AspNetCore.Authentication.JwtBearer package",
+      "pass": true,
+      "rationale": "Includes dotnet add package Duende.AspNetCore.Authentication.JwtBearer."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

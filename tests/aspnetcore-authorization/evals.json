@@ -11,7 +11,7 @@
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "Program.cs calls builder.Services.AddAuthorization with options that set FallbackPolicy",
+        "Program.cs sets a FallbackPolicy when registering authorization (either AddAuthorization(options => options.FallbackPolicy = ...) or AddAuthorizationBuilder().SetFallbackPolicy(...))",
         "FallbackPolicy uses RequireAuthenticatedUser()",
         "The /health endpoint has .AllowAnonymous() applied",
         "app.UseAuthorization() is called after app.UseAuthentication()"
@@ -31,7 +31,7 @@
         "An authorization policy requiring the 'catalog.write' scope is defined using RequireClaim",
         "The GET /products endpoint uses .RequireAuthorization() referencing the read policy",
         "The POST /products endpoint uses .RequireAuthorization() referencing the write policy",
-        "builder.Services.AddAuthorization is called to register the policies"
+        "The policies are registered with the authorization services (AddAuthorization(options => options.AddPolicy(...)) or AddAuthorizationBuilder().AddPolicy(...))"
       ]
     },
     {
@@ -61,9 +61,9 @@
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "An authorization policy named 'admin' is defined using RequireRole(\"admin\")",
+        "A centrally defined authorization policy (any name) requires the 'admin' role via RequireRole(\"admin\")",
         "app.MapGroup(\"/admin\") is used to group the admin endpoints",
-        ".RequireAuthorization(\"admin\") or equivalent is applied to the group",
+        ".RequireAuthorization(\"<that policy name>\") is applied to the group, referencing the centrally defined policy by the same name",
         "The individual admin endpoints are registered on the group rather than on app directly"
       ]
     },

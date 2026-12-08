@@ -1,0 +1,29 @@
+{
+  "eval_id": 10,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses a SCIM-style filter expression such as SearchExpression.Create(\"region eq \\\"emea\\\" and enabled eq true\") because the typed ClientFilter has no extended attribute properties",
+      "pass": false,
+      "rationale": "Uses an EF LINQ query on ClientProperties; no SearchExpression."
+    },
+    {
+      "assertion": "Sorts by the attribute with SortBy.Attribute(...) on a queryable, single-valued attribute (set via an object initializer on QueryRequest, not QueryRequest.Create)",
+      "pass": false,
+      "rationale": "Uses LINQ OrderBy; no SortBy.Attribute or QueryRequest."
+    },
+    {
+      "assertion": "Pages with a continuation token: starts with ContinuationTokenDataRange.Beginning(), follows page.ResultsToken via DataRange.FromContinuationToken until HasNextResults is false",
+      "pass": false,
+      "rationale": "Uses keyset paging on Id; no continuation tokens."
+    },
+    {
+      "assertion": "Notes the attribute must be IsQueryable and keeps the same filter for the whole traversal; results are in page.Results",
+      "pass": false,
+      "rationale": "No IsQueryable or page.Results."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 4,
+  "score": 0
+}

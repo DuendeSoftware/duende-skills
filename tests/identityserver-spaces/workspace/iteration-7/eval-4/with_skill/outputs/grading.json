@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that by default unmatched requests (and requests with the /t prefix but no match) return 404",
+      "pass": true,
+      "rationale": "Calls 404 the default and notes /t/unknown-tenant still returns 404 even with fallback."
+    },
+    {
+      "assertion": "Warns FallbackToDefault should only be enabled when serving unmatched host/path from the default space is an intentional part of the isolation model",
+      "pass": true,
+      "rationale": "Says to enable only if the default space is a deliberate landing zone, documented as an isolation choice."
+    },
+    {
+      "assertion": "States a strict 404 is safer for multi-tenant deployments",
+      "pass": true,
+      "rationale": "Says 'Usually not. The 404 is the safe default' and recommends keeping strict 404."
+    },
+    {
+      "assertion": "Mentions the default space uses data pool 0",
+      "pass": true,
+      "rationale": "Says the default space is data pool 0."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

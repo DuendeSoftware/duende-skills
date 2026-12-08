@@ -1,0 +1,29 @@
+{
+  "eval_id": 8,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Recommends setting options.KeyManagement.Enabled = false in test configuration",
+      "pass": true,
+      "rationale": "Section 1 sets `options.KeyManagement.Enabled = false` in the test factory."
+    },
+    {
+      "assertion": "Recommends AddDeveloperSigningCredential(persistKey: false) to avoid disk writes",
+      "pass": true,
+      "rationale": "Uses `.AddDeveloperSigningCredential(persistKey: false)` and warns the default writes tempkey.jwk."
+    },
+    {
+      "assertion": "Warns against hard-coding localhost ports — use factory.CreateClient() BaseAddress instead",
+      "pass": true,
+      "rationale": "Shows hard-coded `https://localhost:5001/connect/token` as wrong and uses `factory.CreateClient()` with BaseAddress."
+    },
+    {
+      "assertion": "Mentions the risk of sharing HttpClient or ClaimsProvider state across parallel tests",
+      "pass": true,
+      "rationale": "Pitfall table flags a shared TestClaimsProvider/static Config under parallel xUnit runs and how to reset it."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

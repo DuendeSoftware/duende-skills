@@ -1,7 +1,7 @@
 {
   "name": "duende-skills",
-  "version": "0.4.0",
-  "description": "Duende development skills and agents — covering OAuth/OIDC protocols, IdentityServer, token management, ASP.NET Core authentication/authorization, BFF patterns, and secure identity architecture",
+  "version": "0.5.0",
+  "description": "Duende development skills and agents — covering OAuth/OIDC protocols, IdentityServer, token management, ASP.NET Core authentication/authorization, BFF patterns, the Duende CLI, and secure identity architecture",
   "author": {
     "name": "Duende Software",
     "email": "support@duendesoftware.com"
@@ -21,7 +21,8 @@
     "token-management",
     "duende",
     "dotnet",
-    "security"
+    "security",
+    "duende-cli"
   ],
   "logo": "assets/icon.png",
   "skills": "./skills/"

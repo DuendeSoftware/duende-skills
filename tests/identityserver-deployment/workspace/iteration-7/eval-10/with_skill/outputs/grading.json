@@ -1,0 +1,39 @@
+{
+  "eval_id": 10,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that the iss claim is derived from the request host by default, so different host names per region produce different issuers; every instance must resolve the same issuer (same public host/path base, or fixed IssuerUri for a single issuer)",
+      "pass": true,
+      "rationale": "Explains iss from request host differs per region; recommends one public host/path base or fixed IssuerUri."
+    },
+    {
+      "assertion": "States that operational data (grants, codes, refresh tokens) must be visible in every active region almost immediately, otherwise redemption fails with invalid_grant due to replication lag",
+      "pass": true,
+      "rationale": "States operational data must be visible to every instance almost immediately or invalid_grant occurs."
+    },
+    {
+      "assertion": "Recommends sharing signing keys across regions via a shared key store",
+      "pass": true,
+      "rationale": "Recommends both regions use the same shared signing key store."
+    },
+    {
+      "assertion": "Recommends sharing ASP.NET Core Data Protection keys and setting the same explicit application name",
+      "pass": true,
+      "rationale": "Shares DP keys with same explicit SetApplicationName."
+    },
+    {
+      "assertion": "Mentions synchronized clocks across regions",
+      "pass": true,
+      "rationale": "'Synchronize clocks (NTP) on all nodes.'"
+    },
+    {
+      "assertion": "Suggests active-passive/regional failover with defined RPO/RTO if synchronous consistency across regions is not achievable",
+      "pass": true,
+      "rationale": "Recommends switching to active-passive/regional failover with defined RPO/RTO."
+    }
+  ],
+  "pass_count": 6,
+  "total_count": 6,
+  "score": 1
+}

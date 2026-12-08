@@ -1,0 +1,29 @@
+{
+  "eval_id": 2,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses options.Authentication(auth => auth.UseSmtpOtpDispatcher(...)) inside the AddUserManagement options lambda",
+      "pass": true,
+      "rationale": "options.Authentication(auth => auth.UseSmtpOtpDispatcher(smtp => ...)) inside AddUserManagement."
+    },
+    {
+      "assertion": "Configures SMTP host and port",
+      "pass": true,
+      "rationale": "Sets smtp.Host and smtp.Port = 587."
+    },
+    {
+      "assertion": "Sets the required FromEmail and FromName options (not invented Username/Password/FromAddress)",
+      "pass": true,
+      "rationale": "Sets FromEmail and FromName and labels them required; no invented Username/Password."
+    },
+    {
+      "assertion": "Does NOT use ConsoleOtpDispatcher for production (or warns against it)",
+      "pass": true,
+      "rationale": "Uses SMTP for production and limits the console/mail-catcher option to local development."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

@@ -1,0 +1,24 @@
+{
+  "eval_id": 16,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses ConfigureClientCache(\"partner-api\", ...) or Configure<ClientCredentialsClientCacheOptions>(\"partner-api\", ...)",
+      "pass": false,
+      "rationale": "Sets properties on the AddClient configuration; it uses neither ConfigureClientCache nor ClientCredentialsClientCacheOptions."
+    },
+    {
+      "assertion": "Sets UseCacheAutoTuning = false and DefaultCacheLifetime = TimeSpan.FromMinutes(2) on the per-client options",
+      "pass": false,
+      "rationale": "Sets the values on ClientCredentialsClient, not on per-client cache options."
+    },
+    {
+      "assertion": "States this requires Duende.AccessTokenManagement v4.3 and that null properties fall back to the global options",
+      "pass": false,
+      "rationale": "Doesn't mention v4.3 or the null fallback."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

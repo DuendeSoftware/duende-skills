@@ -1,0 +1,34 @@
+{
+  "eval_id": 111,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that when Duende Storage's default instance or Spaces is registered, IdentityServer uses a Storage-backed distributed lock so only one node creates or rotates signing keys at a time (per space)",
+      "pass": true,
+      "rationale": "Says with Duende Storage default instance or Spaces, a Storage-backed distributed lock guards key creation, per space."
+    },
+    {
+      "assertion": "States that without Storage or Spaces key creation uses a process-local lock, and a shared file-system or EF key store alone does not coordinate key creation across nodes",
+      "pass": true,
+      "rationale": "States without Storage/Spaces only a process-local lock exists and shared file system/EF store doesn't coordinate."
+    },
+    {
+      "assertion": "Mentions KeyManagement.KeyCreationLockTimeout (default 60 seconds, must be greater than zero) and that on timeout IdentityServer re-reads the store and uses an existing usable key, otherwise key retrieval fails",
+      "pass": true,
+      "rationale": "Covers KeyCreationLockTimeout default 60s, must be >0, re-read on timeout and failure if no key."
+    },
+    {
+      "assertion": "Warns that if a node pauses past its lease expiry two keys can be created and nodes may publish different JWKS temporarily",
+      "pass": true,
+      "rationale": "Lease expiry caveat: two keys created and nodes may briefly publish different JWKS."
+    },
+    {
+      "assertion": "Notes KeyManagement.CacheLockTimeout is obsolete in 8.1",
+      "pass": true,
+      "rationale": "Notes CacheLockTimeout is obsolete in 8.1."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

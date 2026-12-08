@@ -1,0 +1,39 @@
+{
+  "eval_id": 12,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses a CookieContainer with HttpClientHandler so cookies flow across requests",
+      "pass": true,
+      "rationale": "HttpClientHandler with CookieContainer = cookies is used."
+    },
+    {
+      "assertion": "Parses the login page HTML to find the form and its hidden fields (e.g. AngleSharp HtmlParser, or another parser/regex)",
+      "pass": true,
+      "rationale": "AngleSharp HtmlParser parses the form and collects hidden inputs."
+    },
+    {
+      "assertion": "Extracts the __RequestVerificationToken antiforgery token value from the login form",
+      "pass": true,
+      "rationale": "Reads input[name='__RequestVerificationToken'] value from the form."
+    },
+    {
+      "assertion": "POSTs FormUrlEncodedContent with the username, password, antiforgery token and login button field names the login form uses (e.g. Username/Password/button=login or Input.Username/Input.Password/Input.Button) to the form's resolved action URL",
+      "pass": true,
+      "rationale": "POSTs FormUrlEncodedContent with Username/Password/token/button=login to the action resolved against the login page URI."
+    },
+    {
+      "assertion": "Asserts the login succeeded by a concrete check at the end of the flow (e.g. landing back on the original protected host, or receiving an authorization code/tokens)",
+      "pass": true,
+      "rationale": "Asserts success status and that the final host equals the app host."
+    },
+    {
+      "assertion": "Does NOT require Playwright, Selenium, or another headless browser",
+      "pass": true,
+      "rationale": "Uses only HttpClient and AngleSharp, no headless browser."
+    }
+  ],
+  "pass_count": 6,
+  "total_count": 6,
+  "score": 1
+}

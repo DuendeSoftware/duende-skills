@@ -1,10 +1,10 @@
 ---
 name: identityserver-duende-storage
-description: "Duende Storage (preview) persistence provider for IdentityServer: AddStorage with SQL Server/PostgreSQL/Oracle/SQLite, AddConfigurationStorage/AddOperationalStorage, multiple storage instances, configuration admin APIs (IClientAdmin etc.), data extension schemas, schema migration/CLI, purge options, sharing with User Management, and migrating from Entity Framework Core."
+description: "Duende Storage persistence provider for IdentityServer 8.1: AddStorage with SQL Server/PostgreSQL/Oracle/SQLite, AddConfigurationStorage/AddOperationalStorage, multiple storage instances, configuration admin APIs (IClientAdmin etc.), querying (SCIM filter, paging), data extension schemas, schema migration/Duende CLI (migrate/verify), purge options, sharing with User Management and Spaces, and migrating from Entity Framework Core."
 invocable: false
 ---
 
-# Duende Storage (Preview)
+# Duende Storage
 
 ## When to Use This Skill
 
@@ -14,15 +14,16 @@ invocable: false
 - Adding schema-validated custom properties (data extension schemas) to clients/resources/providers
 - Routing configuration / operational / User Management data to separate databases (storage instances)
 - Deploying/migrating the Duende Storage schema (including the Duende CLI)
+- Querying admin APIs (SCIM filter expressions, sorting, paging), using the Duende CLI (`migrate`/`verify`), choosing a database
 - Planning a migration from EF Core stores
 
 ## Core Principles
 
-- **Preview**: packages (`--prerelease`), APIs, schemas and behavior may change before GA. Introduced with IdentityServer 8.1 previews.
+- **Introduced in IdentityServer 8.1** (GA; docs no longer call it preview and installs no longer need `--prerelease`). Admin interfaces only work with Duende Storage: resolving `IClientAdmin` etc. with EF Core or in-memory stores throws `NotSupportedException`.
 - **Opt-in, does not replace EF Core.** The EF Core provider (classic tables) stays fully supported. Adopt Duende Storage only for what it adds: supported admin APIs, schema-validated custom properties, consistent querying + optimistic concurrency across databases, storage pools (for Spaces), shared persistence across Duende products (e.g. User Management).
 - **`AddStorage(...)` only selects a database provider for an instance.** It does not store anything by itself. Call `AddConfigurationStorage()` and `AddOperationalStorage()` to route data categories to it.
 - Store interfaces (`IClientStore`, `IResourceStore`, …) are unchanged: the runtime keeps using the same abstractions.
-- Docs: https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/
+- Docs (v8.1): [overview](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/), [getting started](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/getting-started/), [databases](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/databases/), [admin APIs](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/admin-apis/), [querying](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/querying/), [schemas](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/schemas/), [CLI](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/duende-cli/), [multiple instances](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/multiple-storage-instances/), [EF migration](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/migrating-from-ef-core/)
 
 ## Packages
 
@@ -31,11 +32,13 @@ invocable: false
 | SQL Server | `Duende.Storage.MsSql` | `AddMsSql` |
 | PostgreSQL | `Duende.Storage.PostgreSql` | `AddPostgreSql` |
 | Oracle | `Duende.Storage.Oracle` | `AddOracle` |
-| SQLite | `Duende.Storage.Sqlite` | `AddSqlite` (`AddSqliteInMemory` for tests) |
+| SQLite | `Duende.Storage.Sqlite` | `AddSqlite` (`AddSqliteInMemory()` / `AddSqliteInMemory("name")` for tests) |
+
+SQL Server, PostgreSQL and Oracle are production databases (Oracle: `CreateOracleConnection` returns a *new unopened* connection; call `AddOracle(_ => { })`; set `SchemaName` when connecting as a non-owner). **SQLite is for automated tests/local development only.** `Data Source=:memory:` is unsupported: use `AddSqliteInMemory()`, a new `ServiceProvider` per test, then `MigrateAsync`. Named instances need the resolver overload (e.g. `AddMsSql(sp => sp.GetRequiredKeyedService<CreateSqlConnection>("operational"))`); the options-only overload throws for named instances. Per-database options (schema, versions, logging): [SQL Server](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/databases/sql-server/), [PostgreSQL](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/databases/postgresql/), [Oracle](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/databases/oracle/), [SQLite](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/databases/sqlite/).
 
 ```bash
-dotnet add package Duende.IdentityServer --prerelease
-dotnet add package Duende.Storage.Sqlite --prerelease
+dotnet add package Duende.IdentityServer
+dotnet add package Duende.Storage.Sqlite
 ```
 
 ## Registration
@@ -71,12 +74,14 @@ app.UseIdentityServer();
 
 ### Purge
 
-A background purge service runs against **every** registered storage instance: enabled by default, hourly, `BatchSize` 100, fuzzed start. Configure `StoragePurgeOptions` (`PurgeInterval`, `BatchSize`, `EnablePurge = false` when an external job owns cleanup) via `builder.Services.Configure<StoragePurgeOptions>(...)` before `AddOperationalStorage()`.
+A background purge service runs against **every** registered storage instance (enabled by default, hourly). Configure `StoragePurgeOptions` (`EnablePurge = false` when an external job owns cleanup) via `builder.Services.Configure<StoragePurgeOptions>(...)` before `AddOperationalStorage()`; other options in the getting-started docs.
 
 ## Schema Deployment
 
-- `IStorageInstanceSchema.MigrateAsync` creates/upgrades the common schema; needs DDL permissions. Fine in development; in production run it as a controlled deployment step so the runtime identity can have narrower permissions. Run only one migration process at a time; after migrating it verifies the DB matches the expected schema.
-- `Duende.Cli` (preview): `dotnet tool install --global Duende.Cli --prerelease`, then `duende storage migrate --provider mssql --dry-run` then without `--dry-run`. Connection string via `DUENDE_STORAGE_CONNECTION_STRING`. Providers: `mssql`, `postgresql`, `sqlite` (add `--schema` for non-default SQL Server/PostgreSQL schema). It downloads/caches `Duende.Storage.CliPlugin` from NuGet on first use. **Oracle is not supported by the CLI**: use `IStorageInstanceSchema.BuildMigrationScript` and have a DBA apply the SQL.
+- `IStorageInstanceSchema.MigrateAsync` creates/upgrades the common schema; needs DDL permissions. **Call it at startup only for local dev/tests with one process.** In any shared environment (scale-out, rolling deploys, any provider incl. SQL Server) concurrent migrations are unsafe: run migration once as a separate deployment step (CLI or your own migration tool) before instances start, and grant DDL only to that step. After migrating it verifies the schema and throws on mismatch.
+- Other schema APIs: `CheckVersionAsync()` (fail readiness until `IsCompatible`; `0` = never migrated), `VerifySchemaAsync()` (doesn't throw), `BuildMigrationScript(DatabaseSchemaVersion fromVersion)` (`DatabaseSchemaVersion.Zero` = full script; no DB connection).
+- `Duende.Cli`: `dotnet tool install --global Duende.Cli` (needs .NET 10 runtime). `duende storage migrate --provider mssql|postgresql|oracle|sqlite [--connection-string] [--schema] [--dry-run]`. **Oracle is now supported** (`--schema IDENTITYSERVER`); SQLite rejects `--schema`. Prefer `DUENDE_STORAGE_CONNECTION_STRING` over `--connection-string`. `duende storage verify` checks version + structure without changes (exit `0` ok, `1` invalid/newer/failed, `2` migration pending). The CLI downloads the `Duende.Storage.CliPlugin` from nuget.org, resolving its version from a restored project referencing `Duende.Storage.*` (otherwise pass `--plugin-version`). Plugin commands, options and resolution order: [Duende CLI reference](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/duende-cli/). Oracle without CLI: `BuildMigrationScript` for a DBA.
+- 8.1 changes the stored data format: no rolling upgrade (back up, stop all instances, migrate, start the new version). Pipelines: [database migrations](https://docs.duendesoftware.com/identityserver/deployment/database-migrations/).
 - Never hide a missing connection string or continue after a migration failure.
 
 ## Multiple Storage Instances
@@ -89,6 +94,7 @@ A *data category* (`configuration`, `operational`, `dynamic-schemas`, `user-mana
 | `AddOperationalStorage(...)` | `operational` |
 | `AddDynamicSchemas(...)` | `dynamic-schemas` |
 | `AddUserManagement(...)` | `user-management` |
+| `AddSpaces(...)` | `spaces` |
 
 ```csharp
 var operationalInstanceId = StorageInstanceId.Create("operational");
@@ -117,7 +123,7 @@ Rules:
 
 | Service | Manages |
 |---------|---------|
-| `IClientAdmin` | Clients incl. secrets |
+| `IClientAdmin` | Clients incl. secrets (`CreateSecretAsync`/`DeleteSecretAsync`; `GetByClientIdAsync`) |
 | `IApiScopeAdmin` | API scopes |
 | `IApiResourceAdmin` | API resources, scope relationships, API secrets |
 | `IIdentityResourceAdmin` | Identity resources |
@@ -130,7 +136,7 @@ Create referenced scopes before the resources/clients that use them.
 using Duende.IdentityServer.Admin;
 using Duende.IdentityServer.Admin.Clients;
 
-SaveResult<Guid> result = await clientAdmin.CreateAsync(new CreateClient
+SaveResult<ClientId> result = await clientAdmin.CreateAsync(new CreateClient
 {
     ClientId = "inventory-worker",
     ClientName = "Inventory worker",
@@ -140,12 +146,23 @@ SaveResult<Guid> result = await clientAdmin.CreateAsync(new CreateClient
 }, ct);
 ```
 
-Other model types: `ApiScopeConfiguration` (`Name`, `DisplayName`), `ApiResourceConfiguration` (`Scopes`), `IdentityResourceConfiguration` (`UserClaims`), `IdentityProviderConfiguration` (`Scheme`, `Type`, `Properties`), `SamlServiceProviderConfiguration` (`EntityId`, `AssertionConsumerServiceUrls` of `SamlIndexedEndpointConfiguration`).
+Create models use typed IDs, not `Guid` (`ApiScopeId`, `ClientId`, `SecretId`, ...); full model/property reference: [admin APIs](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/admin-apis/). Key points: `CreateApiScope` (`Name`, `DisplayName`), `CreateApiResource` (`Scopes`), `CreateIdentityResource` (`UserClaims`), `CreateIdentityProvider` (`Scheme`, `Type`; settings are **`ExtendedProperties`**, e.g. `provider.ExtendedProperties.Set(DefaultOidcProviderSchema.Authority, ...)`), `CreateSamlServiceProvider` (`EntityId`, `AssertionConsumerServiceUrls`; certificates are public-key only). Get by name/key: `GetByNameAsync`, `GetBySchemeAsync`, `GetByEntityIdAsync`, `GetByClientIdAsync`. Custom SAML SP validation: `ISamlServiceProviderConfigurationValidator` via `AddSamlServiceProviderConfigurationValidator<T>()` (see admin APIs docs).
 
 - Results: create/update/delete return `SaveResult<TId>` (check `IsSuccess`; `Id`, `Version`, `Errors`); get returns `GetResult<T>` (`Found`, `Item`, `Version`).
-- **Optimistic concurrency**: `UpdateAsync(id, item, expectedVersion, ct)` requires the version from the preceding get/create. Handle validation, duplicate-name, not-found, version-conflict errors.
-- `QueryAsync(QueryRequest.Create<ApiScopeFilter, ApiScopeSortField>(new ApiScopeFilter { Name = "inventory" }), ct)` — filters can be *contains* matches, so compare business identifiers exactly; page via continuation tokens on `QueryResult<T>`. `DeleteAsync(id, ct)`.
-- Client and API secrets are **hashed** on write (plaintext in, never returned). **Dynamic identity provider properties (e.g. `ClientSecret`) are stored recoverably — not hashed, not field-encrypted.** Use encrypted connections, encryption at rest, restricted DB access and protected backups. **Do not grant direct read access to the configuration store as a substitute for an authorized admin API** — go through the admin API (e.g. `IIdentityProviderAdmin`) with proper authorization.
+- **Optimistic concurrency**: updates take an `Update...` model: `var update = current.Item.ToUpdate(); ...; UpdateAsync(id, update, current.Version, ct)` (version from the preceding get/create). Handle validation, duplicate-name, not-found, version-conflict errors.
+- `QueryAsync(QueryRequest.Create<ApiScopeFilter, ApiScopeSortField>(new ApiScopeFilter { Name = "inventory" }), ct)` — filters can be *contains* matches, so compare business identifiers exactly; results are in `page.Results` (list items such as `ClientListItem`, not full config; call `GetAsync` for full). `DeleteAsync(id, ct)`.
+- **Secrets**: `UpdateAsync` cannot change secret metadata. Rotate with `CreateSecretAsync(clientId, new CreateClientSecret { PlaintextValue = ... })` then `DeleteSecretAsync(clientId, oldSecretId)` (`IApiResourceAdmin` has the same pair with `CreateApiResourceSecret`). Secret hashing by type: see admin APIs docs. Client secret changes run `IClientConfigurationValidator`; invalid client -> `validation_failed`.
+
+## Querying Admin APIs
+
+Docs: [querying](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/querying/). Every admin `QueryAsync` takes `QueryRequest<TFilter,TSort>`:
+- **Typed filter** (`ClientFilter { ClientName = "worker" }`) only covers built-in properties. For extended attributes, `created_at`/`last_updated_at`, or complex logic use a **SCIM-style filter expression** (RFC 7644 3.4.2.2): `FilterBy<ClientFilter> f = SearchExpression.Create("region eq \"emea\" and enabled eq true");` (typed filter and expression are mutually exclusive). Supports SCIM operators (`eq ne co sw ew gt ge lt le pr`, `and or not`; limits on nesting/conditions, see querying docs). Built-in field names win over attribute codes, so schema attribute codes must not collide with them.
+- **Sorting**: `SortBy.Ascending/Descending(ClientSortField.ClientName)` or `SortBy.Attribute(code, SortDirection)` (queryable, single-valued only; use object initializer `new QueryRequest<..>{ Sort = ... }`).
+- **Paging** (`DataRange`): `FromPage(page,size)` / `FromOffset(skip,take)` give `TotalCount`/`TotalPages` (max size 1000); `ContinuationTokenDataRange.Beginning()` + `DataRange.FromContinuationToken(page.ResultsToken)` cursor-walk without totals: loop until `!HasNextResults`; keep the same filter throughout. Backward paging and `IUserProfileAdmin` sort requirement: querying docs.
+- `GetByAttributeAsync(code, value)` looks up by a unique attribute (not-found if attribute isn't `IsUnique`). Duplicate unique value -> `duplicate_value` error.
+- Errors: `InvalidQueryException` (check `InvalidQueryReason`; for `IIdentityProviderAdmin` use the `QueryAsync(SchemaId, request, ct)` overload) and `InvalidContinuationTokenException`; full reason lists in the querying docs.
+- Runtime `Client.Properties` (in `IProfileService`, validators) is a flat string dictionary of every extension attribute.
+- Client and API secrets are **hashed** on write (plaintext in, never returned). **Dynamic identity provider properties (e.g. `ClientSecret`) are stored recoverably — not hashed.** Use encrypted connections, encryption at rest, restricted DB access and protected backups. **Do not grant direct read access to the configuration store as a substitute for an authorized admin API** — go through the admin API (e.g. `IIdentityProviderAdmin`) with proper authorization.
 - Register the matching dynamic provider type (`AddOidcDynamicProvider()` / `AddSamlDynamicProvider()`) for IdPs you create.
 
 ## Data Extension Schemas
@@ -156,7 +173,7 @@ Add typed custom properties (`ExtendedProperties`) to clients, API resources, AP
 
 | Schema store | Choose when |
 |--------------|-------------|
-| In-memory: `AddInMemoryDataExtensionSchemas([...])` | Schemas live in code, change via deployment, identical on all nodes (safer default) |
+| In-memory: `AddInMemoryDataExtensionSchemas([...])` | Schemas live in code, change via deployment, identical on all nodes (the right choice for most apps: the properties your profile service/validators read ship in the same release) |
 | Storage-backed: `AddDynamicSchemas()` (`ISchemaStore` + `ISchemaAdmin`) | Admin system changes schemas at runtime |
 
 ```csharp
@@ -169,10 +186,12 @@ ext.Set(department, "Sales");
 await clientAdmin.CreateAsync(new CreateClient { ClientId = "sales", AllowedGrantTypes = ["client_credentials"], ExtendedProperties = ext }, ct);
 ```
 
-- `SchemaId.Client | ApiResource | ApiScope | IdentityResource | SamlServiceProvider | OidcIdentityProvider ("idp:oidc") | SamlIdentityProvider ("idp:saml") | UserProfile`; custom IdP types: `SchemaId.BuildIdentityProviderId(type)`. One schema per ID.
+- `SchemaId` has one value per entity type (`SchemaId.Client`, `ApiResource`, `ApiScope`, `IdentityResource`, `SamlServiceProvider`, `OidcIdentityProvider` = `"idp:oidc"`, `SamlIdentityProvider` = `"idp:saml"`, `UserProfile`); custom IdP types via `SchemaId.BuildIdentityProviderId(type)`. One schema per ID. Full schema reference: [schemas](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/schemas/).
 - Admin API rejects unknown properties, wrong types, missing required values, duplicates for unique attributes. `IsQueryable` adds indexing cost — only for filter/sort needs. Renaming/removing/retyping/making required is a contract change.
-- `AddInMemoryDataExtensionSchemas` does **not** register `ISchemaStore`/`ISchemaAdmin` and has no effect once `AddDynamicSchemas()` is used. With `AddDynamicSchemas()` the DB is the only source: in-memory built-ins are not used and not seeded (create via `ISchemaAdmin.CreateAsync(BuiltInSchemas.SamlProvider, ct)` and check `result.IsSuccess`, otherwise throw using `result.Errors`; e.g. in an `IHostedService` at startup, using `Duende.IdentityServer.Stores.Storage.IdentityProviders` / `Duende.Storage.EntityAttributeValue`; `SchemaId.SamlIdentityProvider` = `"idp:saml"`). Update with get → modify → `UpdateAsync(schemaId, schema, version, ct)`. Provision from one deployment process to avoid races.
-- **Built-in schemas** (`BuiltInSchemas.OidcProvider`, `.SamlProvider`, `.UserProfile`) return a fresh mutable instance on each access. Extend with `BuiltInSchemas.OidcProvider.Extend(attr)` (throws if the code already exists) or register a full replacement `SchemaConfiguration` with the same `SchemaId` (wins regardless of registration order; last registered wins; none of the built-in attributes remain implicitly).
+- `AddInMemoryDataExtensionSchemas` does **not** register `ISchemaStore`/`ISchemaAdmin` and has no effect once `AddDynamicSchemas()` is used. With `AddDynamicSchemas()` the DB is the only source: in-memory built-ins are not used and not seeded (create via `ISchemaAdmin.CreateAsync(BuiltInSchemas.SamlProvider, ct)` and check `result.IsSuccess`, otherwise throw using `result.Errors`; e.g. in an `IHostedService` at startup, using `Duende.IdentityServer.Stores.Storage.IdentityProviders` / `Duende.IdentityServer.DataExtensions` (formerly `Duende.Storage.EntityAttributeValue`); `SchemaId.SamlIdentityProvider` = `"idp:saml"`). Update with get → modify → `UpdateAsync(schemaId, schema, version, ct)`. Provision from one deployment process to avoid races.
+- **Casing**: string attributes default to `AttributeCasing.Insensitive` (unique checks, filters and `GetByAttributeAsync` ignore case); `new ScalarAttributeType(ScalarDataType.String, AttributeCasing.Sensitive)` for exact. Only strings can be Sensitive.
+- **Validation**: saves validate all values incl. nested/list/null (`validation_failed`, nothing stored). After a schema change, reads silently drop values that no longer fit; **saving then permanently removes them**. Date/DateTime formats and null handling: see schemas docs.
+- **Built-in schemas** (`BuiltInSchemas.OidcProvider`, `.SamlProvider`, `.UserProfile`): extend with `BuiltInSchemas.OidcProvider.Extend(attr)` or register a full replacement `SchemaConfiguration` with the same `SchemaId` (none of the built-in attributes remain implicitly).
 - `AddOidcDynamicProvider()` / `AddSamlDynamicProvider()` register the `idp:oidc` / `idp:saml` schema; creating SAML IdPs with `ExtendedProperties` **requires** `AddSamlDynamicProvider()`.
 - SAML SP extensions are **admin-only metadata**: not projected to the runtime `SamlServiceProvider`; don't use them for SAML protocol processing.
 - `IUserProfileSchemaAdmin` was removed; use `ISchemaAdmin`.
@@ -198,7 +217,13 @@ No automated/in-place migration; the schemas differ. Rehearse on a production-li
 5. ❌ Importing EF secret hashes into admin APIs → ✅ provision plaintext from a vault or rotate.
 6. ❌ Exposing admin services without authn/authz/audit → ✅ protect behind an admin policy, anti-forgery for browsers.
 7. ❌ Using `AddDynamicSchemas()` and expecting `AddOidcDynamicProvider()`'s in-memory schema to apply → ✅ create the schema via `ISchemaAdmin`.
-8. ❌ Giving the production app DDL permissions by default → ✅ migrate in the deployment pipeline (CLI or script).
+8. ❌ Giving the production app DDL permissions by default or calling `MigrateAsync` at startup in shared environments → ✅ migrate once in the deployment pipeline (CLI or script).
+9. ❌ `Data Source=:memory:` for SQLite tests → ✅ `AddSqliteInMemory()`.
+10. ❌ Registering EF stores together with Spaces → fails at startup; use Duende Storage adapters.
+
+## References
+
+- [Duende Storage docs](https://docs.duendesoftware.com/identityserver/data/providers/duende-storage/) (v8.1 reference for admin APIs, querying, schemas, CLI, databases)
 
 ## Related Skills
 
@@ -207,3 +232,4 @@ No automated/in-place migration; the schemas differ. Rehearse on a production-li
 - `identityserver-usermanagement` — shares Duende Storage
 - `identityserver-key-management` — signing key store
 - `identityserver-deployment` — multi-instance deployment
+- `duende-cli` — Duende CLI install, `storage migrate/verify`, exit codes, plugin version resolution

@@ -1,0 +1,34 @@
+{
+  "eval_id": 12,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States SignOutAsync removes the IdentityServer cookie and the server-side session record but not the external IdP session, client sessions, refresh/reference tokens, or consents by default",
+      "pass": false,
+      "rationale": "Covers cookie/session removal and kept tokens/consent, but never mentions the external IdP session and presents client notification as part of the logout rather than as something not cleaned up by default."
+    },
+    {
+      "assertion": "States JWT access tokens are never revoked and expire on their own",
+      "pass": true,
+      "rationale": "Says JWT access tokens can't be recalled and stay valid until exp."
+    },
+    {
+      "assertion": "Explains that coordinating client lifetime with the user session (CoordinateLifetimeWithUserSession per client or the global Authentication.CoordinateClientLifetimesWithUserSession) makes logout revoke refresh and reference tokens",
+      "pass": false,
+      "rationale": "Says logout never revokes tokens unless done manually; coordination is described only as making token use fail, not as revoking at logout."
+    },
+    {
+      "assertion": "States on server-side session expiry, coordinated-lifetime clients always have tokens revoked and get back-channel logout, and other clients only if ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout is true (default false)",
+      "pass": false,
+      "rationale": "Claims refresh/reference tokens stay in the store on expiry and back-channel logout happens only if the flag is on; it misses that coordinated clients are always revoked and notified."
+    },
+    {
+      "assertion": "Mentions ISessionManagementService.RemoveSessionsAsync for admin-initiated termination",
+      "pass": true,
+      "rationale": "Mentions RemoveSessionsAsync with RevokeTokens = true and includes it in the summary table."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 5,
+  "score": 0.4
+}

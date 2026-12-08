@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Warns against using in-memory stores in production",
+      "pass": true,
+      "rationale": "Says in-memory is fine only for dev/demos and production should use a database."
+    },
+    {
+      "assertion": "Implements ISamlServiceProviderStore with FindByEntityIdAsync(string entityId, CancellationToken ct)",
+      "pass": false,
+      "rationale": "FindByEntityIdAsync(string entityId) has no CancellationToken parameter."
+    },
+    {
+      "assertion": "Implements GetAllSamlServiceProvidersAsync returning IAsyncEnumerable<SamlServiceProvider>",
+      "pass": false,
+      "rationale": "GetAllSamlServiceProvidersAsync is not implemented."
+    },
+    {
+      "assertion": "Uses AddSamlServiceProviderStore<T>() for registration",
+      "pass": true,
+      "rationale": "Registers .AddSamlServiceProviderStore<DbSamlServiceProviderStore>()."
+    },
+    {
+      "assertion": "Shows AddSamlServiceProviderStoreCache<T>() for adding HybridCache layer",
+      "pass": false,
+      "rationale": "Uses AddInMemoryCaching and a hand-written IMemoryCache decorator, not AddSamlServiceProviderStoreCache<T>()."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 5,
+  "score": 0.4
+}

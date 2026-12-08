@@ -23,7 +23,7 @@ Use this skill when:
 2. **Least Privilege Scopes** — Grant clients only the scopes they need. Avoid wildcard or overly broad scope assignments.
 3. **Automatic Key Management** — Prefer the built-in automatic key rotation over static key configuration in production.
 4. **API Resources for Audience Isolation** — Use `ApiResource` to control the `aud` claim and isolate API boundaries. Use `ApiScope` for fine-grained permission modeling within those boundaries.
-5. **Server-Side Sessions for Enterprise** — Enable server-side sessions when you need centralized session management, back-channel logout, or session queries.
+5. **Server-Side Sessions (Standard and above)** — Enable server-side sessions when you need centralized session management, back-channel logout, or session queries.
 
 ## Related Skills
 
@@ -36,7 +36,16 @@ Use this skill when:
 - `token-management` — Client-side token lifecycle with Duende.AccessTokenManagement
 - `aspnetcore-authentication` — Configuring OIDC authentication in client applications
 
-Docs: https://docs.duendesoftware.com/identityserver/configuration
+Docs:
+- Configuration: https://docs.duendesoftware.com/identityserver/configuration/
+- Clients: https://docs.duendesoftware.com/identityserver/fundamentals/clients/
+- Resources: https://docs.duendesoftware.com/identityserver/fundamentals/resources/
+- Key management: https://docs.duendesoftware.com/identityserver/fundamentals/key-management/
+- Server-side sessions: https://docs.duendesoftware.com/identityserver/ui/server-side-sessions/
+- Options reference (v8): https://docs.duendesoftware.com/identityserver/reference/v8/options/
+- Client model reference (v8): https://docs.duendesoftware.com/identityserver/reference/v8/models/client/
+
+> **Diagnostics data (7.3+):** the host periodically writes a diagnostics summary to logs (`options.Diagnostics`, may be chunked). In 8.1 it adds `UserManagement`, `Spaces` and `Storage` sections when those are registered (no PII or secrets), `FeatureSkusUsed`/`EntitledSkuIds` in `LicenseUsageSummary`, and a `FailedDiagnosticEntries` array if a section failed to collect. See https://docs.duendesoftware.com/identityserver/diagnostics/data/ . OpenTelemetry: Duende Storage emits `duende.storage.operation.count`/`.duration` from the `Duende.Storage` meter (8.1; `AddMeter("Duende.Storage")`); IdentityServer metrics use the `Duende.IdentityServer` meter from 7.3 (before: `Duende.IdentityServer.Experimental`).
 
 ---
 
@@ -388,6 +397,8 @@ options.KeyManagement.KeyPath = "/home/shared/keys";
 
 Alternatively, use the EF Core operational store for database-backed key storage (see `identityserver-stores`).
 
+**Key creation across nodes (8.1+):** when Duende Storage's default instance or Spaces is registered, IdentityServer takes a Storage-backed distributed lock (per space) so only one node creates/rotates signing keys at a time; with neither, key creation uses a process-local lock, and a shared file-system/EF key store alone does **not** coordinate key creation between nodes. `KeyManagement.KeyCreationLockTimeout` (default 60 s, must be > 0) controls how long a node waits for the lock; on timeout it re-reads the store and uses an existing usable key, else key retrieval fails. `KeyManagement.CacheLockTimeout` is obsolete (no effect with the default key manager in 8.1). If a node pauses past its lease expiry during creation, two keys can be created and nodes may briefly publish different JWKS. A custom `ISigningKeyStore` used with Spaces must partition keys per space itself (no startup validation). Automatic key management only creates RSA (`RS*`, `PS*`) and ECDSA (`ES*`) keys; ML-DSA needs static keys (`identityserver-token-security`). For FIPS 140-3: raise `KeyManagement.RsaKeySize` (default 2048) if your program requires 3072; see https://docs.duendesoftware.com/identityserver/deployment/fips-compliance/.
+
 ---
 
 ## Pattern 6: Static Key Configuration
@@ -454,6 +465,8 @@ var idsvrBuilder = builder.Services.AddIdentityServer(options =>
 | `ServerSideSessions.RemoveExpiredSessions` | `true` | Enable automatic cleanup |
 | `ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout` | `false` | Notify all session clients on expiry (clients with coordinated token lifetime are always notified) |
 
+> **8.1:** With Duende Storage the Storage purge also removes expired server-side sessions (the separate session cleanup job doesn't run). Background jobs are coordinated across nodes (only one node runs each job) when Duende Storage's default instance or Spaces is registered; tune it with `Lease` (`BackgroundJobLeaseOptions`: `LeaseDuration`, `RenewalInterval`, `CancelBeforeExpiry`) on `StoragePurgeOptions` and `ServerSideSessionOptions`. `CancelBeforeExpiry` must exceed the clock skew between nodes. See https://docs.duendesoftware.com/identityserver/reference/v8/options/#background-job-leases
+
 > **Tip:** Combine server-side sessions with `CoordinateClientLifetimesWithUserSession = true` to ensure refresh tokens are revoked when a user's session ends.
 
 ---
@@ -482,6 +495,17 @@ options.Authentication.CookieSlidingExpiration = false;
 options.Caching.ClientStoreExpiration = TimeSpan.FromMinutes(15);
 options.Caching.ResourceStoreExpiration = TimeSpan.FromMinutes(15);
 ```
+
+### Other Notable Options (8.1)
+
+```csharp
+options.MaxPrivateKeyJwtLifetime = 300;                 // seconds; limit on private_key_jwt assertion exp (null = no limit); Client.MaxPrivateKeyJwtLifetime overrides
+options.StrictClientAssertionAudienceValidation = true; // RFC 10070: issuer-only aud + typ header (default false)
+options.InputLengthRestrictions.Prompt = 100;           // new max length for `prompt` (default 100)
+options.InputLengthRestrictions.IdTokenHint = 8000;     // raise for large (e.g. ML-DSA) tokens; default 4000
+```
+
+`DynamicProviders.CacheIdleTimeout` (8.1, default 1 hour) evicts unused dynamic provider entries and rebuilds them from the store when needed. `IdentityTokenJwtTypes` (8.0.11+) lists the JWT `typ` values accepted for `id_token_hint` at the end session endpoint (default only `JWT`; a hint without `typ` is always accepted).
 
 ### Pushed Authorization Requests (PAR)
 
@@ -595,7 +619,7 @@ var client = new Client
 options.IssuerUri = "https://identity.example.com";
 ```
 
-> **Exception — Multi-Issuer and Spaces:** leave `IssuerUri` **unset**. IdentityServer infers the issuer from each request's origin/path base, giving each domain or [space](../identityserver-spaces/SKILL.md) its own `iss`. A fixed `IssuerUri` makes every domain/space return the same issuer (and disables Multi-Issuer). Multi-Issuer changes only `iss`; for isolated per-tenant configuration and operational data use Spaces (`identityserver-spaces`, preview, requires Duende Storage). Other tenant option: `ValidateTenantOnAuthorization` (default `false`) compares the `tenant:` acr value with the session's `tenant` claim (see `identityserver-ui-flows`).
+> **Exception — Multi-Issuer and Spaces:** leave `IssuerUri` **unset**. IdentityServer infers the issuer from each request's origin/path base, giving each domain or [space](../identityserver-spaces/SKILL.md) its own `iss`. A fixed `IssuerUri` makes every domain/space return the same issuer (and disables Multi-Issuer). With Spaces the host **fails to start** if `IssuerUri` is set, unless `SpacesOptions.AllowSharedIssuerUri = true` (spaces sharing signing keys can then accept each other's tokens). Using more than one issuer requires the Multi-Tenancy add-on. Multi-Issuer changes only `iss`; for isolated per-tenant configuration and operational data use Spaces (`identityserver-spaces`, preview, requires Duende Storage). Other tenant option: `ValidateTenantOnAuthorization` (default `false`) compares the `tenant:` acr value with the session's `tenant` claim (see `identityserver-ui-flows`).
 
 ---
 
@@ -608,7 +632,7 @@ options.IssuerUri = "https://identity.example.com";
 | `Events.Raise*Events` | Optional | All `true` |
 | `ServerSideSessions` (`AddServerSideSessions()`) | Optional | Recommended |
 | Secrets | In-memory / config | Key vault / certificates |
-| Store | In-memory | EF Core or custom |
+| Store | In-memory | EF Core, Duende Storage, or custom (`AddEntityFrameworkConfigurationStore`/`AddEntityFrameworkOperationalStore` in 8.1; `AddConfigurationStore`/`AddOperationalStore` still work but are `[Obsolete]`). EF stores aren't partitioned by Space: registering them with `AddSpaces` fails at startup, so use Duende Storage for Spaces |
 | HTTPS | Optional | **Required** |
 
 ---
@@ -618,6 +642,6 @@ options.IssuerUri = "https://identity.example.com";
 - [Clients — Duende Docs](https://docs.duendesoftware.com/identityserver/fundamentals/clients/)
 - [Resources — Duende Docs](https://docs.duendesoftware.com/identityserver/fundamentals/resources/)
 - [Key Management — Duende Docs](https://docs.duendesoftware.com/identityserver/fundamentals/key-management/)
-- [IdentityServerOptions Reference — Duende Docs](https://docs.duendesoftware.com/identityserver/reference/options/)
+- [IdentityServerOptions Reference (v8) — Duende Docs](https://docs.duendesoftware.com/identityserver/reference/v8/options/)
 - [Server-Side Sessions — Duende Docs](https://docs.duendesoftware.com/identityserver/ui/server-side-sessions/)
-- [Client Model Reference — Duende Docs](https://docs.duendesoftware.com/identityserver/reference/models/client/)
+- [Client Model Reference (v8) — Duende Docs](https://docs.duendesoftware.com/identityserver/reference/v8/models/client/)

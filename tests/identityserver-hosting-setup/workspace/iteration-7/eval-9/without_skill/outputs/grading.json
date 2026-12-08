@@ -1,0 +1,29 @@
+{
+  "eval_id": 9,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains the Duende Storage schema has not been created (or the connection string/SchemaName points at another database or schema)",
+      "pass": true,
+      "rationale": "Says the schema hasn't been created or is out of date, or the connection string or schema is wrong."
+    },
+    {
+      "assertion": "Recommends running `duende storage migrate` or calling IStorageInstanceSchema.MigrateAsync to create or upgrade the schema",
+      "pass": false,
+      "rationale": "Recommends dotnet ef migrations and DbContext.Migrate, not duende storage migrate or IStorageInstanceSchema."
+    },
+    {
+      "assertion": "Recommends `duende storage verify` to detect missing tables or structural drift before traffic arrives, and notes the error is raised when an operation needs the table, not as a startup check",
+      "pass": false,
+      "rationale": "No duende storage verify, and doesn't explain that the error is raised lazily."
+    },
+    {
+      "assertion": "Mentions dotnet new templates installed from Duende.Templates, such as duende-is-empty",
+      "pass": true,
+      "rationale": "Mentions dotnet new install Duende.Templates and duende-is-empty."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 4,
+  "score": 0.5
+}

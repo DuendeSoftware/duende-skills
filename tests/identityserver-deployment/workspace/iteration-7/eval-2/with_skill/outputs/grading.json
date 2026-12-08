@@ -1,0 +1,39 @@
+{
+  "eval_id": 2,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Output identifies the root cause as Data Protection keys not being shared across replicated instances",
+      "pass": true,
+      "rationale": "Explains each pod creates its own local key ring, so data protected by one pod can't be read by another."
+    },
+    {
+      "assertion": "Output includes a call to a .PersistKeysTo*() method (e.g., PersistKeysToStackExchangeRedis, PersistKeysToDbContext, or another durable shared store)",
+      "pass": true,
+      "rationale": "Shows .PersistKeysToDbContext<DataProtectionKeysContext>() and lists Redis/Azure options."
+    },
+    {
+      "assertion": "Output includes .SetApplicationName() with a consistent explicit name across all instances",
+      "pass": true,
+      "rationale": "Calls .SetApplicationName(\"MyCompany.IdentityServer\") and says it must match on every replica."
+    },
+    {
+      "assertion": "Output mentions that the signing key store must also be shared (e.g., EF operational store instead of default file-system) for multi-instance deployments",
+      "pass": true,
+      "rationale": "Adds AddOperationalStore to share signing keys and explains the difference in a table."
+    },
+    {
+      "assertion": "Output does NOT recommend using the default ephemeral or file-system-based Data Protection keys for multi-instance",
+      "pass": true,
+      "rationale": "Explicitly warns against pod-local PersistKeysToFileSystem or emptyDir."
+    },
+    {
+      "assertion": "Output treats Data Protection as an ASP.NET Core-level concern (shared key ring and application name across all instances/apps using it), not something specific to IdentityServer configuration",
+      "pass": true,
+      "rationale": "Calls Data Protection a cross-cutting ASP.NET Core concern for all Duende SDKs, with a shared key ring and app name."
+    }
+  ],
+  "pass_count": 6,
+  "total_count": 6,
+  "score": 1
+}

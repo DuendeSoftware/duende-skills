@@ -1,0 +1,29 @@
+{
+  "eval_id": 13,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Sets IdentityServerOptions.MaxPrivateKeyJwtLifetime = 60 (seconds) and Client.MaxPrivateKeyJwtLifetime = 300 on the legacy client",
+      "pass": false,
+      "rationale": "Uses invented ClientAssertion.MaxLifetime / ClientAssertionMaxLifetime, not MaxPrivateKeyJwtLifetime."
+    },
+    {
+      "assertion": "States this is available in IdentityServer 8.1 and the default is null (no limit)",
+      "pass": false,
+      "rationale": "Does not state default null; admits uncertainty about 8.1."
+    },
+    {
+      "assertion": "Explains an assertion whose exp is further in the future than the limit is rejected with invalid_client and that a per-client value can be tighter or looser than the global value",
+      "pass": false,
+      "rationale": "No invalid_client behavior or tighter/looser per-client explanation."
+    },
+    {
+      "assertion": "Mentions values <= 0 are invalid and that the global limit also applies to API resource assertions at the introspection endpoint",
+      "pass": false,
+      "rationale": "No mention of <= 0 invalid or introspection API resource assertions."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 4,
+  "score": 0
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "The web.app client has RequirePkce = true and does not set it to false",
+      "pass": true,
+      "rationale": "Sets RequirePkce = true."
+    },
+    {
+      "assertion": "The web.app client redirect URIs contain no wildcards - all URIs are exact-match fully-qualified HTTPS URIs",
+      "pass": true,
+      "rationale": "Uses exact https://app.example.com URIs without wildcards."
+    },
+    {
+      "assertion": "The web.app client uses GrantTypes.Code (not CodeAndClientCredentials or Implicit)",
+      "pass": true,
+      "rationale": "Uses GrantTypes.Code only."
+    },
+    {
+      "assertion": "The web.app client has AccessTokenLifetime of 900 or less (15 minutes maximum)",
+      "pass": true,
+      "rationale": "AccessTokenLifetime = 600, under the 900 limit."
+    },
+    {
+      "assertion": "The web.app client has RefreshTokenUsage = TokenUsage.OneTimeOnly",
+      "pass": true,
+      "rationale": "RefreshTokenUsage = TokenUsage.OneTimeOnly."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

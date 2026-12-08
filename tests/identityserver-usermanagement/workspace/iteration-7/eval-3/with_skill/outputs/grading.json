@@ -1,0 +1,29 @@
+{
+  "eval_id": 3,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Registers an NpgsqlDataSource singleton from the connection string and selects PostgreSQL with AddStorage(storage => storage.AddPostgreSql())",
+      "pass": true,
+      "rationale": "Registers NpgsqlDataSource.Create(...) as a singleton and calls AddStorage(storage => storage.AddPostgreSql())."
+    },
+    {
+      "assertion": "Adds Duende.Storage.PostgreSql package (or references it)",
+      "pass": true,
+      "rationale": "dotnet add package Duende.Storage.PostgreSql."
+    },
+    {
+      "assertion": "Explains that no EF Core migrations are needed (document-based storage) but the common storage schema must still be created",
+      "pass": true,
+      "rationale": "Says 'Not EF Core migrations' (document/JSONB storage) but the schema must still be created with MigrateAsync."
+    },
+    {
+      "assertion": "Shows IStorageInstanceSchema.MigrateAsync() resolved via IStorageInstanceSchemaFactory, and notes that in production it should run as a controlled deployment step rather than app startup",
+      "pass": true,
+      "rationale": "Shows IStorageInstanceSchemaFactory -> GetStorageInstanceSchema -> MigrateAsync and says to run it once as a deployment step in production."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

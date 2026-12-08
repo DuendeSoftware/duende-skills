@@ -127,6 +127,31 @@
         "Shows AddDynamicSchemas() and ISchemaAdmin get-modify-UpdateAsync using the returned Version for optimistic concurrency",
         "Warns that with AddDynamicSchemas() the in-memory schemas (including the built-in profile) are not used or seeded, so the schema must be created in the database"
       ]
+    },
+    {
+      "id": 10,
+      "prompt": "Our Okta/Entra directory should provision users and groups into Duende IdentityServer 8.1 User Management over SCIM. Show the setup, authorization, and what to watch for with claims.",
+      "expected_output": "EnableScim + MapScim, DefaultScimUserSchema for userName, scim/scim.read scopes with ScimResources, urn:duende:scim audience, scalar claim attributes caveat.",
+      "files": [],
+      "assertions": [
+        "Calls users.EnableScim(...) inside AddUserManagement and app.MapScim()",
+        "Uses DefaultScimUserSchema (or adds userName) because the default profile schema lacks userName",
+        "Registers ScimResources.ApiResource and scopes scim / scim.read, and a client_credentials client with the scim scope",
+        "Lists the SCIM endpoints under /scim (Users, Groups, Bulk)",
+        "Warns that complex emails/name attributes don't become email/given_name/family_name claims; scalar attributes or a custom IProfileService are needed"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "With User Management on IdentityServer 8.1, an admin disables a user's account. What exactly happens to their sessions and refresh tokens, and how do I make it permanent?",
+      "expected_output": "TrySetIsActiveAsync; inactive can't sign in; refresh tokens refused only while inactive; revoke grants.",
+      "files": [],
+      "assertions": [
+        "Uses IUserAdmin.TrySetIsActiveAsync(subjectId, false, ct)",
+        "States an inactive user cannot sign in with any authenticator and IsActiveAsync reports inactive",
+        "States existing sessions are not ended and reactivating makes unexpired refresh tokens usable again",
+        "Recommends removing the user's persisted grants (e.g. RemoveAllGrantsAsync) and ending sessions for permanent deactivation"
+      ]
     }
   ]
 }

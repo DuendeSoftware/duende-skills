@@ -6,6 +6,8 @@ invocable: false
 
 # OAuth 2.0 & OpenID Connect Protocols
 
+Docs: [IdentityServer fundamentals](https://docs.duendesoftware.com/identityserver/fundamentals) · [Supported specifications](https://docs.duendesoftware.com/identityserver/overview/specs/)
+
 ## When to Use This Skill
 
 Use this skill when:
@@ -64,7 +66,7 @@ Docs: https://docs.duendesoftware.com/identityserver/fundamentals
 
 ### Authorization Code + PKCE (Recommended for All Interactive Scenarios)
 
-The authorization code flow with PKCE is the recommended flow for all clients that involve a user. PKCE prevents authorization code interception attacks.
+The authorization code flow with PKCE is the recommended flow for all clients that involve a user. PKCE prevents authorization code interception attacks. Duende IdentityServer requires it by default (`RequirePkce = true`); the ASP.NET Core OpenID Connect handler sends it automatically (`OpenIdConnectOptions.UsePkce` defaults to `true`, since ASP.NET Core 3.0).
 
 **How it works:**
 
@@ -250,7 +252,7 @@ token=<reference_token>&token_type_hint=access_token
 
 **When to use reference tokens:**
 - Tokens contain sensitive claims you don't want exposed to intermediaries
-- You need immediate token revocation (JWT lifetimes are not revocable until expiry)
+- You need **immediate revocation**: reference tokens are checked via introspection on each call, so revoking takes effect at once, unlike self-contained JWTs, which stay valid until they expire
 - Token size is a concern (reference tokens are small opaque strings)
 
 ---
@@ -435,7 +437,7 @@ When a token exchange fails, check these in order:
 
 1. **Discovery document** — Is `/.well-known/openid-configuration` reachable? Does it return valid JSON?
 2. **Client ID** — Does the client ID in the request exactly match the server registration?
-3. **Redirect URI** — Exact string match including scheme, host, port, path, and trailing slash
+3. **Redirect URI (check first for redirect errors)** — the `redirect_uri` sent must EXACTLY match one registered for the client: no wildcards, no partial/prefix matching. Exact string match including scheme, host, port, path, and trailing slash (no wildcard or partial matching; a mismatch gives `invalid_request`/`invalid_grant`, not `invalid_client`)
 4. **Scopes** — Are all requested scopes registered in `AllowedScopes` on the client?
 5. **Grant type** — Is the grant type in the request allowed by the client's `AllowedGrantTypes`?
 6. **PKCE** — Is the client sending `code_challenge` and `code_verifier`? Duende IS requires PKCE by default.

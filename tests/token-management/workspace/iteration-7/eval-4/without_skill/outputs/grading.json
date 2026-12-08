@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Output loads the DPoP JWK from configuration or secure storage rather than generating a new RSA key at startup",
+      "pass": true,
+      "rationale": "Loads the JWK from Configuration[\"DPoP:JsonWebKey\"] and generates it only once via a separate script."
+    },
+    {
+      "assertion": "Output sets the DPoPJsonWebKey property on the client credentials client configuration",
+      "pass": true,
+      "rationale": "Sets client.DPoPJsonWebKey = DPoPProofKey.Parse(jwkJson)."
+    },
+    {
+      "assertion": "Output warns against or avoids generating ephemeral keys with RSA.Create() on every process restart",
+      "pass": true,
+      "rationale": "Explains that generating a new key at startup makes cached DPoP-bound tokens mismatch on every restart."
+    },
+    {
+      "assertion": "Output registers the client via AddClientCredentialsTokenManagement().AddClient() with the DPoP key configured",
+      "pass": true,
+      "rationale": "Uses AddClientCredentialsTokenManagement().AddClient(...) with the DPoP key."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

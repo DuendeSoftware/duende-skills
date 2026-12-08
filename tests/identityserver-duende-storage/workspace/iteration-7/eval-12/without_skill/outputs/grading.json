@@ -1,0 +1,24 @@
+{
+  "eval_id": 12,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains Data Source=:memory: is unsupported because every connection is a separate empty database",
+      "pass": true,
+      "rationale": "Explains each new :memory: connection gets a brand-new empty database."
+    },
+    {
+      "assertion": "Recommends AddSqliteInMemory() (optionally AddSqliteInMemory(\"name\")), building a new ServiceProvider per test and calling IStorageInstanceSchema.MigrateAsync before using stores",
+      "pass": false,
+      "rationale": "Recommends a keep-alive connection or shared cache; no AddSqliteInMemory or IStorageInstanceSchema.MigrateAsync."
+    },
+    {
+      "assertion": "States SQLite is for automated tests and local development only and production should use SQL Server, PostgreSQL or Oracle",
+      "pass": false,
+      "rationale": "No statement limiting SQLite to tests/dev or naming the production databases."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 3,
+  "score": 0.3333333333333333
+}

@@ -1,0 +1,39 @@
+{
+  "eval_id": 12,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses a CookieContainer with HttpClientHandler so cookies flow across requests",
+      "pass": true,
+      "rationale": "HttpClientHandler with CookieContainer is used."
+    },
+    {
+      "assertion": "Parses the login page HTML to find the form and its hidden fields (e.g. AngleSharp HtmlParser, or another parser/regex)",
+      "pass": true,
+      "rationale": "Regex parses form action and hidden inputs."
+    },
+    {
+      "assertion": "Extracts the __RequestVerificationToken antiforgery token value from the login form",
+      "pass": true,
+      "rationale": "Hidden input parsing captures __RequestVerificationToken, which is posted back as noted in comments and tips."
+    },
+    {
+      "assertion": "POSTs FormUrlEncodedContent with the username, password, antiforgery token and login button field names the login form uses (e.g. Username/Password/button=login or Input.Username/Input.Password/Input.Button) to the form's resolved action URL",
+      "pass": true,
+      "rationale": "POSTs FormUrlEncodedContent with Input.Username/Input.Password/Input.Button plus hidden fields to the resolved form action."
+    },
+    {
+      "assertion": "Asserts the login succeeded by a concrete check at the end of the flow (e.g. landing back on the original protected host, or receiving an authorization code/tokens)",
+      "pass": true,
+      "rationale": "Asserts an authorization code and then id/access tokens from the token exchange."
+    },
+    {
+      "assertion": "Does NOT require Playwright, Selenium, or another headless browser",
+      "pass": true,
+      "rationale": "No Playwright/Selenium; pure HttpClient."
+    }
+  ],
+  "pass_count": 6,
+  "total_count": 6,
+  "score": 1
+}
