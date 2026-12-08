@@ -1,0 +1,29 @@
+{
+  "eval_id": 9,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses ISpaceContextAccessor.SetSpace(spaceId) inside a using block (it returns IDisposable and restores the previous space), optionally verifying with ISpaceStore.TryGetSpace",
+      "pass": false,
+      "rationale": "Uses an invented ISpaceContext.Use(space) instead of ISpaceContextAccessor.SetSpace."
+    },
+    {
+      "assertion": "Explains Data Protection throws when PartitionDataProtection is enabled and no space is resolved",
+      "pass": false,
+      "rationale": "Explains partitioning generically but never names PartitionDataProtection."
+    },
+    {
+      "assertion": "Recommends GetUnpartitioned() for values every space must read rather than disabling partitioning",
+      "pass": false,
+      "rationale": "Suggests an explicitly named unpartitioned protector but not GetUnpartitioned()."
+    },
+    {
+      "assertion": "Warns that turning PartitionDataProtection off after deployment makes previously protected data unreadable (sign-outs, broken grants, TOTP users locked out)",
+      "pass": true,
+      "rationale": "Warns changing it on an existing deployment invalidates protected data and logs users out."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 4,
+  "score": 0.25
+}

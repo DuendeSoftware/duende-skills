@@ -1,0 +1,24 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Names Duende.Storage.CliPlugin from nuget.org",
+      "pass": false,
+      "rationale": "Doesn't name the plugin package."
+    },
+    {
+      "assertion": "Mentions cache location / NUGET_PACKAGES",
+      "pass": false,
+      "rationale": "Only guesses at a location (~/.duende or the NuGet folder) and never mentions NUGET_PACKAGES."
+    },
+    {
+      "assertion": "Uses duende plugin cache clear",
+      "pass": false,
+      "rationale": "Suggests clearing NuGet locals or a --force flag instead of `duende plugin cache clear`."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

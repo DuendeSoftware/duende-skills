@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response recommends removing AddDeveloperSigningCredential",
+      "pass": true,
+      "rationale": "Says replace the dev key and not keep it long-term; options all move away from AddDeveloperSigningCredential."
+    },
+    {
+      "assertion": "Response mentions Duende's automatic key management as the recommended replacement",
+      "pass": true,
+      "rationale": "Option 1 labels automatic key management as recommended."
+    },
+    {
+      "assertion": "Response addresses the concern about existing tokens by suggesting a transitional period where the old key remains available for validation",
+      "pass": true,
+      "rationale": "Shows AddValidationKey for the old key during transition."
+    },
+    {
+      "assertion": "Response suggests that if all clients and APIs can be restarted, they will pick up the new key from the discovery document automatically",
+      "pass": false,
+      "rationale": "Never suggests that restarting all clients/APIs lets them pick up the new key from discovery as an option."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

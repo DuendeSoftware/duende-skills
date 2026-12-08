@@ -224,7 +224,7 @@ public class SoftwareStatementDcrValidator : DynamicClientRegistrationValidator
 
 ### Client Configuration Store
 
-DCR needs a persistent store for dynamically registered clients. Use the Entity Framework implementation:
+**Never use in-memory stores for dynamically registered clients in production** (registrations are lost on restart and not shared across nodes). DCR needs a persistent store for dynamically registered clients. Use the Entity Framework implementation:
 
 ```bash
 dotnet add package Duende.IdentityServer.Configuration.EntityFramework

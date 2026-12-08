@@ -395,7 +395,7 @@ DPoP replay detection is **on by default** and uses a **keyed `HybridCache`** (k
 Key `DPoPOptions` (per auth scheme; full list in the [DPoP options reference](https://docs.duendesoftware.com/identityserver/apis/aspnetcore/dpop-options/)):
 
 - `AllowBearerTokens` (default `false`): `true` accepts Bearer and DPoP during migration.
-- `ProofTokenExpirationMode` (default `IssuedAt`): `IssuedAt` (client clock, no extra round trip), `Nonce` (server-issued nonce; `401 use_dpop_nonce` + `DPoP-Nonce` header, client retries), or `Both`.
+- `ProofTokenExpirationMode` (default `IssuedAt`): `IssuedAt` (client clock, no extra round trip), `Nonce` (server-issued nonce: server responds `401` with error `use_dpop_nonce` and a `DPoP-Nonce` response header; the client **retries** the request with a new proof containing that value in the `nonce` claim), or `Both`.
 - `ProofTokenValidationParameters`: defaults to `dpop+jwt`, RS/PS/ES 256/384/512, no iss/aud/lifetime validation. Restrict `ValidAlgorithms` for FAPI.
 - `EnableReplayDetection` (default `true`): `jti` cached for lifetime + skew.
 - Other defaults: `ProofTokenLifetime` 5 s, `ProofTokenIssuedAtClockSkew` 25 s, `ProofTokenNonceClockSkew` 5 s, `ProofTokenMaxLength` 4000.
@@ -440,7 +440,7 @@ Behavior in v8:
 
 ## Pushed Authorization Requests (PAR)
 
-**Version:** >= 7.0 (Lite, Standard, Advanced, Custom; Business/Enterprise legacy)
+**Availability:** PAR is available in current editions (Lite, Standard, Advanced, Custom; legacy Business/Enterprise) and requires IdentityServer **7.0 or later**. Only the legacy Starter edition lacks it.
 
 PAR moves authorization parameters from the front channel (browser redirect URLs) to the back channel (direct HTTP POST), preventing parameter leakage and tampering.
 
@@ -497,6 +497,8 @@ builder.Services
         oidcOptions.PushedAuthorizationBehavior = PushedAuthorizationBehavior.Require;
     });
 ```
+
+**Availability:** PAR needs IdentityServer **>= 7.0** and the Lite, Standard, Advanced and Custom editions (legacy Business and Enterprise also; legacy Starter does not).
 
 ### Disabling PAR (legacy Starter Edition)
 

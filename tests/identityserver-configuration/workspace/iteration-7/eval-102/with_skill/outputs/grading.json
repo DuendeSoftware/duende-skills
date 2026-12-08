@@ -1,0 +1,34 @@
+{
+  "eval_id": 102,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses GrantTypes.Code (not Implicit) as the grant type",
+      "pass": true,
+      "rationale": "Option B public client uses AllowedGrantTypes = GrantTypes.Code and explicitly says never implicit."
+    },
+    {
+      "assertion": "Sets RequireClientSecret = false since it is a public SPA client",
+      "pass": true,
+      "rationale": "Sets RequireClientSecret = false with comment that a browser can't keep a secret."
+    },
+    {
+      "assertion": "Includes AllowedCorsOrigins with 'https://spa.myapp.com'",
+      "pass": true,
+      "rationale": "AllowedCorsOrigins = { \"https://spa.myapp.com\" } is set."
+    },
+    {
+      "assertion": "Sets AllowOfflineAccess = true to enable refresh tokens",
+      "pass": true,
+      "rationale": "AllowOfflineAccess = true is set with one-time refresh token rotation."
+    },
+    {
+      "assertion": "AllowedScopes includes 'openid', 'profile', and 'orders.read'",
+      "pass": true,
+      "rationale": "AllowedScopes uses StandardScopes.OpenId, StandardScopes.Profile and \"orders.read\"."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

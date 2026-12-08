@@ -1,0 +1,34 @@
+{
+  "eval_id": 16,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Targets Duende.IdentityServer 8.1.x packages on net10.0 (and Duende.IdentityModel 8.0.x)",
+      "pass": true,
+      "rationale": "net10.0 with Duende.IdentityServer* 8.1.* and Duende.IdentityModel 8.0.*."
+    },
+    {
+      "assertion": "Creates migrations for both PersistedGrantDbContext and ConfigurationDbContext",
+      "pass": true,
+      "rationale": "Migrations for both contexts."
+    },
+    {
+      "assertion": "Mentions the ServerSideSessions Version column (non-null int default 1) and Clients.MaxPrivateKeyJwtLifetime (nullable int) added in 8.1",
+      "pass": true,
+      "rationale": "ServerSideSessions Version int NOT NULL default 1 and MaxPrivateKeyJwtLifetime nullable int."
+    },
+    {
+      "assertion": "Notes SAML tables (SamlServiceProviders, SamlSingleLogoutServices etc.) are added and are only used with the SAML IdP feature",
+      "pass": true,
+      "rationale": "Notes SamlServiceProviders/SamlSingleLogoutServices only for SAML IdP feature."
+    },
+    {
+      "assertion": "Renames AddConfigurationStore/AddOperationalStore to AddEntityFrameworkConfigurationStore/AddEntityFrameworkOperationalStore",
+      "pass": true,
+      "rationale": "Renames to AddEntityFrameworkConfigurationStore/AddEntityFrameworkOperationalStore."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

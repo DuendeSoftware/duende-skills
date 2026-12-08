@@ -1,0 +1,29 @@
+{
+  "eval_id": 10,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that a new public key must be published (available via JWKS as a validation key) BEFORE it is used to sign tokens",
+      "pass": true,
+      "rationale": "Says to publish a key before signing with it, and covers Phase 1 as validation-only."
+    },
+    {
+      "assertion": "Explains that the retired public key must remain available until all tokens signed with it have expired",
+      "pass": true,
+      "rationale": "Phase 3 waits for the longest lifetime of any token signed with the old key."
+    },
+    {
+      "assertion": "Describes a phased/multi-step rotation using AddSigningCredential and AddValidationKey (or equivalent) rather than a single hard cut-over",
+      "pass": true,
+      "rationale": "Gives a three-phase sequence with AddSigningCredential and AddValidationKey."
+    },
+    {
+      "assertion": "Notes that Automatic Key Management handles this overlap automatically while manual key managers must do phased rotation",
+      "pass": true,
+      "rationale": "Says automatic key management runs the announce/sign/retire cycle for you, unlike the manual phases described."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

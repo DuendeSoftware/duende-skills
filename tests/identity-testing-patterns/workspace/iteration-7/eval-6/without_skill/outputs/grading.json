@@ -1,0 +1,34 @@
+{
+  "eval_id": 6,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses JsonWebTokenHandler.ReadJsonWebToken (or JwtSecurityTokenHandler) to parse the access token string",
+      "pass": true,
+      "rationale": "`handler.ReadJsonWebToken(accessToken)` with JsonWebTokenHandler."
+    },
+    {
+      "assertion": "Asserts the client_id claim matches the test client's ID",
+      "pass": true,
+      "rationale": "`Assert.Equal(\"test.client\", jwt.GetClaim(\"client_id\").Value)`."
+    },
+    {
+      "assertion": "Asserts the scope claim contains the expected scope value",
+      "pass": true,
+      "rationale": "`Assert.Contains(jwt.Claims, c => c.Type == \"scope\" && c.Value == \"api1\")`."
+    },
+    {
+      "assertion": "Asserts the issuer (iss) claim matches the expected authority URL",
+      "pass": true,
+      "rationale": "`Assert.Equal(disco.Issuer, jwt.Issuer)` against the in-process discovery issuer."
+    },
+    {
+      "assertion": "Does NOT make a network call to validate the token — parses it locally",
+      "pass": true,
+      "rationale": "Claims are read locally with ReadJsonWebToken; the optional validation uses JWKS from the in-memory server only."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

@@ -1,0 +1,39 @@
+{
+  "eval_id": 10,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States IdentityServer has no built-in HSM/KMS provider and a custom ISigningKeyStore does not give non-exportable keys",
+      "pass": false,
+      "rationale": "Says automatic key management can't do this but never states there's no built-in KMS provider or addresses ISigningKeyStore."
+    },
+    {
+      "assertion": "Subclasses DefaultTokenCreationService and overrides CreateJwtAsync to call the KMS async sign API, registering it as ITokenCreationService",
+      "pass": false,
+      "rationale": "Uses a custom SecurityKey/SignatureProvider with synchronous client.Sign instead of a DefaultTokenCreationService subclass."
+    },
+    {
+      "assertion": "Registers the KMS public key as the signing credential with AddSigningCredential and disables automatic key management (KeyManagement.Enabled = false)",
+      "pass": false,
+      "rationale": "Disables key management but registers custom ISigningCredentialStore/IValidationKeysStore instead of AddSigningCredential with the public key."
+    },
+    {
+      "assertion": "Takes alg and kid from the registered signing credential so the header matches discovery/JWKS",
+      "pass": false,
+      "rationale": "No explicit header construction taking alg/kid from the registered credential; relies implicitly on the custom SecurityKey."
+    },
+    {
+      "assertion": "Notes SAML signing does not go through ITokenCreationService and requires a private key, so this approach doesn't cover SAML",
+      "pass": false,
+      "rationale": "Claims SAML can be plugged into the same key via an RSA subclass; never says the approach doesn't cover SAML."
+    },
+    {
+      "assertion": "Mentions rotation is the developer's responsibility (publish new key via AddValidationKey ahead of time) and each token costs a KMS call",
+      "pass": true,
+      "rationale": "Says to publish the new cert in metadata and JWKS 'as a validation key' before switching and rotate on purpose, and notes every token makes a Key Vault call."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 6,
+  "score": 0.16666666666666666
+}

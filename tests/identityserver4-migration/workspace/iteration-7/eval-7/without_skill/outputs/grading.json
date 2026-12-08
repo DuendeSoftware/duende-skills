@@ -1,0 +1,29 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response identifies ASP.NET Core Data Protection as the root cause of the decryption failure",
+      "pass": true,
+      "rationale": "Identifies Data Protection as root cause."
+    },
+    {
+      "assertion": "Response explains that the default application name (content root path discriminator) changed between .NET versions",
+      "pass": true,
+      "rationale": "Explains the default application name from content root path changed (trailing separator handling), albeit hedged."
+    },
+    {
+      "assertion": "Response recommends calling SetApplicationName() on AddDataProtection() with an explicit application name",
+      "pass": true,
+      "rationale": "Shows SetApplicationName in AddDataProtection."
+    },
+    {
+      "assertion": "Response mentions ensuring old Data Protection keys are still accessible (not deleted or rotated away)",
+      "pass": true,
+      "rationale": "Step 1 says locate the old key ring and make it available."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

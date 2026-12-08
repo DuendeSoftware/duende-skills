@@ -1,0 +1,29 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Implements ITokenRequestCustomizer interface with a Customize method",
+      "pass": false,
+      "rationale": "Never implements ITokenRequestCustomizer; it uses a custom DelegatingHandler."
+    },
+    {
+      "assertion": "The Customize method accepts HttpRequestMessage, TokenRequestParameters, and CancellationToken",
+      "pass": false,
+      "rationale": "There is no Customize method."
+    },
+    {
+      "assertion": "Uses the 'with' expression or equivalent to create modified TokenRequestParameters (e.g., setting Resource or Scope per tenant)",
+      "pass": false,
+      "rationale": "Builds new UserTokenRequestParameters inside a custom handler rather than modifying TokenRequestParameters in a customizer."
+    },
+    {
+      "assertion": "Registers the customizer through an Add*Handler overload (instance, or factory delegate resolving it from the service provider) such as AddClientCredentialsTokenHandler or AddUserAccessTokenHandler",
+      "pass": false,
+      "rationale": "Registers through AddHttpMessageHandler with a custom handler, not an Add*Handler customizer overload."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 4,
+  "score": 0
+}

@@ -1,0 +1,29 @@
+{
+  "eval_id": 3,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "A consent page model injects IIdentityServerInteractionService and calls GetAuthorizationContextAsync to get client and scope details",
+      "pass": true,
+      "rationale": "Index page model injects the interaction service and calls GetAuthorizationContextAsync."
+    },
+    {
+      "assertion": "The consent page calls GrantConsentAsync with a ConsentResponse that includes ScopesValuesConsented and RememberConsent = true",
+      "pass": true,
+      "rationale": "ConsentResponse has RememberConsent = true and ScopesValuesConsented = scopes."
+    },
+    {
+      "assertion": "The consent page calls DenyAuthorizationAsync with AuthorizationError.AccessDenied when the user denies consent",
+      "pass": true,
+      "rationale": "Calls DenyAuthorizationAsync(request, AuthorizationError.AccessDenied) on 'no'."
+    },
+    {
+      "assertion": "The consent page validates returnUrl using IsValidReturnUrl or checks that GetAuthorizationContextAsync returns non-null before redirecting",
+      "pass": true,
+      "rationale": "Redirects away to error page when GetAuthorizationContextAsync returns null before redirecting."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

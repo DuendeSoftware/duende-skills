@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Calls AddLocalApiAuthentication() to set up local API authentication",
+      "pass": true,
+      "rationale": "Calls builder.Services.AddLocalApiAuthentication()."
+    },
+    {
+      "assertion": "Uses IdentityServerConstants.LocalApi.PolicyName to protect endpoints",
+      "pass": true,
+      "rationale": "Uses RequireAuthorization(IdentityServerConstants.LocalApi.PolicyName) and the [Authorize(Policy = ...)] equivalent."
+    },
+    {
+      "assertion": "Mentions that clients must include 'IdentityServerApi' in their AllowedScopes",
+      "pass": true,
+      "rationale": "Client has AllowedScopes = { \"IdentityServerApi\" }, with a warning that leaving it out causes 403s."
+    },
+    {
+      "assertion": "Warns that local API authentication only works when the API is co-hosted with IdentityServer, not for separate API hosts",
+      "pass": true,
+      "rationale": "Notes it works only when the API is co-hosted with IdentityServer; separate APIs should use JWT bearer or introspection."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

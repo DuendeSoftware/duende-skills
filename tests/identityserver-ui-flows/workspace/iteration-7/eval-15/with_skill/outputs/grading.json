@@ -1,0 +1,29 @@
+{
+  "eval_id": 15,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains IdentityServer 8.1 keeps dynamic provider options and change tracking in a separate cache partition per space, so the same scheme can have different settings in different spaces",
+      "pass": true,
+      "rationale": "States options and change tracking are cached per space and same scheme can differ across spaces."
+    },
+    {
+      "assertion": "Explains replacing the IdentityServer-registered IOptionsMonitorCache<TOptions> would share options between spaces, so startup fails with an OptionsValidationException when Spaces is configured (not without Spaces)",
+      "pass": true,
+      "rationale": "Explains replacing IOptionsMonitorCache removes per-space cache and throws OptionsValidationException when Spaces configured."
+    },
+    {
+      "assertion": "Recommends registering custom dynamic provider types through AddDynamicProvider instead of DynamicProviders.AddProviderType alone",
+      "pass": true,
+      "rationale": "Recommends .AddDynamicProvider<...> instead of AddProviderType alone."
+    },
+    {
+      "assertion": "Mentions store changes take effect without restarting the host and a handler already created in the current request is reused by scheme name",
+      "pass": true,
+      "rationale": "Notes store changes apply without restart and the handler created in the request is reused for the scheme."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

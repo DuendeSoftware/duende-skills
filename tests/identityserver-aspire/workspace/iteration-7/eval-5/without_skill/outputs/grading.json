@@ -1,0 +1,29 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "The response identifies the root cause as the API starting before IdentityServer is ready",
+      "pass": true,
+      "rationale": "Lists 'Startup race – the API starts before IdentityServer is listening' as cause #1."
+    },
+    {
+      "assertion": "The response recommends using .WaitFor(identityServer) on the API project in the AppHost",
+      "pass": true,
+      "rationale": "weatherapi chain includes `.WaitFor(identityServer)`."
+    },
+    {
+      "assertion": "The response recommends using .WithReference(identityServer) on the API project to make the endpoint URL available",
+      "pass": false,
+      "rationale": "The API only gets the authority via WithEnvironment; `.WithReference(identityServer)` is never used on the API."
+    },
+    {
+      "assertion": "The response mentions that IdentityServer needs health checks (e.g., MapHealthChecks or /health endpoint) for WaitFor to work",
+      "pass": true,
+      "rationale": "Adds `.WithHttpHealthCheck(\"/health\")` and says MapDefaultEndpoints so /health exists, tied to WaitFor."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

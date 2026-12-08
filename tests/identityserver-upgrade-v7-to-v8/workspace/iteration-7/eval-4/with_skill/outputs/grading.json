@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "States that EF migrations are required even if not using SAML",
+      "pass": true,
+      "rationale": "Opens with yes, the migrations are needed even without SAML, because the schema must match the model."
+    },
+    {
+      "assertion": "Shows the migration command: dotnet ef migrations add Update_DuendeIdentityServer_v8_0",
+      "pass": true,
+      "rationale": "Shows dotnet ef migrations add Update_DuendeIdentityServer_v8_0 -c ConfigurationDbContext."
+    },
+    {
+      "assertion": "Mentions that v8 adds SAML-related tables to the schema",
+      "pass": true,
+      "rationale": "Says v8 adds 8 SAML config tables and 3 SAML session tables."
+    },
+    {
+      "assertion": "Includes dotnet ef database update or equivalent to apply the migration",
+      "pass": true,
+      "rationale": "Includes dotnet ef database update for both contexts."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

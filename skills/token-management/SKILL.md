@@ -474,6 +474,8 @@ DPoP binds an access token to a client-held asymmetric key, preventing replay at
 
 ---
 
+> ⚠️ **OIDC events (DPoP/PAR/JAR)**: `AddOpenIdConnectAccessTokenManagement` registers an `IConfigureNamedOptions<OpenIdConnectOptions>` that wraps `OnRedirectToIdentityProvider`, `OnAuthorizationCodeReceived`, `OnTokenValidated` and `OnPushAuthorization`. Assigning `options.Events = ...` replaces them (losing `dpop_jkt`) — capture the existing handlers and invoke them. **Never use `OpenIdConnectOptions.EventsType`** (silently removes all library handlers). With PAR (.NET 9+) sign the JAR request in `OnPushAuthorization` BEFORE invoking the library handler (so `dpop_jkt` is signed; the library then adds the client assertion); without PAR sign in `OnRedirectToIdentityProvider` AFTER the library handler. The library adds the `IClientAssertionService` assertion to the code exchange and (.NET 9+) the PAR request but does NOT create JAR request objects. See `docs/dpop.md`.
+
 ## Pattern 6: API-to-API Token Delegation
 
 An API can either forward the user's access token to a downstream API (when the downstream accepts the same audience) or use a dedicated client credentials token (when the downstream requires a service identity).
@@ -544,7 +546,7 @@ Blazor Server circuits outlive the initial HTTP request. Once a circuit is estab
 
 ## Pattern 10: Client Assertions (private_key_jwt)
 
-Use `IClientAssertionService` to authenticate with signed JWTs instead of shared client secrets. **CRITICAL**: set the JWT `Audience` to the authorization server's issuer URL — NOT the token endpoint URL. Using the token endpoint URL was the root cause of CVE-2025-27370 and CVE-2025-27371. Per RFC 10070 the issuer must be the *only* audience, and SAML bearer assertions should not be used for client authentication in new apps.
+Use `IClientAssertionService` to authenticate with signed JWTs instead of shared client secrets. **CRITICAL**: set the JWT `Audience` to the authorization server's issuer URL — NOT the token endpoint URL. Using the token endpoint URL was the root cause of CVE-2025-27370 and CVE-2025-27371. Also set the JWT `typ` header to `client-authentication+jwt` (e.g. `AdditionalHeaderClaims = new Dictionary<string, object> { [JwtClaimTypes.TokenType] = "client-authentication+jwt" }`) to opt into strict audience validation (RFC 7523bis; server option `StrictClientAssertionAudienceValidation`). Per RFC 10070 the issuer must be the *only* audience, and SAML bearer assertions should not be used for client authentication in new apps.
 
 > **Full details in sub-document** — See [`docs/client-assertions.md`](docs/client-assertions.md) for the full `IClientAssertionService` implementation, correct audience configuration, and CVE context.
 
@@ -552,7 +554,17 @@ Use `IClientAssertionService` to authenticate with signed JWTs instead of shared
 
 ## Pattern 11: Custom Token Request Customization
 
-Use `ITokenRequestCustomizer` (v4) to dynamically modify token request parameters per outgoing HTTP request — useful for multi-tenant scenarios where different tenants require different API resources or scopes. Use the `with` expression to create a modified copy of `baseParameters`; do not mutate it.
+Use `ITokenRequestCustomizer` (v4) to dynamically modify token request parameters per outgoing HTTP request — useful for multi-tenant scenarios where different tenants require different API resources or scopes. Use the `with` expression to create a modified copy of `baseParameters`; do not mutate it. Register by passing the customizer **instance** to the handler: `.AddClientCredentialsTokenHandler(customizer, ClientCredentialsClientName.Parse("catalog.client"))` or `.AddUserAccessTokenHandler(customizer)`. A plain DI registration of `ITokenRequestCustomizer` is NOT picked up. For customizers needing DI services use the factory overload: `.AddUserAccessTokenHandler(sp => sp.GetRequiredService<TenantCustomizer>())` (same for `AddClientCredentialsTokenHandler(sp => ..., name)` / `AddClientAccessTokenHandler`).
+
+```csharp
+// IUserTokenRequestConcurrencyControl (v4.3+) - override this overload (NOT a made-up AcquireAsync)
+public Task<TokenResult<UserToken>> ExecuteWithConcurrencyControlAsync(
+    UserRefreshToken key, UserTokenRequestParameters parameters,
+    Func<Task<TokenResult<UserToken>>> tokenRetriever, CancellationToken ct)
+    => /* lock on hash(key.RefreshToken, key.DPoPJsonWebKey, parameters.Resource, parameters.Scope, ...) */;
+```
+
+> ⚠️ **Concurrency (v4.3+)**: a distributed `IUserTokenRequestConcurrencyControl` must override the `ExecuteWithConcurrencyControlAsync(key, UserTokenRequestParameters, ...)` overload and hash refresh token + DPoP key + resource + scope + other parameters into the lock key. **Warning: using different parameters with one-time-use (rotating) refresh tokens is NOT supported** — only reusable refresh tokens work.
 
 > **Full details in sub-document** — See [`docs/customization.md`](docs/customization.md) for the full `ITokenRequestCustomizer` implementation and registration pattern.
 

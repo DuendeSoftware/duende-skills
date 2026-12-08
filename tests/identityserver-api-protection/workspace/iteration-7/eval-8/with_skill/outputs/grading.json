@@ -1,0 +1,24 @@
+{
+  "eval_id": 8,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Identifies the missing keyed HybridCache registration: AddKeyedHybridCache(ServiceProviderKeys.ProofTokenReplayHybridCache)",
+      "pass": true,
+      "rationale": "Identifies the missing AddKeyedHybridCache(ServiceProviderKeys.ProofTokenReplayHybridCache) and adds it."
+    },
+    {
+      "assertion": "Explains replay detection is enabled by default and needs this cache, and can be disabled with EnableReplayDetection = false",
+      "pass": true,
+      "rationale": "Says replay detection is on by default and needs the keyed cache, and that EnableReplayDetection = false avoids the exception but is discouraged."
+    },
+    {
+      "assertion": "Notes registering a distributed cache (e.g. Redis) as second-level cache for multi-instance APIs",
+      "pass": true,
+      "rationale": "Recommends Redis or another real distributed cache as the L2 for multi-instance deployments."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

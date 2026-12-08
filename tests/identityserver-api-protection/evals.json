@@ -74,7 +74,7 @@
       ],
       "assertions": [
         "Calls ConfigureDPoPTokensForScheme on IServiceCollection (builder.Services), NOT inside the AddJwtBearer options lambda",
-        "Registers a distributed cache implementation (e.g., AddDistributedMemoryCache or Redis) for DPoP replay detection",
+        "Registers the keyed HybridCache for DPoP replay detection (AddKeyedHybridCache(ServiceProviderKeys.ProofTokenReplayHybridCache)); a distributed cache such as Redis is optional for multi-instance APIs",
         "Sets ValidTypes to include 'at+jwt' on the JWT bearer handler",
         "Mentions or adds the Duende.AspNetCore.Authentication.JwtBearer package"
       ]

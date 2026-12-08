@@ -1,0 +1,29 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Uses IUserAdmin.TrySetIsActiveAsync(subjectId, false, ct)",
+      "pass": false,
+      "rationale": "Uses a made-up users.DisableAsync; no IUserAdmin.TrySetIsActiveAsync."
+    },
+    {
+      "assertion": "States an inactive user cannot sign in with any authenticator and IsActiveAsync reports inactive",
+      "pass": true,
+      "rationale": "Says new logins fail and IsActiveAsync reports inactive, so refreshes fail."
+    },
+    {
+      "assertion": "States existing sessions are not ended and reactivating makes unexpired refresh tokens usable again",
+      "pass": false,
+      "rationale": "Says sessions aren't ended, but never mentions reactivation reviving unexpired refresh tokens."
+    },
+    {
+      "assertion": "Recommends removing the user's persisted grants (e.g. RemoveAllGrantsAsync) and ending sessions for permanent deactivation",
+      "pass": true,
+      "rationale": "Recommends RemoveAllGrantsAsync plus RemoveSessionsAsync with back-channel logout."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 4,
+  "score": 0.5
+}

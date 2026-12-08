@@ -1,0 +1,29 @@
+{
+  "eval_id": 11,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses IUserAdmin.TrySetIsActiveAsync(subjectId, false, ct)",
+      "pass": true,
+      "rationale": "userAdmin.TrySetIsActiveAsync(subjectId, false, ct)."
+    },
+    {
+      "assertion": "States an inactive user cannot sign in with any authenticator and IsActiveAsync reports inactive",
+      "pass": true,
+      "rationale": "Says an inactive user can't authenticate with any authenticator and IsActiveAsync returns false."
+    },
+    {
+      "assertion": "States existing sessions are not ended and reactivating makes unexpired refresh tokens usable again",
+      "pass": true,
+      "rationale": "Says existing sessions are not ended and reactivation makes unexpired refresh tokens work again."
+    },
+    {
+      "assertion": "Recommends removing the user's persisted grants (e.g. RemoveAllGrantsAsync) and ending sessions for permanent deactivation",
+      "pass": true,
+      "rationale": "Calls grants.RemoveAllGrantsAsync and sessions.RemoveSessionsAsync for permanent offboarding."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 11,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Says not to migrate at application startup; run migration as a separate pipeline step with schema-change rights",
+      "pass": true,
+      "rationale": "'Never migrate at application startup'; separate step with schema-change-rights connection string."
+    },
+    {
+      "assertion": "Orders stages: stop all instances and background workers, back up, migrate and verify, then deploy",
+      "pass": true,
+      "rationale": "Stages: stop instances and workers, back up, migrate+verify, then deploy."
+    },
+    {
+      "assertion": "Uses `duende storage migrate` (optionally --dry-run first) and `duende storage verify`",
+      "pass": true,
+      "rationale": "Uses duende storage migrate --dry-run, migrate, and duende storage verify."
+    },
+    {
+      "assertion": "Explains exit codes: verify returns 2 when a migration is pending, 1 on other failure, 0 when current; fail the pipeline on non-zero",
+      "pass": true,
+      "rationale": "Lists verify exit codes 0/2/1 and gates deploy on non-zero via needs."
+    },
+    {
+      "assertion": "Mentions concurrency group with cancel-in-progress false so two runs can't migrate at once",
+      "pass": true,
+      "rationale": "concurrency group with cancel-in-progress: false."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

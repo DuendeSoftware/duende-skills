@@ -1,0 +1,29 @@
+{
+  "eval_id": 101,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Client uses GrantTypes.ClientCredentials as the allowed grant type",
+      "pass": true,
+      "rationale": "Client uses AllowedGrantTypes = GrantTypes.ClientCredentials."
+    },
+    {
+      "assertion": "Client AllowedScopes contains both 'invoices.read' and 'invoices.pay'",
+      "pass": true,
+      "rationale": "AllowedScopes lists both invoices.read and invoices.pay."
+    },
+    {
+      "assertion": "ApiScope definitions include 'invoices.read' and 'invoices.pay'",
+      "pass": true,
+      "rationale": "apiScopes array defines both invoices.read and invoices.pay ApiScopes."
+    },
+    {
+      "assertion": "Secret is loaded from Configuration or an external source — not a hardcoded string with Sha256()",
+      "pass": true,
+      "rationale": "Secret comes from builder.Configuration[\"Clients:BillingService:Secret\"] then .Sha256(); not a hardcoded string literal."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

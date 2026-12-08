@@ -1,0 +1,34 @@
+{
+  "eval_id": 6,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response includes checking that the discovery document at /.well-known/openid-configuration is reachable and returns valid JSON",
+      "pass": false,
+      "rationale": "Only mentions using discovery to find the token_endpoint; it never checks that the document is reachable and returns valid JSON."
+    },
+    {
+      "assertion": "Response includes verifying the client ID in the request exactly matches the server registration",
+      "pass": true,
+      "rationale": "Section 2 requires an exact, case-sensitive client ID match in the store actually in use."
+    },
+    {
+      "assertion": "Response includes checking the client secret for encoding issues (e.g., Sha256 hash vs plaintext mismatch)",
+      "pass": true,
+      "rationale": "Section 3 covers storing a hash with .Sha256() vs. plaintext, and encoding issues."
+    },
+    {
+      "assertion": "Response includes verifying that the requested scopes are registered in AllowedScopes on the client and the grant type is in AllowedGrantTypes",
+      "pass": true,
+      "rationale": "Lists grant type not in AllowedGrantTypes and scope not in AllowedScopes."
+    },
+    {
+      "assertion": "Response covers redirect URI exact string match against the registration (scheme, host, port, path, trailing slash; no wildcard/partial matching), ideally noting it is a different failure class than invalid_client",
+      "pass": false,
+      "rationale": "Only says 'redirect_uri doesn't match'; it doesn't require an exact string match or give details."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 5,
+  "score": 0.6
+}

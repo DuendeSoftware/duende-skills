@@ -1,0 +1,24 @@
+{
+  "eval_id": 11,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that Client.UpdateAccessTokenClaimsOnRefresh defaults to false, so refreshed tokens reuse the original claims and only IsActiveAsync is called",
+      "pass": true,
+      "rationale": "States default false; only IsActiveAsync called and original claims reused."
+    },
+    {
+      "assertion": "Shows setting Client.UpdateAccessTokenClaimsOnRefresh = true to re-invoke GetProfileDataAsync on refresh",
+      "pass": true,
+      "rationale": "Client shows UpdateAccessTokenClaimsOnRefresh = true with comment that GetProfileDataAsync runs on refresh."
+    },
+    {
+      "assertion": "Explains this makes refreshed access-token claims reflect the current state from the profile service",
+      "pass": true,
+      "rationale": "Explains profile service reloads roles from DB so refreshed tokens reflect current state."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

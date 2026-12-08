@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Output sets SaveTokens = true on the OpenIdConnect handler options",
+      "pass": true,
+      "rationale": "options.SaveTokens = true is set on the OIDC handler."
+    },
+    {
+      "assertion": "Output includes 'offline_access' in the OIDC scope list to enable refresh tokens",
+      "pass": true,
+      "rationale": "Adds offline_access to options.Scope."
+    },
+    {
+      "assertion": "Output wires up RevokeRefreshTokenAsync() in the cookie OnSigningOut event handler",
+      "pass": true,
+      "rationale": "Cookie options.Events.OnSigningOut calls e.HttpContext.RevokeRefreshTokenAsync()."
+    },
+    {
+      "assertion": "Output calls AddOpenIdConnectAccessTokenManagement() to register user token management services",
+      "pass": true,
+      "rationale": "Calls builder.Services.AddOpenIdConnectAccessTokenManagement()."
+    },
+    {
+      "assertion": "Output registers a named HTTP client using AddUserAccessTokenHttpClient with the user's access token",
+      "pass": true,
+      "rationale": "Registers AddUserAccessTokenHttpClient(\"invoices\", ...) with BaseAddress."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

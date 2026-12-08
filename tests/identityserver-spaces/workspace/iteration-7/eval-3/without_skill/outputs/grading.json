@@ -1,0 +1,29 @@
+{
+  "eval_id": 3,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains setting IssuerUri forces the same issuer/iss for every space",
+      "pass": true,
+      "rationale": "Explains the fixed IssuerUri override makes every space advertise the same issuer."
+    },
+    {
+      "assertion": "Recommends leaving IssuerUri unset so the issuer is inferred from each request's origin and path base",
+      "pass": true,
+      "rationale": "Recommends removing IssuerUri so the issuer is derived from host plus PathBase."
+    },
+    {
+      "assertion": "Notes that data and discovery endpoints remain separate per space even with a fixed IssuerUri",
+      "pass": false,
+      "rationale": "Doesn't note that data and discovery endpoints stay per-space; it focuses on token cross-validation."
+    },
+    {
+      "assertion": "Notes the host fails at startup when Spaces is registered with IssuerUri set, unless SpacesOptions.AllowSharedIssuerUri is true",
+      "pass": false,
+      "rationale": "Doesn't mention the startup failure or AllowSharedIssuerUri."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 4,
+  "score": 0.5
+}

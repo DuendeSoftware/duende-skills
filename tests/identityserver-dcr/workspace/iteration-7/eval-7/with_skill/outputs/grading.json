@@ -1,0 +1,34 @@
+{
+  "eval_id": 7,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Calls AddIdentityServerConfiguration with options.IdentityServerBaseUrl set to 'https://identity.example.com'",
+      "pass": true,
+      "rationale": "AddIdentityServerConfiguration sets options.IdentityServerBaseUrl = \"https://identity.example.com\"."
+    },
+    {
+      "assertion": "Sets up JWT bearer authentication pointing to the main IdentityServer as Authority",
+      "pass": true,
+      "rationale": "AddJwtBearer(\"dcr\") uses Authority = \"https://identity.example.com\"."
+    },
+    {
+      "assertion": "Calls MapDynamicClientRegistration() with RequireAuthorization()",
+      "pass": true,
+      "rationale": "MapDynamicClientRegistration().RequireAuthorization(\"dcr\") in the DCR host."
+    },
+    {
+      "assertion": "Does NOT call AddIdentityServer() — this is a separate host, not an IdentityServer instance",
+      "pass": true,
+      "rationale": "The DCR host Program.cs does not call AddIdentityServer(); that call appears only in the separate IdentityServer host section."
+    },
+    {
+      "assertion": "Mentions that the IClientConfigurationStore must be backed by the same database IdentityServer reads from",
+      "pass": true,
+      "rationale": "Says the EF store writes to the same DB IdentityServer reads, and that sharing the client data store is the most common mistake."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

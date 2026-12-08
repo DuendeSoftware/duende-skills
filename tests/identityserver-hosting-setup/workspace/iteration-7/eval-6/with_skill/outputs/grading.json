@@ -1,0 +1,34 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs registers CustomClaimsPrincipalFactory as IUserClaimsPrincipalFactory<ApplicationUser> BEFORE calling AddAspNetIdentity",
+      "pass": true,
+      "rationale": ".AddClaimsPrincipalFactory<CustomClaimsPrincipalFactory>() is on the AddIdentity registration, before the AddIdentityServer/AddAspNetIdentity chain, with a comment saying the order matters."
+    },
+    {
+      "assertion": "Program.cs calls AddAspNetIdentity<ApplicationUser>() which will wrap and call through to the custom factory",
+      "pass": true,
+      "rationale": "Calls AddAspNetIdentity<ApplicationUser>() and explains that the wrapping factory resolves and calls CustomClaimsPrincipalFactory."
+    },
+    {
+      "assertion": "A CustomProfileService class inherits from ProfileService<ApplicationUser> and overrides IsUserActiveAsync",
+      "pass": true,
+      "rationale": "CustomProfileService : ProfileService<ApplicationUser> overrides IsUserActiveAsync(ApplicationUser user)."
+    },
+    {
+      "assertion": "The IsUserActiveAsync override checks a property on the user (e.g., user.IsEnabled or user.IsActive) to determine if the user is active",
+      "pass": true,
+      "rationale": "Returns Task.FromResult(user.IsEnabled)."
+    },
+    {
+      "assertion": "The CustomProfileService is registered in DI as the IProfileService implementation",
+      "pass": true,
+      "rationale": "Registers it with .AddProfileService<CustomProfileService>() after AddAspNetIdentity."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

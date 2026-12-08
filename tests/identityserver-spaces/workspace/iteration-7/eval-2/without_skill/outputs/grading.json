@@ -1,0 +1,39 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Installs Duende.IdentityServer and Duende.Storage.Sqlite without --prerelease (Duende.IdentityServer includes Spaces; no separate Duende.Spaces package)",
+      "pass": false,
+      "rationale": "Installs Duende.Spaces and Duende.Spaces.EntityFramework, a package that doesn't exist."
+    },
+    {
+      "assertion": "Registers AddStorage(...), AddConfigurationStorage(), AddOperationalStorage() and chains .AddSpaces(options => ...) on the IdentityServer builder",
+      "pass": false,
+      "rationale": "Uses services.AddSpaces().AddEntityFrameworkStores and no AddStorage/AddConfigurationStorage/AddOperationalStorage."
+    },
+    {
+      "assertion": "Creates the space with ISpaceAdmin.CreateAsync using CreateSpace and SpaceMatchPattern { Origin, Path = \"/acme\" } after querying by name first",
+      "pass": false,
+      "rationale": "Uses ISpaceManager.CreateAsync(new Space{...}) with no CreateSpace/SpaceMatchPattern."
+    },
+    {
+      "assertion": "Orders middleware UseForwardedHeaders, UseSpaceResolution, then UseRouting before UseIdentityServer",
+      "pass": false,
+      "rationale": "No UseForwardedHeaders; uses UseSpaces instead of UseSpaceResolution."
+    },
+    {
+      "assertion": "Configures ForwardedHeaders with known proxies/networks rather than trusting all sources",
+      "pass": false,
+      "rationale": "No forwarded headers configuration at all."
+    },
+    {
+      "assertion": "Does not set IdentityServerOptions.IssuerUri",
+      "pass": true,
+      "rationale": "Comment says do NOT set IssuerUri."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 6,
+  "score": 0.16666666666666666
+}

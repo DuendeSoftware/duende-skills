@@ -28,7 +28,7 @@
         "The web_app client has AccessTokenLifetime set to 900 (15 minutes)",
         "The ApiResource api1_resource has ApiSecrets with at least one Secret configured",
         "The Secret uses Sha256() hashing",
-        "Explains that JWT access tokens cannot be revoked (RFC 7009 revocation applies only to reference access tokens and refresh tokens), which is why reference tokens are used here for immediate revocation"
+        "Explains why reference tokens are used for immediate revocation (e.g. revocation via /connect/revocation or deleting the stored grant), contrasted with JWT access tokens, which cannot be revoked (they stay valid until expiry)"
       ]
     },
     {

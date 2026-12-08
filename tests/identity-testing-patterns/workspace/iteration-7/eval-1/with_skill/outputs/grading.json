@@ -1,0 +1,34 @@
+{
+  "eval_id": 1,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Implements a TestAuthHandler that extends AuthenticationHandler<AuthenticationSchemeOptions>",
+      "pass": true,
+      "rationale": "Defines `sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>` with HandleAuthenticateAsync."
+    },
+    {
+      "assertion": "Includes an ITestClaimsProvider (or equivalent) interface that allows setting claims per-test",
+      "pass": true,
+      "rationale": "Defines `ITestClaimsProvider` plus a TestClaimsProvider with SetClaims/ClearClaims, injected into the handler."
+    },
+    {
+      "assertion": "The WebApplicationFactory registers the test auth scheme via AddAuthentication and AddScheme",
+      "pass": true,
+      "rationale": "ApiFactory's ConfigureTestServices calls `services.AddAuthentication(...).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(\"Test\", ...)`."
+    },
+    {
+      "assertion": "Shows a test that calls ClearClaims (or equivalent) and asserts 401 Unauthorized",
+      "pass": true,
+      "rationale": "`Unauthenticated_Returns401` calls `_factory.ClaimsProvider.ClearClaims()` and asserts HttpStatusCode.Unauthorized."
+    },
+    {
+      "assertion": "Does NOT disable authorization entirely — authorization policies remain active",
+      "pass": true,
+      "rationale": "Only the auth scheme is swapped; policies stay active, shown by 403 tests, and it says to never disable authorization."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

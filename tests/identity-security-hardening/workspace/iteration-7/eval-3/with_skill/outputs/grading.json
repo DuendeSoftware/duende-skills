@@ -1,0 +1,29 @@
+{
+  "eval_id": 3,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "No client uses GrantTypes.Implicit anywhere in the file",
+      "pass": true,
+      "rationale": "Both proposed SPA clients use GrantTypes.Code; Implicit appears only in prose and comments."
+    },
+    {
+      "assertion": "The spa.legacy client uses GrantTypes.Code with RequirePkce = true",
+      "pass": true,
+      "rationale": "spa.legacy (Option B) has GrantTypes.Code with RequirePkce = true."
+    },
+    {
+      "assertion": "The spa.legacy client does not have AllowAccessTokensViaBrowser = true",
+      "pass": true,
+      "rationale": "AllowAccessTokensViaBrowser is removed from spa.legacy."
+    },
+    {
+      "assertion": "Client secrets are loaded from configuration (builder.Configuration, config[], or IConfiguration) rather than hardcoded string literals passed to Sha256()",
+      "pass": true,
+      "rationale": "Secrets come from builder.Configuration via a RequiredSecret helper and are then passed to Sha256()."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

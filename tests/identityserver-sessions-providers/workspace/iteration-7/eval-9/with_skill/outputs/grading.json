@@ -1,0 +1,34 @@
+{
+  "eval_id": 9,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "The notification service implements SendLoginRequestAsync(BackchannelUserLoginRequest request, CancellationToken) and is registered via AddBackchannelAuthenticationUserNotificationService<T>()",
+      "pass": true,
+      "rationale": "SendLoginRequestAsync(BackchannelUserLoginRequest request, CancellationToken ct) is registered with AddBackchannelAuthenticationUserNotificationService<PushCibaNotificationService>()."
+    },
+    {
+      "assertion": "Code uses request.BindingMessage and treats request.InternalId as sensitive (not exposed in the notification)",
+      "pass": true,
+      "rationale": "The push body shows request.BindingMessage, and the URL omits the id, with a comment never to include InternalId."
+    },
+    {
+      "assertion": "The approval UI calls GetPendingLoginRequestsForCurrentUserAsync and GetLoginRequestByInternalIdAsync on IBackchannelAuthenticationInteractionService",
+      "pass": true,
+      "rationale": "OnGetAsync calls GetPendingLoginRequestsForCurrentUserAsync and OnPostAsync calls GetLoginRequestByInternalIdAsync."
+    },
+    {
+      "assertion": "Ownership is verified by comparing request.Subject.GetSubjectId() to the current user before completing",
+      "pass": true,
+      "rationale": "Checks request.Subject.GetSubjectId() != User.GetSubjectId() and returns Forbid() before completing."
+    },
+    {
+      "assertion": "Approval calls CompleteLoginRequestAsync with a CompleteBackchannelLoginRequest whose ScopesValuesConsented is set (empty/null to deny), and the response notes the server rejects scopes not in the original CIBA request",
+      "pass": true,
+      "rationale": "Approve sets ScopesValuesConsented to RawScopeValues, deny sets null, and the notes say the server rejects scopes beyond the original request."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

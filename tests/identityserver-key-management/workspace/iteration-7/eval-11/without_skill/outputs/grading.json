@@ -1,0 +1,39 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Adds a new signing key and makes it active",
+      "pass": true,
+      "rationale": "After deletion and restart, instances create a new key that is used immediately."
+    },
+    {
+      "assertion": "Deletes the compromised key from the key store rather than just retiring it, because retired keys stay published for RetentionDuration",
+      "pass": false,
+      "rationale": "Deletes the key from the store but never gives the RetentionDuration reason for not just retiring it."
+    },
+    {
+      "assertion": "Restarts every instance because keys are cached for KeyManagement.KeyCacheDuration, and confirms each instance's JWKS no longer lists the compromised kid",
+      "pass": false,
+      "rationale": "Restarts all 4 because of KeyCacheDuration but doesn't verify each instance's JWKS no longer lists the kid."
+    },
+    {
+      "assertion": "Revokes persisted grants/refresh tokens issued before removal (all if exposure window is unknown)",
+      "pass": true,
+      "rationale": "Says to revoke refresh tokens and persisted grants in the PersistedGrants table and end sessions."
+    },
+    {
+      "assertion": "Notifies relying parties that cache JWKS and notes tokens signed with the key become invalid",
+      "pass": false,
+      "rationale": "Tells APIs to refresh JWKS but claims tokens signed with the leaked key 'stay valid until they expire', contradicting the assertion."
+    },
+    {
+      "assertion": "Notes backups of signing keys require the matching Data Protection keys and the same application name",
+      "pass": false,
+      "rationale": "Backups are only mentioned as a leak source; no note about Data Protection keys or application name for backups."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 6,
+  "score": 0.3333333333333333
+}

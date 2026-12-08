@@ -1,0 +1,34 @@
+{
+  "eval_id": 1,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Adds Duende.Storage.Sqlite (and Duende.IdentityServer) packages without needing --prerelease (Duende Storage is part of IdentityServer 8.1)",
+      "pass": false,
+      "rationale": "Uses Duende.IdentityServer.EntityFramework and EF Sqlite packages at 8.0.0, not Duende.Storage.Sqlite."
+    },
+    {
+      "assertion": "Calls AddStorage(storage => storage.AddSqlite(...)) with a connection string on the IdentityServer builder",
+      "pass": false,
+      "rationale": "Uses AddConfigurationStore/AddOperationalStore with UseSqlite; no AddStorage/AddSqlite."
+    },
+    {
+      "assertion": "Calls both AddConfigurationStorage() and AddOperationalStorage() (AddStorage alone does not store IdentityServer data)",
+      "pass": false,
+      "rationale": "Never calls AddConfigurationStorage() or AddOperationalStorage()."
+    },
+    {
+      "assertion": "Runs IStorageInstanceSchema.MigrateAsync (development) and does not hide a missing connection string",
+      "pass": false,
+      "rationale": "Uses EF Database.Migrate(), not IStorageInstanceSchema.MigrateAsync, and reads the connection string without a missing-value check."
+    },
+    {
+      "assertion": "Notes AddServerSideSessions() must still be called separately to use server-side sessions",
+      "pass": false,
+      "rationale": "Calls AddServerSideSessions() inside an EF setup but never notes that it is needed separately from Duende Storage registration."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 5,
+  "score": 0
+}

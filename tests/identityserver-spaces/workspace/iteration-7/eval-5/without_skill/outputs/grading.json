@@ -1,0 +1,34 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States Spaces isolate persisted data but not process-level dependencies",
+      "pass": true,
+      "rationale": "Says Spaces partitions config/operational data, and anything outside those stores, including process resources, isn't isolated."
+    },
+    {
+      "assertion": "Lists signing credentials, ASP.NET Core Data Protection, external caches, telemetry, rate limits and custom services as things to review",
+      "pass": false,
+      "rationale": "Covers signing, Data Protection, cache and telemetry but omits rate limits and custom services."
+    },
+    {
+      "assertion": "Notes shared signing credentials reduce cryptographic separation between spaces",
+      "pass": true,
+      "rationale": "Says a signature is valid for any space and one compromised key compromises all tenants."
+    },
+    {
+      "assertion": "Notes user databases are not space-aware unless they use the shared IStorageFactory, while Duende User Management data is routed per space by default",
+      "pass": false,
+      "rationale": "No mention of IStorageFactory or User Management per-space routing."
+    },
+    {
+      "assertion": "Advises that if users must be shared across spaces, the shared user database needs explicit scoping/filtering by space or a deliberately separate design",
+      "pass": true,
+      "rationale": "Recommends adding SpaceId to users and filtering, or a separate DB per tenant."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 5,
+  "score": 0.6
+}

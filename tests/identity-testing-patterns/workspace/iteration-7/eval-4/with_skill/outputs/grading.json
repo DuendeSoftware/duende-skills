@@ -1,0 +1,34 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Creates a ClaimsPrincipal with a ClaimsIdentity containing a birthdate claim",
+      "pass": true,
+      "rationale": "`new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(\"birthdate\", ...) }, \"Bearer\"))`."
+    },
+    {
+      "assertion": "Constructs an AuthorizationHandlerContext with the requirement, user principal, and resource",
+      "pass": true,
+      "rationale": "`new AuthorizationHandlerContext([requirement], user, resource: null)`."
+    },
+    {
+      "assertion": "Calls HandleAsync on the handler directly",
+      "pass": true,
+      "rationale": "`await _sut.HandleAsync(context)` on the handler."
+    },
+    {
+      "assertion": "Asserts context.HasSucceeded is true for a user meeting the age requirement",
+      "pass": true,
+      "rationale": "`UserOldEnough_Succeeds` asserts `Assert.True(context.HasSucceeded)`."
+    },
+    {
+      "assertion": "Asserts context.HasSucceeded is false for a user not meeting the age requirement",
+      "pass": true,
+      "rationale": "`UserTooYoung_DoesNotSucceed` asserts `Assert.False(context.HasSucceeded)`."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs sets options.IssuerUri = 'https://identity.mycompany.com' inside the AddIdentityServer options lambda",
+      "pass": true,
+      "rationale": "Sets IssuerUri to https://identity.mycompany.com inside the AddIdentityServer options lambda."
+    },
+    {
+      "assertion": "Program.cs loads the license key from configuration via builder.Configuration rather than hardcoding it",
+      "pass": true,
+      "rationale": "Reads the key with builder.Configuration[\"IdentityServer:LicenseKey\"]."
+    },
+    {
+      "assertion": "Program.cs sets options.EmitScopesAsSpaceDelimitedStringInJwt = true",
+      "pass": true,
+      "rationale": "Sets EmitScopesAsSpaceDelimitedStringInJwt = true."
+    },
+    {
+      "assertion": "Program.cs calls builder.Services.AddDataProtection() with PersistKeysToDbContext or equivalent persistent storage",
+      "pass": true,
+      "rationale": "AddDataProtection() is chained with PersistKeysToDbContext<DataProtectionKeysContext>()."
+    },
+    {
+      "assertion": "Program.cs calls SetApplicationName on the data protection builder to prevent key isolation across instances",
+      "pass": true,
+      "rationale": "Calls .SetApplicationName(\"IdentityServer\") with a comment saying it must be the same on all instances."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

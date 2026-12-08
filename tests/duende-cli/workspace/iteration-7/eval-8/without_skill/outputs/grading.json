@@ -1,0 +1,34 @@
+{
+  "eval_id": 8,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Installs Duende.Cli with .NET 10",
+      "pass": false,
+      "rationale": "Uses dotnet-version 9.0.x."
+    },
+    {
+      "assertion": "Passes connection string via secret env var DUENDE_STORAGE_CONNECTION_STRING",
+      "pass": true,
+      "rationale": "Step env sets DUENDE_STORAGE_CONNECTION_STRING from a secret."
+    },
+    {
+      "assertion": "Runs migrate --provider mssql then verify",
+      "pass": false,
+      "rationale": "Uses --provider sqlserver, not mssql."
+    },
+    {
+      "assertion": "Passes --plugin-version",
+      "pass": false,
+      "rationale": "No --plugin-version."
+    },
+    {
+      "assertion": "Runs before app deployment, not at app startup",
+      "pass": true,
+      "rationale": "Migrate and verify steps run before the Deploy app step."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 5,
+  "score": 0.4
+}

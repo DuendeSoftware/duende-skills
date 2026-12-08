@@ -1,0 +1,34 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Says not to migrate at application startup; run migration as a separate pipeline step with schema-change rights",
+      "pass": true,
+      "rationale": "Says don't run Database.Migrate() at startup; migration is a separate job with DDL-rights identity."
+    },
+    {
+      "assertion": "Orders stages: stop all instances and background workers, back up, migrate and verify, then deploy",
+      "pass": false,
+      "rationale": "Doesn't stop instances/workers before migrating; backup is inside migrate job, no stop stage."
+    },
+    {
+      "assertion": "Uses `duende storage migrate` (optionally --dry-run first) and `duende storage verify`",
+      "pass": false,
+      "rationale": "Uses EF migration bundles, not duende storage migrate/verify."
+    },
+    {
+      "assertion": "Explains exit codes: verify returns 2 when a migration is pending, 1 on other failure, 0 when current; fail the pipeline on non-zero",
+      "pass": false,
+      "rationale": "No verify exit codes (0/1/2) explained."
+    },
+    {
+      "assertion": "Mentions concurrency group with cancel-in-progress false so two runs can't migrate at once",
+      "pass": false,
+      "rationale": "concurrency with cancel-in-progress false is only on the deploy job, so migrations aren't serialized."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 5,
+  "score": 0.2
+}

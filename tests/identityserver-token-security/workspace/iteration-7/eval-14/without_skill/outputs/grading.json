@@ -1,0 +1,34 @@
+{
+  "eval_id": 14,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States IdentityServer 8.1 has no built-in post-quantum signing algorithms but ML-DSA signing is possible through extensibility points",
+      "pass": false,
+      "rationale": "Says not possible out of the box and does not describe extensibility path in 8.1."
+    },
+    {
+      "assertion": "Recommends starting with TLS 1.3 and hybrid post-quantum key exchange (e.g. X25519MLKEM768) because of harvest-now-decrypt-later",
+      "pass": true,
+      "rationale": "Recommends hybrid X25519MLKEM768 on TLS for harvest-now-decrypt-later."
+    },
+    {
+      "assertion": "Explains automatic key management only supports RSA and ECDSA so ML-DSA keys must be loaded as static signing credentials and rotated manually",
+      "pass": false,
+      "rationale": "Does not explain automatic key management is RSA/ECDSA-only requiring static ML-DSA credentials."
+    },
+    {
+      "assertion": "Mentions the JWKS endpoint must be customized to publish AKP keys and ID tokens should stay on a classical algorithm (at_hash issue), using AllowedIdentityTokenSigningAlgorithms",
+      "pass": false,
+      "rationale": "No JWKS AKP customization or AllowedIdentityTokenSigningAlgorithms."
+    },
+    {
+      "assertion": "Mentions using ApiResource.AllowedAccessTokenSigningAlgorithms to roll out one API at a time and large token size (~4,800 chars) affecting cookies, headers, and IdTokenHint/LoginHintToken limits",
+      "pass": false,
+      "rationale": "No AllowedAccessTokenSigningAlgorithms or IdTokenHint/LoginHintToken limits."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 5,
+  "score": 0.2
+}

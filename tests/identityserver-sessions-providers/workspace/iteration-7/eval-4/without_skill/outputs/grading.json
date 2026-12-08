@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs removes or replaces at least one static AddOpenIdConnect registration with dynamic provider configuration",
+      "pass": true,
+      "rationale": "It instructs removing the static registrations and shows only AddAuthentication() with providers coming from the DB."
+    },
+    {
+      "assertion": "Program.cs or a seed file creates an OidcProvider with Scheme set to 'demoidsrv' and Authority set to 'https://demo.duendesoftware.com'",
+      "pass": true,
+      "rationale": "The seed block creates an OidcProvider with Scheme \"demoidsrv\" and Authority \"https://demo.duendesoftware.com\"."
+    },
+    {
+      "assertion": "Program.cs calls AddConfigurationStoreCache() for caching dynamic provider lookups",
+      "pass": true,
+      "rationale": ".AddConfigurationStoreCache() is called (alongside AddIdentityProviderStoreCache)."
+    },
+    {
+      "assertion": "Response mentions or acknowledges that dynamic identity providers require the Advanced Edition (or legacy Enterprise)",
+      "pass": false,
+      "rationale": "No license edition requirement is mentioned anywhere."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

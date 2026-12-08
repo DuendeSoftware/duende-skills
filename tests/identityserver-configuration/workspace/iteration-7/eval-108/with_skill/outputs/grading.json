@@ -1,0 +1,29 @@
+{
+  "eval_id": 108,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Shows setting options.EmitStaticAudienceClaim = true in the IdentityServer options",
+      "pass": true,
+      "rationale": "Sets options.EmitStaticAudienceClaim = true."
+    },
+    {
+      "assertion": "Explains that this emits a static audience claim of '{issuer}/resources'",
+      "pass": true,
+      "rationale": "Comment and text say it adds aud = \"{issuer}/resources\"."
+    },
+    {
+      "assertion": "Mentions the alternative of defining an ApiResource as a more targeted approach",
+      "pass": true,
+      "rationale": "Caveat recommends switching to ApiResources (name becomes aud) for distinct APIs."
+    },
+    {
+      "assertion": "Does NOT suggest using the Implicit grant type or any deprecated patterns",
+      "pass": true,
+      "rationale": "Uses client credentials only; no implicit or deprecated patterns."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

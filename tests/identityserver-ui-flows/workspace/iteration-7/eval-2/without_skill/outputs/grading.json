@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs or an authentication setup file registers an OpenIdConnect handler with scheme name 'AAD' and SignInScheme set to IdentityServerConstants.ExternalCookieAuthenticationScheme",
+      "pass": true,
+      "rationale": "Registers AddOpenIdConnect(\"AAD\", \"Corporate Login\") with the external cookie SignInScheme."
+    },
+    {
+      "assertion": "The external login trigger calls Challenge with 'AAD' and stores returnUrl in AuthenticationProperties.Items",
+      "pass": true,
+      "rationale": "Challenge stores returnUrl in props.Items then Challenge(props, scheme)."
+    },
+    {
+      "assertion": "The callback handler calls HttpContext.AuthenticateAsync with IdentityServerConstants.ExternalCookieAuthenticationScheme to read the external identity",
+      "pass": true,
+      "rationale": "Callback authenticates against ExternalCookieAuthenticationScheme."
+    },
+    {
+      "assertion": "The callback handler calls HttpContext.SignOutAsync with IdentityServerConstants.ExternalCookieAuthenticationScheme to clean up the temporary cookie",
+      "pass": true,
+      "rationale": "Callback signs out of ExternalCookieAuthenticationScheme to clean up."
+    },
+    {
+      "assertion": "The callback handler creates an IdentityServerUser or ClaimsPrincipal with IdentityProvider set to the external scheme name",
+      "pass": true,
+      "rationale": "IdentityServerUser sets IdentityProvider = provider (the AAD scheme)."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

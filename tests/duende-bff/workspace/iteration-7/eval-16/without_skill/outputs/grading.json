@@ -1,0 +1,34 @@
+{
+  "eval_id": 16,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains the BFF now removes the Cookie request header on every YARP-proxied route so the BFF session cookie never reaches remote APIs",
+      "pass": true,
+      "rationale": "Explains the proxy, including YARP, now strips the Cookie header to stop the session cookie leaking."
+    },
+    {
+      "assertion": "Recommends authenticating the remote API with the access token the BFF attaches instead of cookies",
+      "pass": true,
+      "rationale": "Recommends token-based auth with WithAccessToken and a JwtBearer API."
+    },
+    {
+      "assertion": "Mentions BffOptions.RemoveCookieHeaderFromYarpRequests = false as an opt-out and warns that it forwards the BFF session cookie to proxied APIs (suggesting per-route removal of the Cookie header via a YARP transform is a bonus)",
+      "pass": false,
+      "rationale": "Never mentions BffOptions.RemoveCookieHeaderFromYarpRequests; only gestures at release notes."
+    },
+    {
+      "assertion": "Explains remote APIs defined on a frontend (WithRemoteApis or configuration) now require the X-CSRF: 1 anti-forgery header, otherwise the BFF returns 401",
+      "pass": false,
+      "rationale": "Doesn't mention the new X-CSRF requirement on frontend remote APIs and blames the 401s on cookies instead."
+    },
+    {
+      "assertion": "Mentions there is no per-API opt-out and that BffOptions.DisableAntiForgeryCheck is the only delegate-based way to skip the check",
+      "pass": false,
+      "rationale": "No mention of DisableAntiForgeryCheck or the lack of a per-API opt-out."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 5,
+  "score": 0.4
+}

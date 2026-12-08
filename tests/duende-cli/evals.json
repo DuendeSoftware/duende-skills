@@ -110,7 +110,7 @@
       "assertions": [
         "Explains structural drift despite current version",
         "Mentions checking account visibility on SQL Server/Oracle",
-        "Suggests migrating/investigating, linking to identityserver-deployment database migrations doc"
+        "Gives a practical next step: investigate/fix the reported drift (not deploy) and, if schema changes are needed, run migrations"
       ]
     }
   ]

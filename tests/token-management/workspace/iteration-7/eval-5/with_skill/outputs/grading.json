@@ -1,0 +1,29 @@
+{
+  "eval_id": 5,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Output registers a user token HTTP client for the invoice API using AddUserAccessTokenHttpClient or AddHttpClient with AddUserAccessTokenHandler",
+      "pass": true,
+      "rationale": "Uses AddUserAccessTokenHttpClient(\"invoices\", ...) for the invoice API."
+    },
+    {
+      "assertion": "Output registers a client credentials HTTP client for the master data API using AddClientAccessTokenHttpClient or AddHttpClient with AddClientAccessTokenHandler",
+      "pass": true,
+      "rationale": "Uses AddClientAccessTokenHttpClient(\"masterdata\", ...) for the master data API."
+    },
+    {
+      "assertion": "Output calls AddOpenIdConnectAccessTokenManagement() to enable both user and client token management",
+      "pass": true,
+      "rationale": "Calls AddOpenIdConnectAccessTokenManagement(options => ClientCredentialsScope = ...)."
+    },
+    {
+      "assertion": "Output sets distinct named or typed clients for each API with the correct BaseAddress",
+      "pass": true,
+      "rationale": "Separate named clients \"invoices\" and \"masterdata\" with the correct BaseAddress values."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

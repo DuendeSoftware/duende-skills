@@ -1,0 +1,34 @@
+{
+  "eval_id": 1,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs calls AddConfigurationStore with options that include ConfigureDbContext using UseSqlServer",
+      "pass": true,
+      "rationale": "AddConfigurationStore configures UseSqlServer via ConfigureDbContext."
+    },
+    {
+      "assertion": "Program.cs calls AddOperationalStore with options that include ConfigureDbContext using UseSqlServer",
+      "pass": true,
+      "rationale": "AddOperationalStore configures UseSqlServer via ConfigureDbContext."
+    },
+    {
+      "assertion": "Both store registrations include MigrationsAssembly set to the host project assembly name (e.g. typeof(Program).Assembly.GetName().Name or equivalent)",
+      "pass": true,
+      "rationale": "Both use sql.MigrationsAssembly(typeof(Program).Assembly.GetName().Name)."
+    },
+    {
+      "assertion": "AddOperationalStore options set EnableTokenCleanup to true and TokenCleanupInterval to 1800",
+      "pass": true,
+      "rationale": "EnableTokenCleanup = true and TokenCleanupInterval = 1800 in operational options."
+    },
+    {
+      "assertion": "The connection string is read from configuration via builder.Configuration.GetConnectionString(\"IdentityServer\") or equivalent",
+      "pass": true,
+      "rationale": "Reads GetConnectionString(\"IdentityServer\") from configuration."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

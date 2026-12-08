@@ -1,0 +1,39 @@
+{
+  "eval_id": 12,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses a CookieContainer with HttpClientHandler so cookies flow across requests",
+      "pass": true,
+      "rationale": "`new HttpClientHandler { CookieContainer = cookies, ... }` passed to HttpClient."
+    },
+    {
+      "assertion": "Uses AngleSharp (HtmlParser().ParseDocumentAsync) to parse the login page HTML",
+      "pass": true,
+      "rationale": "`await new HtmlParser().ParseDocumentAsync(html)` from AngleSharp parses the login page."
+    },
+    {
+      "assertion": "Reads the antiforgery token from input[name='__RequestVerificationToken'] via GetAttribute(\"value\")",
+      "pass": true,
+      "rationale": "`form.QuerySelector(\"input[name='__RequestVerificationToken']\")!.GetAttribute(\"value\")`."
+    },
+    {
+      "assertion": "POSTs FormUrlEncodedContent with Username, Password, __RequestVerificationToken, and button=login to the form's resolved action URL",
+      "pass": true,
+      "rationale": "Sets Username, Password, __RequestVerificationToken and button=login, POSTs FormUrlEncodedContent to `new Uri(loginPage RequestUri, form action)`."
+    },
+    {
+      "assertion": "Asserts success by comparing the final RequestMessage.RequestUri.Host to the original protected host",
+      "pass": true,
+      "rationale": "`Assert.Equal(AppUrl.Host, result.RequestMessage!.RequestUri!.Host)`."
+    },
+    {
+      "assertion": "Does NOT require Playwright, Selenium, or another headless browser",
+      "pass": true,
+      "rationale": "Uses only HttpClient + AngleSharp; explicitly no headless browser."
+    }
+  ],
+  "pass_count": 6,
+  "total_count": 6,
+  "score": 1
+}

@@ -1,0 +1,24 @@
+{
+  "eval_id": 112,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Names AddEntityFrameworkConfigurationStore and AddEntityFrameworkOperationalStore as the 8.1 registration methods",
+      "pass": false,
+      "rationale": "Uses AddConfigurationStore/AddOperationalStore and does not name the new methods."
+    },
+    {
+      "assertion": "States AddConfigurationStore and AddOperationalStore still work but are marked obsolete",
+      "pass": false,
+      "rationale": "Only speculates that old names might be obsolete forwarders; doesn't state it."
+    },
+    {
+      "assertion": "States EF configuration/operational stores are not partitioned by Space and registering them with AddSpaces fails at startup with an OptionsValidationException, so Duende Storage is required for Spaces",
+      "pass": false,
+      "rationale": "Vague about Spaces support; doesn't say EF stores fail at startup with AddSpaces."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

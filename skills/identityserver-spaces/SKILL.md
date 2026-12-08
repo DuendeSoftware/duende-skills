@@ -66,9 +66,9 @@ var app = builder.Build();
 await app.Services.GetRequiredService<IStorageInstanceSchema>().MigrateAsync(CancellationToken.None); // dev only; in production migrate as a deployment step
 
 app.UseForwardedHeaders();   // BEFORE space resolution: resolver must see public scheme/host
-app.UseSpaceResolution();    // BEFORE UseRouting: path matches rewrite PathBase/Path
+app.UseSpaceResolution();    // BEFORE UseRouting AND BEFORE UseIdentityServer: path matches rewrite PathBase/Path; resolution is by origin/path only (never acr_values) and runs before routing
 app.UseRouting();
-app.UseIdentityServer();
+app.UseIdentityServer();     // must come after UseSpaceResolution() or the space path isn't applied
 ```
 
 Middleware placed after `UseSpaceResolution` can use `ISpaceContextAccessor.GetSpaceId()`. `UseSpaceResolution()` must also precede `UseIdentityServer()` (cookie paths depend on it). With multiple storage instances `AddSpaces(...)` maps the `spaces` category (`AddSpaces(instanceId, ...)`).
@@ -116,7 +116,7 @@ Match by **origin** (dedicated host; include scheme and non-default port), **pat
 
 Spaces rely on issuer inference from request origin + path base, which gives each space its own `iss`. **Leave `IdentityServerOptions.IssuerUri` unset**: a fixed value makes every space return the same `issuer`/`iss` (data and discovery endpoints still differ). **The host fails to start when Spaces is registered and `IssuerUri` is set**, unless you deliberately opt in with `SpacesOptions.AllowSharedIssuerUri = true` (default `false`). Same rule for Multi-Issuer.
 
-**Signing keys**: static credentials (`AddSigningCredential`/`AddDeveloperSigningCredential`) and automatic key management with the file-system key store (default without `AddOperationalStorage()`) are shared across spaces (startup warning); automatic key management with `AddOperationalStorage()` stores keys per space; a custom `ISigningKeyStore` must partition by space itself (Default space when none). Shared keys + distinct issuers is a valid trade-off.
+**Signing keys**: static credentials (`AddSigningCredential`/`AddDeveloperSigningCredential`) and automatic key management with the file-system key store (default without `AddOperationalStorage()`) are shared across spaces (startup warning); automatic key management with `AddOperationalStorage()` stores keys per space; a custom `ISigningKeyStore` must partition by space itself (Default space when none). Shared keys + distinct issuers is a valid trade-off, but **shared signing credentials reduce cryptographic separation between spaces**: a token signed in one space verifies against another space's keys (only `iss`/`aud` differ). Use per-space keys (`AddOperationalStorage()`) when separation matters.
 
 ## UI and Application Services
 
@@ -126,7 +126,7 @@ Login/consent/logout/error pages are shared and run within the resolved space (r
 
 ## What Spaces Do NOT Isolate
 
-Spaces isolate persisted data, Data Protection, `HybridCache` (via `IHybridCacheFactory`) and cookies. Review separately: signing credentials (see Issuer), external caches, telemetry, rate limits, custom services, email delivery, user databases not using `IStorageFactory`.
+Spaces isolate persisted data, Data Protection, `HybridCache` (via `IHybridCacheFactory`) and cookies. Review separately: signing credentials (see Issuer), external caches, telemetry, rate limits, custom services, email delivery, user databases not using `IStorageFactory`. If users must be shared across spaces, either scope the shared user DB explicitly by `SpaceId`, or use a deliberately separate architecture (separate deployments/databases per tenant group) instead of Spaces.
 
 ## Cookies In Spaces
 

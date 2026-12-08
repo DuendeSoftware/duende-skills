@@ -1,0 +1,29 @@
+{
+  "eval_id": 14,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Mentions the EF migration adding a Version column to ServerSideSessions",
+      "pass": true,
+      "rationale": "Section 1 says ServerSideSessions needs a new Version column and shows the migration commands."
+    },
+    {
+      "assertion": "States there is no rolling upgrade; all instances must be stopped and upgraded together",
+      "pass": true,
+      "rationale": "Section 2 says no rolling upgrade: stop all 3 nodes, migrate, start them all on 8.1."
+    },
+    {
+      "assertion": "States IServerSideSessionStore.UpdateSessionAsync returns bool (false when version changed or session removed)",
+      "pass": true,
+      "rationale": "Says UpdateSessionAsync now returns Task<bool>, false if the version changed or the session was removed."
+    },
+    {
+      "assertion": "Says custom stores must compare and increment the version atomically",
+      "pass": true,
+      "rationale": "Requires an atomic check-write-increment and shows UPDATE ... Version=Version+1 WHERE Version=@Version."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

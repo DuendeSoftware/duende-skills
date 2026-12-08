@@ -67,7 +67,7 @@
       ],
       "assertions": [
         "Explains that AddUserManagement() automatically registers IProfileService",
-        "Mentions that claims mapping is based on requested scopes (openid \u2192 sub, email \u2192 email)",
+        "Mentions that claims mapping is based on requested scopes (openid → sub, email → email)",
         "Notes that custom user attributes can be exposed via custom identity resources",
         "Sets LoginUrl and LogoutUrl in IdentityServer options to point to account pages"
       ]
@@ -137,7 +137,7 @@
         "Calls users.EnableScim(...) inside AddUserManagement and app.MapScim()",
         "Uses DefaultScimUserSchema (or adds userName) because the default profile schema lacks userName",
         "Registers ScimResources.ApiResource and scopes scim / scim.read, and a client_credentials client with the scim scope",
-        "Endpoints default under /scim (Users, Groups, Bulk) and are configurable via ScimEndpointOptions",
+        "Lists the SCIM endpoints under /scim (Users, Groups, Bulk)",
         "Warns that complex emails/name attributes don't become email/given_name/family_name claims; scalar attributes or a custom IProfileService are needed"
       ]
     },

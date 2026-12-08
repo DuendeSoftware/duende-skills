@@ -1,0 +1,34 @@
+{
+  "eval_id": 9,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Installs Duende.Cli (dotnet tool install --global Duende.Cli, .NET 10 runtime) and runs duende storage migrate --provider postgresql, using --dry-run to generate SQL for review",
+      "pass": true,
+      "rationale": "Installs Duende.Cli with dotnet tool install --global (needs .NET 10) and runs migrate --provider postgresql with --dry-run first."
+    },
+    {
+      "assertion": "Passes the connection string via DUENDE_STORAGE_CONNECTION_STRING rather than --connection-string",
+      "pass": true,
+      "rationale": "Sets DUENDE_STORAGE_CONNECTION_STRING with the comment 'prefer env var over --connection-string'."
+    },
+    {
+      "assertion": "States the CLI supports Oracle (--provider oracle, with --schema for the owning schema) and mentions IStorageInstanceSchema.BuildMigrationScript for DBA review when the CLI cannot be used",
+      "pass": true,
+      "rationale": "Shows --provider oracle --schema IDENTITYSERVER and BuildMigrationScript for DBA-run scripts."
+    },
+    {
+      "assertion": "Says not to call MigrateAsync at application startup in shared environments (concurrent migrations unsafe); run once as a deployment step and suggests duende storage verify (exit code 2 = migration pending)",
+      "pass": true,
+      "rationale": "Says never MigrateAsync at startup in shared envs (concurrent migrations unsafe); uses verify with exit code 2 = migration pending."
+    },
+    {
+      "assertion": "Mentions running the CLI once per storage instance's connection string",
+      "pass": true,
+      "rationale": "States to run migrate and verify per connection string for multiple storage instances."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

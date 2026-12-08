@@ -1,0 +1,34 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Implements the IClientConfigurationStore interface",
+      "pass": true,
+      "rationale": "MongoClientConfigurationStore : IClientConfigurationStore."
+    },
+    {
+      "assertion": "Includes an AddAsync method for persisting new clients",
+      "pass": true,
+      "rationale": "AddAsync inserts the client with InsertOneAsync."
+    },
+    {
+      "assertion": "Includes a FindByClientIdAsync method that returns Client or null",
+      "pass": true,
+      "rationale": "FindByClientIdAsync returns Task<Client?> through FirstOrDefaultAsync."
+    },
+    {
+      "assertion": "Includes UpdateAsync and DeleteAsync methods for client lifecycle management",
+      "pass": true,
+      "rationale": "UpdateAsync uses ReplaceOneAsync and DeleteAsync uses DeleteOneAsync."
+    },
+    {
+      "assertion": "Mentions that client secrets should be stored securely (hashed, not plaintext)",
+      "pass": true,
+      "rationale": "A comment says secrets arrive hashed and must never be stored as plaintext; the closing line repeats \"store secrets hashed\"."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

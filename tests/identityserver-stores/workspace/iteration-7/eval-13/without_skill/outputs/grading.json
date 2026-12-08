@@ -1,0 +1,24 @@
+{
+  "eval_id": 13,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States that in IdentityServer 8.1 the registrations are AddEntityFrameworkConfigurationStore and AddEntityFrameworkOperationalStore",
+      "pass": false,
+      "rationale": "Admits it can't confirm the replacement and never names AddEntityFrameworkConfigurationStore/OperationalStore."
+    },
+    {
+      "assertion": "States the old AddConfigurationStore/AddOperationalStore still work but are marked obsolete",
+      "pass": false,
+      "rationale": "Says obsolete APIs still compile generically but does not identify the old store methods as still working with named replacements; keeps AddConfigurationStore with a placeholder comment."
+    },
+    {
+      "assertion": "States Entity Framework Core remains fully supported and the rename only avoids confusion with Duende Storage's AddConfigurationStorage/AddOperationalStorage",
+      "pass": false,
+      "rationale": "Says EF Core isn't deprecated but doesn't mention Duende Storage or AddConfigurationStorage/AddOperationalStorage as the reason for the rename."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

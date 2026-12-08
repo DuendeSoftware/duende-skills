@@ -1,0 +1,29 @@
+{
+  "eval_id": 10,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Uses a SCIM-style filter expression such as SearchExpression.Create(\"region eq \\\"emea\\\" and enabled eq true\") because the typed ClientFilter has no extended attribute properties",
+      "pass": true,
+      "rationale": "Uses SearchExpression.Create(\"region eq \\\"emea\\\" and enabled eq true\") and explains ClientFilter covers only built-in properties."
+    },
+    {
+      "assertion": "Sorts by the attribute with SortBy.Attribute(...) on a queryable, single-valued attribute (set via an object initializer on QueryRequest, not QueryRequest.Create)",
+      "pass": true,
+      "rationale": "SortBy.Attribute(AttributeCode.Create(\"region\"), ...) is set in a QueryRequest object initializer; region is a single-valued string attribute with IsQueryable."
+    },
+    {
+      "assertion": "Pages with a continuation token: starts with ContinuationTokenDataRange.Beginning(), follows page.ResultsToken via DataRange.FromContinuationToken until HasNextResults is false",
+      "pass": true,
+      "rationale": "Starts with ContinuationTokenDataRange.Beginning() and loops on DataRange.FromContinuationToken(page.ResultsToken) until !page.HasNextResults."
+    },
+    {
+      "assertion": "Notes the attribute must be IsQueryable and keeps the same filter for the whole traversal; results are in page.Results",
+      "pass": true,
+      "rationale": "Requires IsQueryable = true, comments 'keep the SAME filter + sort on every page', and iterates page.Results."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 11,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs uses different connection strings for configuration store and operational store",
+      "pass": true,
+      "rationale": "Uses ConfigDb for configuration and OpsDb for operational."
+    },
+    {
+      "assertion": "Program.cs sets DefaultSchema = 'config' or similar on the configuration store options",
+      "pass": true,
+      "rationale": "DefaultSchema = \"config\" on configuration store."
+    },
+    {
+      "assertion": "Program.cs sets DefaultSchema = 'ops' or similar on the operational store options",
+      "pass": true,
+      "rationale": "DefaultSchema = \"ops\" on operational store."
+    },
+    {
+      "assertion": "Program.cs calls MigrationsHistoryTable for at least one of the stores with a custom table name and schema",
+      "pass": false,
+      "rationale": "MigrationsHistoryTable uses the default name \"__EFMigrationsHistory\"; only the schema is custom, not the table name."
+    },
+    {
+      "assertion": "appsettings.json contains both ConfigDb and OpsDb connection strings under ConnectionStrings",
+      "pass": true,
+      "rationale": "appsettings.json includes ConfigDb and OpsDb connection strings."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 5,
+  "score": 0.8
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 14,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains the library registers IConfigureNamedOptions<OpenIdConnectOptions> wrapping OnRedirectToIdentityProvider, OnAuthorizationCodeReceived, OnTokenValidated and OnPushAuthorization",
+      "pass": false,
+      "rationale": "Says IPostConfigureOptions and omits OnTokenValidated; IConfigureNamedOptions isn't mentioned."
+    },
+    {
+      "assertion": "States assigning new event handlers/OpenIdConnectEvents replaces the DPoP handlers; capture the existing handler and invoke it from yours",
+      "pass": true,
+      "rationale": "Says replacing Events discards the library's handlers and to chain onto the existing delegates."
+    },
+    {
+      "assertion": "States OpenIdConnectOptions.EventsType must not be used (it silently removes the library's handlers)",
+      "pass": false,
+      "rationale": "Suggests a custom EventsType subclass as an alternative instead of forbidding it."
+    },
+    {
+      "assertion": "With PAR, signs the request in OnPushAuthorization before invoking the library handler (so dpop_jkt is included in the signed request and the client assertion is added afterwards); without PAR signs in OnRedirectToIdentityProvider after the library handler",
+      "pass": false,
+      "rationale": "Calls existingPush before building the JAR, which is the wrong order, and doesn't cover the non-PAR case."
+    },
+    {
+      "assertion": "Notes the library adds the client assertion from IClientAssertionService to the code exchange and, on .NET 9+, the PAR request, but does not create JAR request objects",
+      "pass": false,
+      "rationale": "Adds the client assertion manually and doesn't note that the library adds it but doesn't create JAR."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 5,
+  "score": 0.2
+}

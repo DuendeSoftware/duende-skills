@@ -1,0 +1,24 @@
+{
+  "eval_id": 1,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Mentions dotnet tool install --global Duende.Cli",
+      "pass": true,
+      "rationale": "Shows `dotnet tool install --global Duende.Cli`."
+    },
+    {
+      "assertion": "States .NET 10 runtime is required",
+      "pass": true,
+      "rationale": "States it needs the .NET 10 runtime."
+    },
+    {
+      "assertion": "Mentions local tool manifest (dotnet new tool-manifest) and dotnet tool run duende / dotnet duende",
+      "pass": true,
+      "rationale": "Shows `dotnet new tool-manifest`, `dotnet tool run duende` and `dotnet duende`."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

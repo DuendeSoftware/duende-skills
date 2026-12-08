@@ -1,0 +1,34 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "The code uses .WithReplicas(3) on the IdentityServer project resource",
+      "pass": true,
+      "rationale": "identityserver chain includes `.WithReplicas(3)`."
+    },
+    {
+      "assertion": "The response mentions shared signing keys (ISigningKeyStore or equivalent) as a requirement",
+      "pass": true,
+      "rationale": "Item 2 covers signing keys via ISigningKeyStore in the EF operational store."
+    },
+    {
+      "assertion": "The response mentions shared ASP.NET Data Protection keys as a requirement",
+      "pass": true,
+      "rationale": "Item 1 requires a shared Data Protection key ring with code example."
+    },
+    {
+      "assertion": "The response mentions shared operational store (persisted grants, device codes, or server-side sessions) as a requirement",
+      "pass": true,
+      "rationale": "Item 3 lists persisted grants, device codes and server-side sessions in the shared DB."
+    },
+    {
+      "assertion": "The response warns against using file-based signing keys or in-memory stores with multiple replicas",
+      "pass": true,
+      "rationale": "Says operational data must be in the shared DB 'not in-memory' and cache 'rather than in-memory'; no explicit file-key warning but in-memory warning satisfies the 'or'."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

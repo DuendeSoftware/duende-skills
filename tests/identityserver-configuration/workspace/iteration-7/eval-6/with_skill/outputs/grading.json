@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Output includes new IdentityResources.OpenId() in the identity resources collection",
+      "pass": true,
+      "rationale": "new IdentityResources.OpenId() is in the list."
+    },
+    {
+      "assertion": "Output includes new IdentityResources.Profile() in the identity resources collection",
+      "pass": true,
+      "rationale": "new IdentityResources.Profile() is in the list."
+    },
+    {
+      "assertion": "Output defines a custom IdentityResource with name 'organization' and userClaims containing 'org_id', 'org_name', and 'org_role'",
+      "pass": true,
+      "rationale": "IdentityResource \"organization\" with org_id, org_name, org_role."
+    },
+    {
+      "assertion": "The custom 'organization' identity resource has Required set to true",
+      "pass": true,
+      "rationale": "Required = true on the organization resource."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

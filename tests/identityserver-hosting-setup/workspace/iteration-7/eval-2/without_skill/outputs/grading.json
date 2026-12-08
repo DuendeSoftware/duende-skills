@@ -1,0 +1,29 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response explains that UseRouting() must come before UseIdentityServer() in the pipeline",
+      "pass": true,
+      "rationale": "Says the problem is that UseIdentityServer() runs before UseRouting(), when it needs routing information."
+    },
+    {
+      "assertion": "Response explains that UseAuthentication() is redundant because UseIdentityServer() already calls it internally",
+      "pass": true,
+      "rationale": "Explicitly says UseIdentityServer() already calls UseAuthentication() internally, so the extra call is redundant."
+    },
+    {
+      "assertion": "Response shows the correct ordering: UseRouting before UseIdentityServer before UseAuthorization",
+      "pass": true,
+      "rationale": "The code and the order rule show Routing, then IdentityServer, then Authorization."
+    },
+    {
+      "assertion": "Response mentions that UseAuthorization() must not be omitted as it is required by the Duende UI template",
+      "pass": false,
+      "rationale": "UseAuthorization appears in the code, but the response never says it must not be omitted or that the Duende UI template needs it."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

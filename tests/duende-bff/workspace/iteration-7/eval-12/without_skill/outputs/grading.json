@@ -1,0 +1,34 @@
+{
+  "eval_id": 12,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Code contains AddFrontend for 'admin' with MatchingPath '/admin' and CdnIndexHtmlUrl pointing to the CDN URL",
+      "pass": true,
+      "rationale": "BffFrontend \"admin\" uses MappedToPath(\"/admin\") and WithCdnIndexHtmlUrl(admin CDN), the equivalent fluent v4 API."
+    },
+    {
+      "assertion": "Code contains AddFrontend for 'portal' with MatchingPath '/portal' and CdnIndexHtmlUrl pointing to the portal CDN URL",
+      "pass": true,
+      "rationale": "BffFrontend \"portal\" uses MappedToPath(\"/portal\") and WithCdnIndexHtmlUrl(portal CDN)."
+    },
+    {
+      "assertion": "Each frontend has its own ConfigureOpenIdConnect with distinct client configuration",
+      "pass": true,
+      "rationale": "Each frontend's WithOpenIdConnectOptions sets a distinct ClientId and secret."
+    },
+    {
+      "assertion": "Each frontend has AddRemoteApi or equivalent remote API proxying configuration",
+      "pass": true,
+      "rationale": "Each frontend uses WithRemoteApis(new RemoteApi(...)) to its own API."
+    },
+    {
+      "assertion": "Uses AddBff() as the base builder",
+      "pass": true,
+      "rationale": "Uses builder.Services.AddBff() as the base."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

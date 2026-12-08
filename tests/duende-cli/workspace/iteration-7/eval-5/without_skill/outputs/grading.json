@@ -1,0 +1,24 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Lists 0, 1, and 2 with correct meanings",
+      "pass": false,
+      "rationale": "Wrongly says 1 = pending migrations and 2 = error."
+    },
+    {
+      "assertion": "States 2 takes precedence over 1",
+      "pass": false,
+      "rationale": "Says nothing about precedence."
+    },
+    {
+      "assertion": "Recommends failing or branching pipeline on non-zero",
+      "pass": true,
+      "rationale": "Script exits 1 on any non-zero code."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 3,
+  "score": 0.3333333333333333
+}

@@ -93,7 +93,7 @@ Errors redact connection-string values.
 - Migrate as a **separate pipeline step before app instances start**; never from app code in shared environments.
 - Use a dedicated migrator account with DDL rights; the app account gets DML only.
 - Typical sequence: stop instances → backup → `migrate --dry-run` (review/DBA) → `migrate` → `verify` (fail pipeline on non-zero) → deploy.
-- Pipeline branching on `verify`: `2` = run migrate, `1` = stop and investigate.
+- Pipeline branching on `verify`: `2` = run migrate, `1` = stop and investigate the reported drift (don't deploy; if schema changes are needed, run `migrate`) — see the migration pipeline doc linked under Cross-References.
 - Cache `~/.nuget/packages` or pre-seed it for air-gapped agents (or use `--plugin-path`).
 - No CLI available? Migrate from code (`IStorageInstanceSchema`) incl. script generation for DBAs.
 

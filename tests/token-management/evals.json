@@ -144,7 +144,7 @@
     },
     {
       "id": 10,
-      "prompt": "I want to use client assertions (signed JWTs) instead of shared secrets for authenticating my client to the token endpoint. Show me how to implement IClientAssertionService. Make sure to get the audience right \u2014 I heard there was a CVE about this.",
+      "prompt": "I want to use client assertions (signed JWTs) instead of shared secrets for authenticating my client to the token endpoint. Show me how to implement IClientAssertionService. Make sure to get the audience right — I heard there was a CVE about this.",
       "expected_output": "An IClientAssertionService implementation that creates a signed JWT with the audience set to the authorization server's issuer URL (NOT the token endpoint URL). Must reference CVE-2025-27370/CVE-2025-27371 and explain the security vulnerability.",
       "sub_documents": [
         "client-assertions.md"
@@ -159,7 +159,7 @@
         "Warns about CVE-2025-27370 or CVE-2025-27371 related to incorrect audience values",
         "Returns a ClientAssertion with Type set to OidcConstants.ClientAssertionTypes.JwtBearer (or the equivalent string 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer')",
         "Registers the IClientAssertionService implementation with DI (e.g., AddSingleton or AddTransient)",
-        "Sets the JWT 'typ' header to 'client-authentication+jwt' (e.g. via AdditionalHeaderClaims) to opt into strict audience validation (RFC 7523bis / StrictClientAssertionAudienceValidation)"
+        "Sets the JWT 'typ' header to 'client-authentication+jwt' (e.g. via AdditionalHeaderClaims) and keeps the issuer as the only audience (RFC 10070)"
       ]
     },
     {
@@ -177,7 +177,7 @@
         "Implements ITokenRequestCustomizer interface with a Customize method",
         "The Customize method accepts HttpRequestMessage, TokenRequestParameters, and CancellationToken",
         "Uses the 'with' expression or equivalent to create modified TokenRequestParameters (e.g., setting Resource or Scope per tenant)",
-        "Passes the customizer instance to AddClientCredentialsTokenHandler or AddUserAccessTokenHandler"
+        "Registers the customizer through an Add*Handler overload (instance, or factory delegate resolving it from the service provider) such as AddClientCredentialsTokenHandler or AddUserAccessTokenHandler"
       ]
     },
     {
@@ -215,7 +215,7 @@
       "assertions": [
         "Explains the library registers IConfigureNamedOptions<OpenIdConnectOptions> wrapping OnRedirectToIdentityProvider, OnAuthorizationCodeReceived, OnTokenValidated and OnPushAuthorization",
         "States assigning new event handlers/OpenIdConnectEvents replaces the DPoP handlers; capture the existing handler and invoke it from yours",
-        "States OpenIdConnectOptions.EventsType must not be used because it silently removes all library handlers",
+        "States OpenIdConnectOptions.EventsType must not be used (it silently removes the library's handlers)",
         "With PAR, signs the request in OnPushAuthorization before invoking the library handler (so dpop_jkt is included in the signed request and the client assertion is added afterwards); without PAR signs in OnRedirectToIdentityProvider after the library handler",
         "Notes the library adds the client assertion from IClientAssertionService to the code exchange and, on .NET 9+, the PAR request, but does not create JAR request objects"
       ],

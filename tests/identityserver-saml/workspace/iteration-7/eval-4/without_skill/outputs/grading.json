@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that SLO uses front-channel logout via iframes (not redirect chains)",
+      "pass": false,
+      "rationale": "Says notifications go 'typically through iframes or redirects' rather than clearly using iframes instead of redirect chains."
+    },
+    {
+      "assertion": "Shows SingleLogoutServiceUrls configuration with SamlEndpointType and SamlBinding.HttpRedirect",
+      "pass": false,
+      "rationale": "Uses SamlEndpoint/SamlBindings.HttpRedirect, not SamlEndpointType with SamlBinding.HttpRedirect."
+    },
+    {
+      "assertion": "Mentions that partial logout is normal/expected when some SPs don't respond",
+      "pass": true,
+      "rationale": "Says to expect some SPs to miss the notification."
+    },
+    {
+      "assertion": "Mentions ISamlLogoutSessionStore for distributed/multi-node deployments",
+      "pass": false,
+      "rationale": "ISamlLogoutSessionStore is not mentioned."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 4,
+  "score": 0.25
+}

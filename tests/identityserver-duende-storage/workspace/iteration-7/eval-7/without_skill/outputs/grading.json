@@ -1,0 +1,24 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that with AddDynamicSchemas(), ISchemaStore/ISchemaAdmin resolve to the storage-backed implementation so in-memory schemas registered by AddSamlDynamicProvider() are not used",
+      "pass": false,
+      "rationale": "Gives the general idea that schemas come from the database but hedges ('probably') and never names ISchemaStore/ISchemaAdmin resolving to the storage-backed implementation."
+    },
+    {
+      "assertion": "Shows creating the schema in the database with ISchemaAdmin.CreateAsync(BuiltInSchemas.SamlProvider, ...) and checking IsSuccess",
+      "pass": false,
+      "rationale": "Says to seed the schema but shows no ISchemaAdmin.CreateAsync(BuiltInSchemas.SamlProvider) code."
+    },
+    {
+      "assertion": "Mentions SchemaId.SamlIdentityProvider (\"idp:saml\")",
+      "pass": false,
+      "rationale": "Never mentions SchemaId.SamlIdentityProvider or idp:saml."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 3,
+  "score": 0
+}

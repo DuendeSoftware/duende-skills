@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "A policy is defined that includes RequireClaim(\"scope\", \"catalog.write\") for client-level authorization",
+      "pass": true,
+      "rationale": "catalog.delete policy includes policy.RequireClaim(\"scope\", \"catalog.write\") commented as client permission."
+    },
+    {
+      "assertion": "The same policy includes RequireRole(\"admin\") or equivalent user-level claim check",
+      "pass": true,
+      "rationale": "Same policy includes policy.RequireRole(\"admin\")."
+    },
+    {
+      "assertion": "The policy is applied to the DELETE /products/{id} endpoint",
+      "pass": true,
+      "rationale": "MapDelete(\"/products/{id}\") has .RequireAuthorization(\"catalog.delete\")."
+    },
+    {
+      "assertion": "The response explains that scopes represent client permissions and roles/claims represent user permissions, and both should be checked",
+      "pass": true,
+      "rationale": "'Why check both?' section explains scope = client delegation, role = user permission, and risks of checking only one."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

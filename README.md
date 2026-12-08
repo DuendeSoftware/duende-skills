@@ -201,52 +201,54 @@ mkdir -p ~/.copilot/skills && cp -r /tmp/duende-skills/skills/* ~/.copilot/skill
 
 ## Skill Evaluation Benchmarks
 
-Each skill is evaluated using 7–18 realistic prompts with concrete assertions. Every prompt is answered **with the skill loaded** and **without it** (baseline), then graded against the assertions. This measures the incremental value each skill provides over general LLM knowledge.
+Each skill is evaluated using 7–20 realistic prompts with concrete assertions. Every prompt is answered **with the skill loaded** and **without it** (baseline), then graded against the assertions. This measures the incremental value each skill provides over general LLM knowledge.
 
 Run evals for all skills using GitHub Models (via `gh` CLI):
 
 ```bash
-./scripts/run-evals.sh --iteration 6 --verbose
+./scripts/run-evals.sh --iteration 8 --verbose
 ```
 
-### Results — October 16, 2026 (claude-opus-5.5, iteration 6)
+### Results — December 8, 2026 (claude-opus-5.5, iteration 7)
 
-**277 evals across 26 skills — 1,236 total assertions.**
+**323 evals across 27 skills — 1408 total assertions.** Previous run: iteration 6 (October 16, 2026, claude-opus-5.5), 1236 assertions across 26 skills.
 
-|             | With Skill | Without Skill | Delta |
-|-------------|------------|---------------|-------|
-| **Overall** | **1236/1236 (100%)** | **875/1236 (70.8%)** | **+29.2%** |
+| | With Skill | Without Skill | Delta |
+|---|---|---|---|
+| **Current (iteration 7)** | **1408/1408 (100%)** | **987/1408 (70.1%)** | **+29.9%** |
+| Previous (iteration 6) | 1236/1236 (100%) | 875/1236 (70.8%) | +29.2% |
 
-Skills are sorted by delta.
+Skills are sorted by current delta. The last two columns show the previous iteration (iteration 6) for comparison.
 
-| Skill | Evals | With Skill | Without Skill | Delta |
-|-------|------:|------------|---------------|------:|
-| `identityserver-duende-storage` | 9 | 41/41 (100%) | 0/41 (0.0%) | **+100.0%** |
-| `identityserver-usermanagement` | 9 | 39/39 (100%) | 7/39 (17.9%) | **+82.1%** |
-| `identityserver-spaces` | 7 | 30/30 (100%) | 9/30 (30.0%) | **+70.0%** |
-| `identityserver-saml` | 11 | 46/46 (100%) | 17/46 (37.0%) | **+63.0%** |
-| `identityserver-upgrade-v7-to-v8` | 9 | 37/37 (100%) | 14/37 (37.8%) | **+62.2%** |
-| `identityserver-api-protection` | 8 | 33/33 (100%) | 19/33 (57.6%) | **+42.4%** |
-| `identityserver-token-security` | 11 | 51/51 (100%) | 32/51 (62.7%) | **+37.3%** |
-| `token-management` | 15 | 65/65 (100%) | 44/65 (67.7%) | **+32.3%** |
-| `identityserver-ui-flows` | 12 | 52/52 (100%) | 36/52 (69.2%) | **+30.8%** |
-| `identityserver-dcr` | 8 | 40/40 (100%) | 29/40 (72.5%) | **+27.5%** |
-| `identityserver-sessions-providers` | 12 | 55/55 (100%) | 40/55 (72.7%) | **+27.3%** |
-| `identityserver-key-management` | 11 | 49/49 (100%) | 36/49 (73.5%) | **+26.5%** |
-| `identityserver-deployment` | 10 | 46/46 (100%) | 35/46 (76.1%) | **+23.9%** |
-| `identity-testing-patterns` | 12 | 59/59 (100%) | 45/59 (76.3%) | **+23.7%** |
-| `oauth-oidc-protocols` | 8 | 36/36 (100%) | 28/36 (77.8%) | **+22.2%** |
-| `duende-bff` | 17 | 75/75 (100%) | 59/75 (78.7%) | **+21.3%** |
-| `identityserver4-migration` | 15 | 69/69 (100%) | 56/69 (81.2%) | **+18.8%** |
-| `aspnetcore-authentication` | 9 | 37/37 (100%) | 31/37 (83.8%) | **+16.2%** |
-| `identityserver-token-lifecycle` | 10 | 43/43 (100%) | 38/43 (88.4%) | **+11.6%** |
-| `identityserver-hosting-setup` | 8 | 36/36 (100%) | 32/36 (88.9%) | **+11.1%** |
-| `identityserver-configuration` | 18 | 82/82 (100%) | 73/82 (89.0%) | **+11.0%** |
-| `claims-authorization` | 11 | 47/47 (100%) | 42/47 (89.4%) | **+10.6%** |
-| `identityserver-stores` | 13 | 59/59 (100%) | 53/59 (89.8%) | **+10.2%** |
-| `aspnetcore-authorization` | 7 | 31/31 (100%) | 28/31 (90.3%) | **+9.7%** |
-| `identity-security-hardening` | 10 | 46/46 (100%) | 42/46 (91.3%) | **+8.7%** |
-| `identityserver-aspire` | 7 | 32/32 (100%) | 30/32 (93.8%) | **+6.2%** |
+| Skill | Evals | With Skill | Without Skill | Delta | Prev. With | Prev. Without |
+|-------|------:|------------|---------------|------:|------------|---------------|
+| `identityserver-duende-storage` | 12 | 52/52 (100%) | 5/52 (9.6%) | **+90.4%** | 41/41 (100%) | 0/41 (0%) |
+| `identityserver-usermanagement` | 11 | 48/48 (100%) | 12/48 (25%) | **+75.0%** | 39/39 (100%) | 7/39 (17.9%) |
+| `identityserver-spaces` | 10 | 41/41 (100%) | 16/41 (39%) | **+61.0%** | 30/30 (100%) | 9/30 (30%) |
+| `identityserver-saml` | 13 | 52/52 (100%) | 23/52 (44.2%) | **+55.8%** | 46/46 (100%) | 17/46 (37%) |
+| `duende-cli` | 10 | 32/32 (100%) | 15/32 (46.9%) | **+53.1%** | — (new) | — (new) |
+| `identityserver-upgrade-v7-to-v8` | 12 | 48/48 (100%) | 24/48 (50%) | **+50.0%** | 37/37 (100%) | 14/37 (37.8%) |
+| `identityserver-token-security` | 14 | 65/65 (100%) | 38/65 (58.5%) | **+41.5%** | 51/51 (100%) | 32/51 (62.7%) |
+| `identityserver-ui-flows` | 15 | 63/63 (100%) | 39/63 (61.9%) | **+38.1%** | 52/52 (100%) | 36/52 (69.2%) |
+| `token-management` | 18 | 74/74 (100%) | 46/74 (62.2%) | **+37.8%** | 65/65 (100%) | 44/65 (67.7%) |
+| `identityserver-key-management` | 12 | 53/53 (100%) | 37/53 (69.8%) | **+30.2%** | 49/49 (100%) | 36/49 (73.5%) |
+| `identityserver-deployment` | 13 | 60/60 (100%) | 44/60 (73.3%) | **+26.7%** | 46/46 (100%) | 35/46 (76.1%) |
+| `identityserver-api-protection` | 9 | 37/37 (100%) | 28/37 (75.7%) | **+24.3%** | 33/33 (100%) | 19/33 (57.6%) |
+| `identityserver-sessions-providers` | 14 | 64/64 (100%) | 49/64 (76.6%) | **+23.4%** | 55/55 (100%) | 40/55 (72.7%) |
+| `identityserver-token-lifecycle` | 11 | 48/48 (100%) | 38/48 (79.2%) | **+20.8%** | 43/43 (100%) | 38/43 (88.4%) |
+| `identity-testing-patterns` | 12 | 59/59 (100%) | 47/59 (79.7%) | **+20.3%** | 59/59 (100%) | 45/59 (76.3%) |
+| `identityserver-stores` | 15 | 64/64 (100%) | 51/64 (79.7%) | **+20.3%** | 59/59 (100%) | 53/59 (89.8%) |
+| `identityserver4-migration` | 16 | 74/74 (100%) | 60/74 (81.1%) | **+18.9%** | 69/69 (100%) | 56/69 (81.2%) |
+| `identityserver-dcr` | 8 | 40/40 (100%) | 33/40 (82.5%) | **+17.5%** | 40/40 (100%) | 29/40 (72.5%) |
+| `duende-bff` | 17 | 75/75 (100%) | 62/75 (82.7%) | **+17.3%** | 75/75 (100%) | 59/75 (78.7%) |
+| `identityserver-configuration` | 20 | 90/90 (100%) | 75/90 (83.3%) | **+16.7%** | 82/82 (100%) | 73/82 (89%) |
+| `aspnetcore-authentication` | 9 | 37/37 (100%) | 32/37 (86.5%) | **+13.5%** | 37/37 (100%) | 31/37 (83.8%) |
+| `identityserver-hosting-setup` | 9 | 40/40 (100%) | 35/40 (87.5%) | **+12.5%** | 36/36 (100%) | 32/36 (88.9%) |
+| `oauth-oidc-protocols` | 8 | 36/36 (100%) | 32/36 (88.9%) | **+11.1%** | 36/36 (100%) | 28/36 (77.8%) |
+| `aspnetcore-authorization` | 7 | 31/31 (100%) | 28/31 (90.3%) | **+9.7%** | 31/31 (100%) | 28/31 (90.3%) |
+| `identity-security-hardening` | 10 | 46/46 (100%) | 43/46 (93.5%) | **+6.5%** | 46/46 (100%) | 42/46 (91.3%) |
+| `claims-authorization` | 11 | 47/47 (100%) | 44/47 (93.6%) | **+6.4%** | 47/47 (100%) | 42/47 (89.4%) |
+| `identityserver-aspire` | 7 | 32/32 (100%) | 31/32 (96.9%) | **+3.1%** | 32/32 (100%) | 30/32 (93.8%) |
 
 ---
 

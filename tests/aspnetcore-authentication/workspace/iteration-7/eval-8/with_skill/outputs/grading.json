@@ -1,0 +1,29 @@
+{
+  "eval_id": 8,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Response explains that the default Microsoft OIDC/JWT handler maps 'sub' to the long XML URI 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'",
+      "pass": true,
+      "rationale": "The table maps sub to http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier under the default MapInboundClaims = true."
+    },
+    {
+      "assertion": "Response recommends setting MapInboundClaims = false on the OIDC or JWT Bearer handler to preserve original claim names",
+      "pass": true,
+      "rationale": "Sets options.MapInboundClaims = false and notes the same setting for AddJwtBearer."
+    },
+    {
+      "assertion": "Response shows setting TokenValidationParameters with NameClaimType = 'name' and RoleClaimType = 'role' so User.Identity.Name and role checks still work",
+      "pass": true,
+      "rationale": "Sets TokenValidationParameters NameClaimType = \"name\" and RoleClaimType = \"role\"."
+    },
+    {
+      "assertion": "Response explains this is a common pitfall where claims are silently renamed by the handler",
+      "pass": true,
+      "rationale": "Explains that the default handler renames the claim, so the subject sits under NameIdentifier and FindFirst(\"sub\") quietly returns nothing. It doesn't use the words 'common pitfall', but the silent renaming is clearly explained."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

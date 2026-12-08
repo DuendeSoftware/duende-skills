@@ -1,0 +1,29 @@
+{
+  "eval_id": 1,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Adds CancellationToken parameter to FindClientByIdAsync method signature",
+      "pass": true,
+      "rationale": "Shows FindClientByIdAsync(string clientId, CancellationToken ct)."
+    },
+    {
+      "assertion": "Adds GetAllClientsAsync(CancellationToken ct) method returning IAsyncEnumerable<Client>",
+      "pass": false,
+      "rationale": "Never mentions GetAllClientsAsync or IAsyncEnumerable<Client>."
+    },
+    {
+      "assertion": "Updates TargetFramework to net10.0",
+      "pass": false,
+      "rationale": "Only hedges: move to net10.0 'if it is required'; no definite TFM update."
+    },
+    {
+      "assertion": "Updates Duende.IdentityServer package version to latest stable 8.x (e.g. 8.0.1 or newer)",
+      "pass": false,
+      "rationale": "Says '8.0.x' with no specific 8.0.1+ latest-stable version."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 4,
+  "score": 0.25
+}

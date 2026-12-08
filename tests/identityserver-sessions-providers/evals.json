@@ -154,7 +154,7 @@
     {
       "id": 10,
       "prompt": "We use server-side sessions and want to record per-sign-in metadata like device name and region so an admin session viewer can display it. This data must NOT be issued as claims. Show how to store the metadata at sign-in (both plain HttpContext.SignInAsync and the ASP.NET Identity path) and how to read it back through ISessionManagementService. Note any query limitations.",
-      "expected_output": "At sign-in, metadata is written to AuthenticationProperties.Items (e.g. properties.Items[\"device_name\"]) and passed to HttpContext.SignInAsync(user, properties); for ASP.NET Identity it is passed to SignInManager.SignInWithClaimsAsync(user, properties, additionalClaims: []), with a note to override SignInWithClaimsAsync in a custom SignInManager when using PasswordSignInAsync. Reading back uses ISessionManagementService.QuerySessionsAsync and session.AuthenticationTicket.Properties.Items.TryGetValue(...). Explains the metadata is not issued as claims and is not indexed, so SessionQuery cannot filter by it \u2014 query by subject/session/display name first, then inspect tickets.",
+      "expected_output": "At sign-in, metadata is written to AuthenticationProperties.Items (e.g. properties.Items[\"device_name\"]) and passed to HttpContext.SignInAsync(user, properties); for ASP.NET Identity it is passed to SignInManager.SignInWithClaimsAsync(user, properties, additionalClaims: []), with a note to override SignInWithClaimsAsync in a custom SignInManager when using PasswordSignInAsync. Reading back uses ISessionManagementService.QuerySessionsAsync and session.AuthenticationTicket.Properties.Items.TryGetValue(...). Explains the metadata is not issued as claims and is not indexed, so SessionQuery cannot filter by it — query by subject/session/display name first, then inspect tickets.",
       "files": [
         "files/begin-state/Program.cs",
         "files/begin-state/IdentityServer.csproj",
@@ -165,7 +165,7 @@
         "The ASP.NET Identity path passes properties to SignInManager.SignInWithClaimsAsync (and notes overriding it in a custom SignInManager when PasswordSignInAsync is used)",
         "Reading back uses ISessionManagementService.QuerySessionsAsync and session.AuthenticationTicket.Properties.Items.TryGetValue",
         "Response states the metadata is NOT issued as claims",
-        "Response notes custom metadata is not indexed and cannot be filtered via SessionQuery \u2014 query by subject/session/display name first, then inspect tickets"
+        "Response notes custom metadata is not indexed and cannot be filtered via SessionQuery — query by subject/session/display name first, then inspect tickets"
       ]
     },
     {
@@ -195,7 +195,7 @@
       "assertions": [
         "States SignOutAsync removes the IdentityServer cookie and the server-side session record but not the external IdP session, client sessions, refresh/reference tokens, or consents by default",
         "States JWT access tokens are never revoked and expire on their own",
-        "Explains CoordinateLifetimeWithUserSession / Authentication.CoordinateClientLifetimesWithUserSession revokes refresh and reference tokens (client value wins; no server-side sessions required)",
+        "Explains that coordinating client lifetime with the user session (CoordinateLifetimeWithUserSession per client or the global Authentication.CoordinateClientLifetimesWithUserSession) makes logout revoke refresh and reference tokens",
         "States on server-side session expiry, coordinated-lifetime clients always have tokens revoked and get back-channel logout, and other clients only if ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout is true (default false)",
         "Mentions ISessionManagementService.RemoveSessionsAsync for admin-initiated termination"
       ]

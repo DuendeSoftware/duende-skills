@@ -1,0 +1,24 @@
+{
+  "eval_id": 5,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Lists 0, 1, and 2 with correct meanings",
+      "pass": true,
+      "rationale": "Table gives 0 = OK, 1 = drift/newer/error, 2 = pending migration, all correct."
+    },
+    {
+      "assertion": "States 2 takes precedence over 1",
+      "pass": true,
+      "rationale": "Says 2 takes precedence over 1."
+    },
+    {
+      "assertion": "Recommends failing or branching pipeline on non-zero",
+      "pass": true,
+      "rationale": "Case script branches on the code and stops on non-zero."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

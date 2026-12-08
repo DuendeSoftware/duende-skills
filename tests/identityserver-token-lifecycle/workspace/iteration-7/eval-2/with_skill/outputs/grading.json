@@ -1,0 +1,34 @@
+{
+  "eval_id": 2,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "The web_app client has AccessTokenType = AccessTokenType.Reference",
+      "pass": true,
+      "rationale": "Sets AccessTokenType = AccessTokenType.Reference on web_app."
+    },
+    {
+      "assertion": "The web_app client has AccessTokenLifetime set to 900 (15 minutes)",
+      "pass": true,
+      "rationale": "Sets AccessTokenLifetime = 900 on web_app."
+    },
+    {
+      "assertion": "The ApiResource api1_resource has ApiSecrets with at least one Secret configured",
+      "pass": true,
+      "rationale": "Adds ApiSecrets = { new Secret(\"api1_introspection_secret\".Sha256()) } to api1_resource."
+    },
+    {
+      "assertion": "The Secret uses Sha256() hashing",
+      "pass": true,
+      "rationale": "The ApiSecret uses .Sha256()."
+    },
+    {
+      "assertion": "Explains why reference tokens are used for immediate revocation (e.g. revocation via /connect/revocation or deleting the stored grant), contrasted with JWT access tokens, which cannot be revoked (they stay valid until expiry)",
+      "pass": true,
+      "rationale": "Explains revocation via /connect/revocation or deleting the persisted grant and states JWTs can't be revoked."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

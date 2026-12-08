@@ -1,0 +1,29 @@
+{
+  "eval_id": 8,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains IdentityServer sets the cookie Path to the space path (hosting PathBase + space path) and __Host- requires Path=/, so it throws InvalidOperationException",
+      "pass": false,
+      "rationale": "Says it throws but doesn't name InvalidOperationException or hosting PathBase plus space path."
+    },
+    {
+      "assertion": "Recommends the __Secure- prefix instead",
+      "pass": true,
+      "rationale": "Recommends __Secure-idsrv."
+    },
+    {
+      "assertion": "Explains the cookie Path is derived from the resolved space path (path-based spaces), so a non-root Path is what conflicts with the __Host- prefix",
+      "pass": true,
+      "rationale": "Explains the cookie path is set to the space PathBase /t/acme, which violates __Host- rules."
+    },
+    {
+      "assertion": "Notes existing Path=/ cookies aren't migrated or removed (they persist until they expire or are cleared)",
+      "pass": true,
+      "rationale": "Says browsers keep the old Path=/ cookies until they expire."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 4,
+  "score": 0.75
+}

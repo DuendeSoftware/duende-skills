@@ -1,0 +1,34 @@
+{
+  "eval_id": 9,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that with static key management SAML requires an X.509 signing certificate that includes a private key",
+      "pass": true,
+      "rationale": "States SAML needs an X.509 certificate containing an RSA private key, registered via AddSigningCredential(cert, ...)."
+    },
+    {
+      "assertion": "States that a manually registered raw RSA key, including one from AddDeveloperSigningCredential(), cannot be auto-wrapped into an X.509 certificate for SAML",
+      "pass": true,
+      "rationale": "Says with static key management IdentityServer does not wrap raw RsaSecurityKeys (including AddDeveloperSigningCredential's) in a certificate."
+    },
+    {
+      "assertion": "Notes that OIDC tokens and SAML messages share the same signing credentials and rotation schedule, published via the OIDC JWKS endpoint and SAML IdP metadata",
+      "pass": true,
+      "rationale": "'One set of signing credentials ... one rotation schedule', published in parallel in JWKS and SAML IdP metadata."
+    },
+    {
+      "assertion": "Mentions that PropagationTime and RetentionDuration control how long keys/certs are published before signing and retained for validation during rollover",
+      "pass": true,
+      "rationale": "Explains PropagationTime as time in metadata before signing and RetentionDuration keeping the previous cert published."
+    },
+    {
+      "assertion": "Notes that under Automatic Key Management the SAML component auto-wraps managed RSA keys in self-signed X.509 certificates, so UseX509Certificate is not required just to enable SAML",
+      "pass": true,
+      "rationale": "Explicitly states automatic mode wraps managed RSA keys in self-signed certs and UseX509Certificate = true isn't needed for SAML."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

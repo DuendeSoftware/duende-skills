@@ -64,7 +64,7 @@
         "Sets options.PushedAuthorization.Lifetime = 300 (5 minutes in seconds, as int not TimeSpan)",
         "Sets RequirePushedAuthorization = true on the banking_app client",
         "Sets PushedAuthorizationLifetime = 900 on the banking_app client to override global lifetime",
-        "Mentions PAR is available in Lite, Standard, Advanced and Custom editions (and legacy Business/Enterprise; not legacy Starter), version >= 7.0"
+        "Mentions PAR is available in current editions (Lite and up) and requires IdentityServer 7.0 or later"
       ]
     },
     {

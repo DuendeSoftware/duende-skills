@@ -1,0 +1,34 @@
+{
+  "eval_id": 5,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Creates a named instance with StorageInstanceId.Create(...)",
+      "pass": false,
+      "rationale": "Uses EF stores with two connection strings; no StorageInstanceId.Create."
+    },
+    {
+      "assertion": "Registers the second database with AddStorage(instanceId, storage => ...) and maps operational data with AddOperationalStorage(instanceId)",
+      "pass": false,
+      "rationale": "No AddStorage(instanceId, ...) or AddOperationalStorage(instanceId); only a vague suggestion about named instances."
+    },
+    {
+      "assertion": "Keeps AddStorage(...)+AddConfigurationStorage() for the default instance",
+      "pass": false,
+      "rationale": "Uses AddConfigurationStore, not AddStorage + AddConfigurationStorage."
+    },
+    {
+      "assertion": "Migrates every instance via IStorageInstanceSchemaFactory.GetStorageInstanceSchema(id, ct).MigrateAsync, noting IStorageInstanceSchema.MigrateAsync only migrates the default instance",
+      "pass": false,
+      "rationale": "Migrates with dotnet ef scripts; no IStorageInstanceSchemaFactory."
+    },
+    {
+      "assertion": "Mentions that mapping one category to two different instances or selecting a second provider for one instance throws InvalidOperationException",
+      "pass": false,
+      "rationale": "No mention of InvalidOperationException for duplicate mappings or providers."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 5,
+  "score": 0
+}

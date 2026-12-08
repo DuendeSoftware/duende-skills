@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Lists passkeys/WebAuthn/FIDO2 as a supported authentication method",
+      "pass": true,
+      "rationale": "The table lists Passkeys (WebAuthn/FIDO2)."
+    },
+    {
+      "assertion": "Lists TOTP (authenticator apps) as a supported method",
+      "pass": true,
+      "rationale": "The table lists TOTP for authenticator apps."
+    },
+    {
+      "assertion": "Mentions that multiple authentication methods can coexist for the same user",
+      "pass": true,
+      "rationale": "Suggested flow: passkey plus TOTP fallback plus recovery codes and multiple passkeys for one user."
+    },
+    {
+      "assertion": "Notes that OTP (email/SMS) is the default passwordless flow",
+      "pass": true,
+      "rationale": "Marks OTP by email/SMS as '(default)'."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

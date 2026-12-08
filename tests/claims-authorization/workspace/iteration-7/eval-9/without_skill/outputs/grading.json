@@ -1,0 +1,29 @@
+{
+  "eval_id": 9,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that IProfileService.GetProfileDataAsync receives ProfileDataRequestContext with RequestedClaimTypes",
+      "pass": true,
+      "rationale": "Says requested types are passed in ProfileDataRequestContext.RequestedClaimTypes."
+    },
+    {
+      "assertion": "Explains that AddRequestedClaims filters to only emit claims whose type is in RequestedClaimTypes",
+      "pass": true,
+      "rationale": "Explains AddRequestedClaims adds only claims whose Type is in RequestedClaimTypes."
+    },
+    {
+      "assertion": "Shows how to declare UserClaims on an ApiScope or ApiResource to include them in the requested types",
+      "pass": true,
+      "rationale": "Example shows ApiScope with department and ApiResource with UserClaims role."
+    },
+    {
+      "assertion": "Does NOT require sub-documents — this is answered entirely from the core SKILL.md",
+      "pass": true,
+      "rationale": "Self-contained answer, no sub-document dependence."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

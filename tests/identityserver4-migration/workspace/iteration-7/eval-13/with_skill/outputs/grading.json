@@ -1,0 +1,34 @@
+{
+  "eval_id": 13,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Response mentions a migration analysis tool or controller (MigrationAnalysisController) that can be added to the existing IS4 project",
+      "pass": true,
+      "rationale": "Describes adding MigrationAnalysisController.cs to the IS4 project."
+    },
+    {
+      "assertion": "Response mentions that the tool inspects the running IdentityServer4 instance to provide recommendations",
+      "pass": true,
+      "rationale": "Says to run it against the running IS4 instance."
+    },
+    {
+      "assertion": "Response mentions that the tool checks client counts (interactive vs non-interactive) which helps determine the Duende license edition needed",
+      "pass": true,
+      "rationale": "Report lists interactive vs non-interactive client counts for license edition."
+    },
+    {
+      "assertion": "Response mentions that the tool checks data protection configuration (application discriminator and/or key repository)",
+      "pass": true,
+      "rationale": "Report includes Data Protection application name and key repository type."
+    },
+    {
+      "assertion": "Response mentions that the tool checks authentication schemes for compatibility",
+      "pass": true,
+      "rationale": "Report lists authentication schemes and flags third-party ones."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

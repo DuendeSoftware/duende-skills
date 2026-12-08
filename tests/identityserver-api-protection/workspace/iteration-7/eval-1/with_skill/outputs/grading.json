@@ -1,0 +1,34 @@
+{
+  "eval_id": 1,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Calls AddJwtBearer with Authority set to 'https://identity.example.com'",
+      "pass": true,
+      "rationale": "AddJwtBearer sets Authority from IdentityServer:Authority config, which is https://identity.example.com."
+    },
+    {
+      "assertion": "Sets Audience to 'api1'",
+      "pass": true,
+      "rationale": "options.Audience = \"api1\" is set."
+    },
+    {
+      "assertion": "Sets TokenValidationParameters.ValidTypes to include 'at+jwt' to prevent JWT confusion attacks",
+      "pass": true,
+      "rationale": "Sets TokenValidationParameters.ValidTypes = [\"at+jwt\"] and explains it blocks id_token replay (JWT confusion)."
+    },
+    {
+      "assertion": "Includes UseAuthentication() before UseAuthorization() in the middleware pipeline",
+      "pass": true,
+      "rationale": "Pipeline has UseAuthentication() then UseAuthorization() after UseRouting()."
+    },
+    {
+      "assertion": "Mentions or adds the Microsoft.AspNetCore.Authentication.JwtBearer package",
+      "pass": true,
+      "rationale": "Shows dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer and the csproj PackageReference."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Response states that the implicit flow is deprecated and should not be used, explaining tokens are exposed in URL fragments",
+      "pass": true,
+      "rationale": "Has a 'Why implicit flow is deprecated' section that cites tokens in the URL fragment."
+    },
+    {
+      "assertion": "Response recommends the Backend-for-Frontend (BFF) pattern as the correct approach for SPAs",
+      "pass": true,
+      "rationale": "Lists BFF as the 'Best option' and includes Duende.BFF code."
+    },
+    {
+      "assertion": "Response explains that authorization code flow with PKCE should be used instead of implicit flow",
+      "pass": true,
+      "rationale": "Uses authorization code + PKCE in the BFF, and as the public-client fallback instead of implicit."
+    },
+    {
+      "assertion": "Response mentions that with BFF, tokens are kept server-side and the SPA uses session cookies to communicate with its backend",
+      "pass": true,
+      "rationale": "Says tokens stay on the server and the browser gets only an HttpOnly session cookie."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

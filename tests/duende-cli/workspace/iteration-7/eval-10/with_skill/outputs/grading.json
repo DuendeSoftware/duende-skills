@@ -1,0 +1,24 @@
+{
+  "eval_id": 10,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains structural drift despite current version",
+      "pass": true,
+      "rationale": "Explains the structural check found drift even though the version matches."
+    },
+    {
+      "assertion": "Mentions checking account visibility on SQL Server/Oracle",
+      "pass": true,
+      "rationale": "Says SQL Server and Oracle catalogs hide objects the account can't see."
+    },
+    {
+      "assertion": "Gives a practical next step: investigate/fix the reported drift (not deploy) and, if schema changes are needed, run migrations",
+      "pass": true,
+      "rationale": "Says don't deploy, fix the drift, and run migrate if schema changes are needed."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

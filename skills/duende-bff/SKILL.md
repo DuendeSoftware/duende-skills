@@ -291,7 +291,7 @@ builder.Services.AddBff(options =>
 });
 ```
 
-then remove it per route with YARP: `"Transforms": [ { "RequestHeaderRemove": "Cookie" } ]` or `.WithTransformRequestHeaderRemove("Cookie")`. (In 2.x/3.x `BffOptions` is in `Duende.Bff`; in 4.x `Duende.Bff.Configuration`.)
+If you opt out, **also remove the Cookie header per route** (recommended for every route that doesn't need it) with YARP: `"Transforms": [ { "RequestHeaderRemove": "Cookie" } ]` or `.WithTransformRequestHeaderRemove("Cookie")`. (In 2.x/3.x `BffOptions` is in `Duende.Bff`; in 4.x `Duende.Bff.Configuration`.)
 
 ### Token Type Options
 

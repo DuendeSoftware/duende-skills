@@ -1,0 +1,34 @@
+{
+  "eval_id": 3,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "A ScopeRequirement class is created implementing IAuthorizationRequirement with a Scope property",
+      "pass": true,
+      "rationale": "sealed ScopeRequirement implements IAuthorizationRequirement with Scope property."
+    },
+    {
+      "assertion": "A ScopeHandler class is created extending AuthorizationHandler<ScopeRequirement>",
+      "pass": true,
+      "rationale": "ScopeHandler extends AuthorizationHandler<ScopeRequirement>."
+    },
+    {
+      "assertion": "The handler splits the scope claim value using Split(' ') or similar space-delimiter parsing",
+      "pass": true,
+      "rationale": "Uses Split(' ', StringSplitOptions.RemoveEmptyEntries) on scope claim values."
+    },
+    {
+      "assertion": "The handler calls context.Succeed(requirement) when the scope matches, and does NOT call context.Fail() on mismatch",
+      "pass": true,
+      "rationale": "Only calls context.Succeed(requirement) when hasScope; comment says not to call Fail()."
+    },
+    {
+      "assertion": "The ScopeHandler is registered in DI as IAuthorizationHandler",
+      "pass": true,
+      "rationale": "AddSingleton<IAuthorizationHandler, ScopeHandler>() registration present."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

@@ -1,0 +1,24 @@
+{
+  "eval_id": 4,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States SQLite does not support schemas",
+      "pass": true,
+      "rationale": "Says SQLite has no schemas and the CLI rejects --schema."
+    },
+    {
+      "assertion": "Says remove --schema",
+      "pass": true,
+      "rationale": "Says to drop --schema."
+    },
+    {
+      "assertion": "Mentions exit code 1",
+      "pass": false,
+      "rationale": "Exit code is never mentioned."
+    }
+  ],
+  "pass_count": 2,
+  "total_count": 3,
+  "score": 0.6666666666666666
+}

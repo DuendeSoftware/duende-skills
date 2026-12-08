@@ -1,0 +1,34 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Calls AddIdentityServerConfiguration with options.IdentityServerBaseUrl set to 'https://identity.example.com'",
+      "pass": true,
+      "rationale": "opt.IdentityServerBaseUrl = \"https://identity.example.com\" in AddIdentityServerConfiguration."
+    },
+    {
+      "assertion": "Sets up JWT bearer authentication pointing to the main IdentityServer as Authority",
+      "pass": true,
+      "rationale": "AddJwtBearer(\"token\") with Authority = \"https://identity.example.com\"."
+    },
+    {
+      "assertion": "Calls MapDynamicClientRegistration() with RequireAuthorization()",
+      "pass": true,
+      "rationale": "MapDynamicClientRegistration().RequireAuthorization(\"DCR\")."
+    },
+    {
+      "assertion": "Does NOT call AddIdentityServer() — this is a separate host, not an IdentityServer instance",
+      "pass": true,
+      "rationale": "The DCR host has no AddIdentityServer() call; it appears only in the IdentityServer host changes."
+    },
+    {
+      "assertion": "Mentions that the IClientConfigurationStore must be backed by the same database IdentityServer reads from",
+      "pass": true,
+      "rationale": "Requirement 1 says both apps must share the same client database so registered clients are visible to IdentityServer."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Explains that SLO uses front-channel logout via iframes (not redirect chains)",
+      "pass": true,
+      "rationale": "Says Duende uses front-channel logout with hidden iframes, not a sequential redirect chain."
+    },
+    {
+      "assertion": "Shows SingleLogoutServiceUrls configuration with SamlEndpointType and SamlBinding.HttpRedirect",
+      "pass": true,
+      "rationale": "Sets SingleLogoutServiceUrls to new SamlEndpointType { ..., Binding = SamlBinding.HttpRedirect }."
+    },
+    {
+      "assertion": "Mentions that partial logout is normal/expected when some SPs don't respond",
+      "pass": true,
+      "rationale": "Says 'Partial logout is normal' when SPs are down or block iframes."
+    },
+    {
+      "assertion": "Mentions ISamlLogoutSessionStore for distributed/multi-node deployments",
+      "pass": true,
+      "rationale": "Says to back ISamlLogoutSessionStore with a shared store when running multiple nodes."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

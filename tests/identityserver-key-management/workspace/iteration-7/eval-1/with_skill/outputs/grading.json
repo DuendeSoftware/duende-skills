@@ -1,0 +1,29 @@
+{
+  "eval_id": 1,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs contains 'options.KeyManagement.RotationInterval' set to TimeSpan.FromDays(30)",
+      "pass": true,
+      "rationale": "Full Program.cs sets options.KeyManagement.RotationInterval = TimeSpan.FromDays(30)."
+    },
+    {
+      "assertion": "Program.cs contains 'options.KeyManagement.PropagationTime' set to TimeSpan.FromDays(5)",
+      "pass": true,
+      "rationale": "Sets options.KeyManagement.PropagationTime = TimeSpan.FromDays(5) with a comment on announcement in JWKS."
+    },
+    {
+      "assertion": "Program.cs contains 'options.KeyManagement.RetentionDuration' set to TimeSpan.FromDays(7)",
+      "pass": true,
+      "rationale": "Sets options.KeyManagement.RetentionDuration = TimeSpan.FromDays(7)."
+    },
+    {
+      "assertion": "Program.cs contains 'options.KeyManagement.DeleteRetiredKeys = false'",
+      "pass": true,
+      "rationale": "Explicitly sets options.KeyManagement.DeleteRetiredKeys = false and explains keys stay in the store."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

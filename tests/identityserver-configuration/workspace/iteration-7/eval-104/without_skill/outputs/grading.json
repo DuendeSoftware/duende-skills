@@ -1,0 +1,29 @@
+{
+  "eval_id": 104,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Creates a new IdentityResource with name 'employee_info'",
+      "pass": true,
+      "rationale": "Defines new IdentityResource(name: \"employee_info\", ...)."
+    },
+    {
+      "assertion": "The IdentityResource's UserClaims includes 'employee_id', 'department', and 'hire_date'",
+      "pass": true,
+      "rationale": "userClaims include employee_id, department and hire_date."
+    },
+    {
+      "assertion": "An interactive client includes 'employee_info' in its AllowedScopes along with 'openid'",
+      "pass": true,
+      "rationale": "hr-portal (GrantTypes.Code) AllowedScopes = openid, profile, employee_info."
+    },
+    {
+      "assertion": "The IdentityResources.OpenId() is still present (required by OIDC spec)",
+      "pass": true,
+      "rationale": "identityResources still contains new IdentityResources.OpenId()."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

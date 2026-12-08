@@ -1,0 +1,34 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Implements IExtensionGrantValidator with the GrantType set to 'urn:ietf:params:oauth:grant-type:token-exchange'",
+      "pass": true,
+      "rationale": "GrantType => OidcConstants.GrantTypes.TokenExchange with the URN noted."
+    },
+    {
+      "assertion": "Extracts and validates the subject_token from the request",
+      "pass": true,
+      "rationale": "Reads subject_token from Raw, checks presence/type and validates with ITokenValidator.ValidateAccessTokenAsync."
+    },
+    {
+      "assertion": "Returns a GrantValidationResult with a subject ID and custom claims array",
+      "pass": true,
+      "rationale": "Returns GrantValidationResult(subject: sub, authenticationMethod, claims: customClaims)."
+    },
+    {
+      "assertion": "Registers the validator with AddExtensionGrantValidator<T>() on the IdentityServer builder",
+      "pass": true,
+      "rationale": ".AddExtensionGrantValidator<TokenExchangeGrantValidator>() shown."
+    },
+    {
+      "assertion": "Mentions that IProfileService is called after the grant validator and can augment claims further",
+      "pass": true,
+      "rationale": "States GetProfileDataAsync runs after and decides token claims, with a profile service that augments them."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

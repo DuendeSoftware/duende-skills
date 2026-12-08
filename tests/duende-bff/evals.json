@@ -242,7 +242,7 @@
       "assertions": [
         "Explains the BFF now removes the Cookie request header on every YARP-proxied route so the BFF session cookie never reaches remote APIs",
         "Recommends authenticating the remote API with the access token the BFF attaches instead of cookies",
-        "Mentions BffOptions.RemoveCookieHeaderFromYarpRequests = false as an opt-out, warns it forwards the session cookie, and suggests RequestHeaderRemove/WithTransformRequestHeaderRemove(\"Cookie\") per route",
+        "Mentions BffOptions.RemoveCookieHeaderFromYarpRequests = false as an opt-out and warns that it forwards the BFF session cookie to proxied APIs (suggesting per-route removal of the Cookie header via a YARP transform is a bonus)",
         "Explains remote APIs defined on a frontend (WithRemoteApis or configuration) now require the X-CSRF: 1 anti-forgery header, otherwise the BFF returns 401",
         "Mentions there is no per-API opt-out and that BffOptions.DisableAntiForgeryCheck is the only delegate-based way to skip the check"
       ]

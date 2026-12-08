@@ -43,7 +43,6 @@
         "Explains setting IssuerUri forces the same issuer/iss for every space",
         "Recommends leaving IssuerUri unset so the issuer is inferred from each request's origin and path base",
         "Notes that data and discovery endpoints remain separate per space even with a fixed IssuerUri",
-        "Mentions the same applies to Multi-Issuer",
         "Notes the host fails at startup when Spaces is registered with IssuerUri set, unless SpacesOptions.AllowSharedIssuerUri is true"
       ]
     },
@@ -73,7 +72,7 @@
         "Lists signing credentials, ASP.NET Core Data Protection, external caches, telemetry, rate limits and custom services as things to review",
         "Notes shared signing credentials reduce cryptographic separation between spaces",
         "Notes user databases are not space-aware unless they use the shared IStorageFactory, while Duende User Management data is routed per space by default",
-        "Suggests a deliberately separate architecture if users must be shared across spaces"
+        "Advises that if users must be shared across spaces, the shared user database needs explicit scoping/filtering by space or a deliberately separate design"
       ]
     },
     {
@@ -101,7 +100,7 @@
         "States deleting a space is a soft delete: pool data is blocked from reads and writes but retained",
         "Mentions ISpaceAdmin.UndeleteAsync restores the space and its matching rules",
         "Advises authorizing and auditing space deletion/purge as security-boundary changes, reserved for deliberate procedures",
-        "States a space's pool can't be changed after creation, and that permanent removal needs DeleteAsync first and then PurgeAsync (irreversible; purge_incomplete is retried)"
+        "States permanent removal requires PurgeAsync on a soft-deleted space and is irreversible; a purge_incomplete result means retry"
       ]
     },
     {
@@ -114,8 +113,8 @@
       "assertions": [
         "Explains IdentityServer sets the cookie Path to the space path (hosting PathBase + space path) and __Host- requires Path=/, so it throws InvalidOperationException",
         "Recommends the __Secure- prefix instead",
-        "States UseSpaceResolution() must run before UseIdentityServer() for the path to be applied",
-        "Notes existing Path=/ cookies aren't migrated or removed; end sessions explicitly e.g. by changing the cookie name"
+        "Explains the cookie Path is derived from the resolved space path (path-based spaces), so a non-root Path is what conflicts with the __Host- prefix",
+        "Notes existing Path=/ cookies aren't migrated or removed (they persist until they expire or are cleared)"
       ]
     },
     {

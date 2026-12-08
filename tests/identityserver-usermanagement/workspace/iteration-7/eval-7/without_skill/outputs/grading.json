@@ -1,0 +1,29 @@
+{
+  "eval_id": 7,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Identifies that the storage provider is selected with AddStorage(...) on the IdentityServer builder, not inside the AddUserManagement lambda",
+      "pass": false,
+      "rationale": "Blames lazy options evaluation and moves AddSqliteStore onto the builder; no AddStorage."
+    },
+    {
+      "assertion": "Shows the correct pattern: .AddStorage(storage => storage.AddSqlite(options => options.ConnectionString = ...)).AddUserManagement(...)",
+      "pass": false,
+      "rationale": "The fix chains .AddSqliteStore(...) after AddUserManagement, not the AddStorage pattern."
+    },
+    {
+      "assertion": "Mentions the schema must be created/migrated with IStorageInstanceSchema.MigrateAsync()",
+      "pass": false,
+      "rationale": "Only says to run 'the store's migration'; no IStorageInstanceSchema.MigrateAsync."
+    },
+    {
+      "assertion": "Does NOT suggest using EF Core migrations as a fix",
+      "pass": true,
+      "rationale": "Doesn't suggest EF Core migrations."
+    }
+  ],
+  "pass_count": 1,
+  "total_count": 4,
+  "score": 0.25
+}

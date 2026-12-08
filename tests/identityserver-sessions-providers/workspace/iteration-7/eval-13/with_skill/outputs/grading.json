@@ -1,0 +1,34 @@
+{
+  "eval_id": 13,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Sets Authentication.CookieLifetime to 30 minutes with CookieSlidingExpiration = true",
+      "pass": true,
+      "rationale": "CookieLifetime = TimeSpan.FromMinutes(30) and CookieSlidingExpiration = true are set."
+    },
+    {
+      "assertion": "Enables CoordinateClientLifetimesWithUserSession (or per-client CoordinateLifetimeWithUserSession) and ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout = true",
+      "pass": true,
+      "rationale": "Both CoordinateClientLifetimesWithUserSession = true and ExpiredSessionsTriggerBackchannelLogout = true are set."
+    },
+    {
+      "assertion": "Explains that coordinated token use extends the server-side session so a refreshing client keeps it alive",
+      "pass": true,
+      "rationale": "Says each refresh counts as activity and extends the server-side session by its original duration."
+    },
+    {
+      "assertion": "States UserSsoLifetime + absolute refresh token alone is not a strict cap because they count from different starting points (login vs authorization)",
+      "pass": true,
+      "rationale": "Answers no: UserSsoLifetime counts from auth_time, the refresh token from issuance, with an hour-11 example."
+    },
+    {
+      "assertion": "Recommends enforcing an auth_time-based deadline (client cookie expiry, rejecting token requests, limiting access token lifetime)",
+      "pass": true,
+      "rationale": "Recommends an auth_time+12h deadline via ICustomTokenRequestValidator rejection, capping AccessTokenLifetime and client cookie expiry, with code."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

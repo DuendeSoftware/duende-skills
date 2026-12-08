@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Changes return types from IEnumerable<T> to IReadOnlyCollection<T>",
+      "pass": true,
+      "rationale": "Return types are Task<IReadOnlyCollection<T>>."
+    },
+    {
+      "assertion": "Shows using .ToList() or .ToArray() to convert query results",
+      "pass": true,
+      "rationale": "Recommends .ToList(), .ToArray() and ToListAsync()."
+    },
+    {
+      "assertion": "Adds CancellationToken parameter to the affected methods",
+      "pass": true,
+      "rationale": "Says methods gain a CancellationToken and shows ct in the signatures."
+    },
+    {
+      "assertion": "Mentions this applies to multiple interfaces (IResourceStore, etc.)",
+      "pass": true,
+      "rationale": "Extends to IPersistedGrantStore.GetAllAsync and ISigningKeyStore.LoadKeysAsync."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

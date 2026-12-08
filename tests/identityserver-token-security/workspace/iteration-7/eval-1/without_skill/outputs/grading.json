@@ -1,0 +1,34 @@
+{
+  "eval_id": 1,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "Sets RequireDPoP = true on the client configuration",
+      "pass": true,
+      "rationale": "Client config has RequireDPoP = true."
+    },
+    {
+      "assertion": "Sets DPoPClockSkew to TimeSpan.FromMinutes(2) on the client",
+      "pass": true,
+      "rationale": "Sets DPoPClockSkew = TimeSpan.FromMinutes(2)."
+    },
+    {
+      "assertion": "Explains that DPoP binds the token to the client's key via the cnf claim with a jkt (JWK thumbprint) value",
+      "pass": true,
+      "rationale": "Says the key's thumbprint is put into the cnf.jkt claim."
+    },
+    {
+      "assertion": "Mentions that DPoP requires Standard, Advanced or Custom Edition (Enterprise legacy) and version >= 6.3",
+      "pass": false,
+      "rationale": "No mention of edition requirements or the 6.3 version minimum."
+    },
+    {
+      "assertion": "Client still uses AllowedGrantTypes = GrantTypes.ClientCredentials with a shared secret, demonstrating DPoP is separate from client authentication",
+      "pass": true,
+      "rationale": "Client uses ClientCredentials with a shared Secret alongside RequireDPoP, showing DPoP independent of client auth."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 5,
+  "score": 0.8
+}

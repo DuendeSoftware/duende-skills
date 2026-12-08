@@ -1,0 +1,29 @@
+{
+  "eval_id": 9,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "The 'profile' IdentityResource sets Required = true and the response explains omitting a required scope returns access_denied and fails the request",
+      "pass": true,
+      "rationale": "Profile { Required = true } and explains omitting it returns access_denied and fails the request."
+    },
+    {
+      "assertion": "The 'marketing' ApiScope sets Required = false and the response explains optional scopes can be declined while the flow still succeeds",
+      "pass": true,
+      "rationale": "marketing ApiScope { Required = false }, explains it can be unticked and the flow succeeds."
+    },
+    {
+      "assertion": "The signed-in user's revoke action calls IIdentityServerInteractionService.RevokeUserConsentAsync(\"web.app\") to revoke remembered consent and persisted grants for the current user",
+      "pass": true,
+      "rationale": "OnPostRevoke calls _interaction.RevokeUserConsentAsync(\"web.app\") for the signed-in user, removing persisted grants."
+    },
+    {
+      "assertion": "The response states that client-credentials (M2M) flows never show a consent prompt and that AllowedScopes alone governs access",
+      "pass": true,
+      "rationale": "States client credentials never shows consent and AllowedScopes alone governs access."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

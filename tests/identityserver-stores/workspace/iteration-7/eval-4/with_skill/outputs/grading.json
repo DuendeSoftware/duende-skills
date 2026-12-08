@@ -1,0 +1,34 @@
+{
+  "eval_id": 4,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Program.cs calls AddServerSideSessions() on the IdentityServer builder",
+      "pass": true,
+      "rationale": "Calls .AddServerSideSessions() on the IdentityServer builder."
+    },
+    {
+      "assertion": "AddOperationalStore is configured with EnableTokenCleanup set to true",
+      "pass": true,
+      "rationale": "Sets options.EnableTokenCleanup = true in AddOperationalStore."
+    },
+    {
+      "assertion": "AddOperationalStore options set RemoveConsumedTokens to true",
+      "pass": true,
+      "rationale": "Sets options.RemoveConsumedTokens = true."
+    },
+    {
+      "assertion": "AddOperationalStore options set ConsumedTokenCleanupDelay to 300",
+      "pass": true,
+      "rationale": "Sets options.ConsumedTokenCleanupDelay = 300."
+    },
+    {
+      "assertion": "AddServerSideSessions is called before or alongside AddOperationalStore, not after it without the operational store",
+      "pass": true,
+      "rationale": "AddServerSideSessions() is chained immediately before AddOperationalStore in the same builder chain."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

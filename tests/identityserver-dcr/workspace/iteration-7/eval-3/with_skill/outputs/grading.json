@@ -1,0 +1,34 @@
+{
+  "eval_id": 3,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Creates a class that extends DynamicClientRegistrationValidator",
+      "pass": true,
+      "rationale": "CustomDcrValidator : DynamicClientRegistrationValidator."
+    },
+    {
+      "assertion": "Overrides ValidateGrantTypesAsync to reject grant types other than authorization_code",
+      "pass": true,
+      "rationale": "ValidateGrantTypesAsync calls SetError when any grant type is not authorization_code."
+    },
+    {
+      "assertion": "Overrides ValidateRedirectUrisAsync to enforce HTTPS on all redirect URIs",
+      "pass": true,
+      "rationale": "ValidateRedirectUrisAsync rejects URIs whose scheme is not https."
+    },
+    {
+      "assertion": "Sets RequirePkce = true in SetClientDefaultsAsync or equivalent override",
+      "pass": true,
+      "rationale": "SetClientDefaultsAsync sets client.RequirePkce = true and AllowPlainTextPkce = false."
+    },
+    {
+      "assertion": "Registers the validator using AddDynamicClientRegistrationValidator<T>() on the configuration builder",
+      "pass": true,
+      "rationale": "Registers it with AddIdentityServerConfiguration().AddDynamicClientRegistrationValidator<CustomDcrValidator>()."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

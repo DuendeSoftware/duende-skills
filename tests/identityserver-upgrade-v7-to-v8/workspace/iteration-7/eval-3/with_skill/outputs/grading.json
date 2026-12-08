@@ -1,0 +1,29 @@
+{
+  "eval_id": 3,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Replaces Duende.IdentityServer.IClock with System.TimeProvider",
+      "pass": true,
+      "rationale": "Replaces IClock with System.TimeProvider throughout."
+    },
+    {
+      "assertion": "Uses GetUtcNow() method instead of UtcNow property",
+      "pass": true,
+      "rationale": "Replaces _clock.UtcNow with _timeProvider.GetUtcNow()."
+    },
+    {
+      "assertion": "TimeProvider is injected via constructor (standard DI)",
+      "pass": true,
+      "rationale": "CustomTokenValidator takes TimeProvider via its constructor."
+    },
+    {
+      "assertion": "Does NOT reference Duende.IdentityServer.IClock or ICancellationTokenProvider",
+      "pass": true,
+      "rationale": "IClock appears only in the removed v7 code and ICancellationTokenProvider only as removed; the new code uses neither."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

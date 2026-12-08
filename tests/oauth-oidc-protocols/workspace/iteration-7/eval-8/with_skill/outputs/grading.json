@@ -1,0 +1,29 @@
+{
+  "eval_id": 8,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Response explains that PAR moves authorization parameters from the query string to a backchannel POST to the /connect/par endpoint, returning a request_uri that the client uses in the authorize redirect",
+      "pass": true,
+      "rationale": "Shows a back-channel POST /connect/par that returns a request_uri, which is then used in the authorize redirect."
+    },
+    {
+      "assertion": "Response explains that DPoP binds access tokens to a client's cryptographic key pair via a 'cnf' claim, preventing stolen tokens from being used by attackers",
+      "pass": true,
+      "rationale": "Explains the token is bound via cnf.jkt to the client key, so a stolen token is useless."
+    },
+    {
+      "assertion": "Response mentions that PAR prevents parameter tampering and URL length issues with authorization requests",
+      "pass": true,
+      "rationale": "Lists integrity against tampering and no URL length limits."
+    },
+    {
+      "assertion": "Response mentions FAPI 2.0 as a financial-grade API profile that requires PAR and DPoP (or mTLS) for enhanced security",
+      "pass": true,
+      "rationale": "The table marks PAR and DPoP (or mTLS) as required for FAPI 2.0, and the summary references the FAPI 2.0 Security Profile."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

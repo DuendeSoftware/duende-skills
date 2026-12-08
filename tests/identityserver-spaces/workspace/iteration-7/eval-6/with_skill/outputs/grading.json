@@ -1,0 +1,29 @@
+{
+  "eval_id": 6,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Injects ISpaceContextAccessor into a scoped UI service and reads the resolved SpaceId",
+      "pass": true,
+      "rationale": "Scoped SpaceBrandingProvider injects ISpaceContextAccessor and calls GetSpaceIdOrDefault()."
+    },
+    {
+      "assertion": "States Spaces do not add per-space UI/branding; you load your own space-aware settings",
+      "pass": true,
+      "rationale": "States Spaces have no built-in per-space branding, so you keep branding data yourself keyed by space ID."
+    },
+    {
+      "assertion": "Advises preferring the resolved space over trusting a client-supplied tenant: acr_values hint",
+      "pass": true,
+      "rationale": "Says acr_values is untrusted and can't select a space, so use the resolved space."
+    },
+    {
+      "assertion": "Notes space resolution is independent of acr_values and runs before routing",
+      "pass": true,
+      "rationale": "Says the server resolves the space via UseSpaceResolution before routing, independent of acr_values."
+    }
+  ],
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1
+}

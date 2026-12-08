@@ -1,0 +1,39 @@
+{
+  "eval_id": 11,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Adds a new signing key and makes it active",
+      "pass": true,
+      "rationale": "Step 3 'Make sure a new signing key exists' explains automatic creation of a new active key, deleting suspect announced keys if unsure."
+    },
+    {
+      "assertion": "Deletes the compromised key from the key store rather than just retiring it, because retired keys stay published for RetentionDuration",
+      "pass": true,
+      "rationale": "Deletes via DELETE FROM Keys, explicitly because retired keys stay published for RetentionDuration."
+    },
+    {
+      "assertion": "Restarts every instance because keys are cached for KeyManagement.KeyCacheDuration, and confirms each instance's JWKS no longer lists the compromised kid",
+      "pass": true,
+      "rationale": "Restart all 4 instances due to KeyCacheDuration, then check each node directly that JWKS lacks the old kid."
+    },
+    {
+      "assertion": "Revokes persisted grants/refresh tokens issued before removal (all if exposure window is unknown)",
+      "pass": true,
+      "rationale": "Revoke refresh tokens/persisted grants issued before removal, all if exposure duration unknown."
+    },
+    {
+      "assertion": "Notifies relying parties that cache JWKS and notes tokens signed with the key become invalid",
+      "pass": true,
+      "rationale": "Notify section covers clients/APIs caching JWKS; section 2 says tokens signed with the key no longer validate."
+    },
+    {
+      "assertion": "Notes backups of signing keys require the matching Data Protection keys and the same application name",
+      "pass": true,
+      "rationale": "Backups section: signing key backups only work with matching Data Protection keys and the same SetApplicationName."
+    }
+  ],
+  "pass_count": 6,
+  "total_count": 6,
+  "score": 1
+}

@@ -1,0 +1,34 @@
+{
+  "eval_id": 1,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Adds Duende.Storage.Sqlite (and Duende.IdentityServer) packages without needing --prerelease (Duende Storage is part of IdentityServer 8.1)",
+      "pass": true,
+      "rationale": "Adds Duende.Storage.Sqlite and Duende.IdentityServer 8.1.0 with plain dotnet add package, noting Storage ships with 8.1."
+    },
+    {
+      "assertion": "Calls AddStorage(storage => storage.AddSqlite(...)) with a connection string on the IdentityServer builder",
+      "pass": true,
+      "rationale": "Calls .AddStorage(storage => storage.AddSqlite(o => o.ConnectionString = connectionString)) on the IdentityServer builder."
+    },
+    {
+      "assertion": "Calls both AddConfigurationStorage() and AddOperationalStorage() (AddStorage alone does not store IdentityServer data)",
+      "pass": true,
+      "rationale": "Chains AddConfigurationStorage() and AddOperationalStorage() with a comment that AddStorage only picks the provider."
+    },
+    {
+      "assertion": "Runs IStorageInstanceSchema.MigrateAsync (development) and does not hide a missing connection string",
+      "pass": true,
+      "rationale": "Runs IStorageInstanceSchema.MigrateAsync inside IsDevelopment and throws InvalidOperationException when the connection string is missing."
+    },
+    {
+      "assertion": "Notes AddServerSideSessions() must still be called separately to use server-side sessions",
+      "pass": true,
+      "rationale": "Adds .AddServerSideSessions() with a comment that it is needed to actually turn on server-side sessions."
+    }
+  ],
+  "pass_count": 5,
+  "total_count": 5,
+  "score": 1
+}

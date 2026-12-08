@@ -1,0 +1,24 @@
+{
+  "eval_id": 11,
+  "variant": "with_skill",
+  "assertions": [
+    {
+      "assertion": "Response explains the cookie extends because IdentityServer re-issues it via SignInAsync when the session's client list changes",
+      "pass": true,
+      "rationale": "Explains that when the client list changes IdentityServer calls SignInAsync again, re-issuing the cookie and resetting expiration."
+    },
+    {
+      "assertion": "The web.app client sets UserSsoLifetime to an 8-hour value (28800 seconds) to force interactive re-authentication",
+      "pass": true,
+      "rationale": "web.app sets UserSsoLifetime = 8 * 3600."
+    },
+    {
+      "assertion": "The client sets RefreshTokenExpiration = TokenExpiration.Absolute together with AbsoluteRefreshTokenLifetime to cap refresh-driven session extension",
+      "pass": true,
+      "rationale": "Sets RefreshTokenExpiration = TokenExpiration.Absolute with AbsoluteRefreshTokenLifetime = 8 * 3600, and adds an auth_time validator."
+    }
+  ],
+  "pass_count": 3,
+  "total_count": 3,
+  "score": 1
+}

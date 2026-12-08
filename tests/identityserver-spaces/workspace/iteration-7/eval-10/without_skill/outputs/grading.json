@@ -1,0 +1,19 @@
+{
+  "eval_id": 10,
+  "variant": "without_skill",
+  "assertions": [
+    {
+      "assertion": "States EF Core stores are not partitioned by space and registering them with AddSpaces fails at startup with OptionsValidationException; use AddConfigurationStorage()/AddOperationalStorage()",
+      "pass": false,
+      "rationale": "Claims space-aware EF stores exist and shows AddConfigurationStore with AddSpaces; no startup failure or Duende Storage."
+    },
+    {
+      "assertion": "Updates via ISpaceAdmin: GetAsync, current.Item.ToUpdate(), set Name/Enabled = false, UpdateAsync(id, update, current.Version) and handles version_conflict",
+      "pass": false,
+      "rationale": "Uses invented spaceManager.FindByNameAsync/UpdateAsync with no ISpaceAdmin, ToUpdate, version or conflict handling."
+    }
+  ],
+  "pass_count": 0,
+  "total_count": 2,
+  "score": 0
+}

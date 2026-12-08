@@ -1,0 +1,303 @@
+{
+  "metadata": {
+    "skill_name": "identityserver-duende-storage",
+    "iteration": 7,
+    "model": "claude-opus-5.5",
+    "date": "2026-12-08"
+  },
+  "summary": {
+    "with_skill": {
+      "total_assertions": 52,
+      "passed": 52,
+      "failed": 0,
+      "pass_rate": 1
+    },
+    "without_skill": {
+      "total_assertions": 52,
+      "passed": 5,
+      "failed": 47,
+      "pass_rate": 0.1
+    },
+    "delta": {
+      "assertions_improved": 47,
+      "delta_pass_rate": 0.9
+    }
+  },
+  "evals": [
+    {
+      "eval_id": 1,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 5,
+        "total": 5,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "Adds Duende.Storage.Sqlite (and Duende.IdentityServer) packages without needing --prerelease (Duende Storage is part of IdentityServer 8.1)",
+        "Calls AddStorage(storage => storage.AddSqlite(...)) with a connection string on the IdentityServer builder",
+        "Calls both AddConfigurationStorage() and AddOperationalStorage() (AddStorage alone does not store IdentityServer data)",
+        "Runs IStorageInstanceSchema.MigrateAsync (development) and does not hide a missing connection string",
+        "Notes AddServerSideSessions() must still be called separately to use server-side sessions"
+      ]
+    },
+    {
+      "eval_id": 10,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 4,
+        "total": 4,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "Uses a SCIM-style filter expression such as SearchExpression.Create(\"region eq \\\"emea\\\" and enabled eq true\") because the typed ClientFilter has no extended attribute properties",
+        "Sorts by the attribute with SortBy.Attribute(...) on a queryable, single-valued attribute (set via an object initializer on QueryRequest, not QueryRequest.Create)",
+        "Pages with a continuation token: starts with ContinuationTokenDataRange.Beginning(), follows page.ResultsToken via DataRange.FromContinuationToken until HasNextResults is false",
+        "Notes the attribute must be IsQueryable and keeps the same filter for the whole traversal; results are in page.Results"
+      ]
+    },
+    {
+      "eval_id": 11,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 3,
+        "total": 3,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "Explains IClientAdmin and the other admin interfaces only work when configuration is stored with Duende Storage: call AddStorage(...) and AddConfigurationStorage()",
+        "Rotates a client secret by CreateSecretAsync with a CreateClientSecret (PlaintextValue) and then DeleteSecretAsync for the old SecretId, because UpdateAsync cannot update secrets",
+        "Updates an entity by calling ToUpdate() on the item from GetAsync and passing the update model with current.Version to UpdateAsync, handling version_conflict"
+      ]
+    },
+    {
+      "eval_id": 12,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 1,
+        "failed": 2,
+        "total": 3,
+        "pass_rate": 0.3333333333333333
+      },
+      "delta": 0.6666666666666667,
+      "without_skill_failures": [
+        "Recommends AddSqliteInMemory() (optionally AddSqliteInMemory(\"name\")), building a new ServiceProvider per test and calling IStorageInstanceSchema.MigrateAsync before using stores",
+        "States SQLite is for automated tests and local development only and production should use SQL Server, PostgreSQL or Oracle"
+      ]
+    },
+    {
+      "eval_id": 2,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 2,
+        "failed": 2,
+        "total": 4,
+        "pass_rate": 0.5
+      },
+      "delta": 0.5,
+      "without_skill_failures": [
+        "Lists reasons to adopt Duende Storage (admin APIs, schema-validated custom properties, optimistic concurrency, storage pools for Spaces, shared model across Duende products)",
+        "States there is no automated or in-place migration; the schemas and persistence models differ"
+      ]
+    },
+    {
+      "eval_id": 3,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 5,
+        "total": 5,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "Uses IApiScopeAdmin.CreateAsync with CreateApiScope before creating the resource/client that references it",
+        "Uses IApiResourceAdmin and IClientAdmin.CreateAsync with CreateClient and CreateClientSecret { PlaintextValue = ... }",
+        "Checks SaveResult.IsSuccess and GetResult.Found",
+        "Updates via GetAsync then UpdateAsync(id, item, current.Version, ct) to get optimistic concurrency",
+        "Warns to protect/authorize the admin APIs (they are .NET service APIs, not preconfigured HTTP endpoints) and to load secrets from a secure source"
+      ]
+    },
+    {
+      "eval_id": 4,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 1,
+        "failed": 3,
+        "total": 4,
+        "pass_rate": 0.25
+      },
+      "delta": 0.75,
+      "without_skill_failures": [
+        "Recommends encrypted DB connections, encryption at rest, restricted DB access and protected backups",
+        "Advises not to grant direct read access to the configuration store as a substitute for an authorized admin API",
+        "Mentions the corresponding dynamic provider type must be registered (AddOidcDynamicProvider())"
+      ]
+    },
+    {
+      "eval_id": 5,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 5,
+        "total": 5,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "Creates a named instance with StorageInstanceId.Create(...)",
+        "Registers the second database with AddStorage(instanceId, storage => ...) and maps operational data with AddOperationalStorage(instanceId)",
+        "Keeps AddStorage(...)+AddConfigurationStorage() for the default instance",
+        "Migrates every instance via IStorageInstanceSchemaFactory.GetStorageInstanceSchema(id, ct).MigrateAsync, noting IStorageInstanceSchema.MigrateAsync only migrates the default instance",
+        "Mentions that mapping one category to two different instances or selecting a second provider for one instance throws InvalidOperationException"
+      ]
+    },
+    {
+      "eval_id": 6,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 5,
+        "total": 5,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "Defines a TypedAttributeDefinition<int> with AttributeCode.Create(\"cost_center\") and ScalarDataType.Integer",
+        "Creates a SchemaConfiguration with SchemaId.Client and registers it with AddInMemoryDataExtensionSchemas",
+        "Sets the value through an AttributeValueCollection assigned to CreateClient.ExtendedProperties",
+        "Explains that schema changes do not require new SQL migrations and that unknown/wrong-typed values are rejected",
+        "Mentions IsQueryable should only be set when filtering/sorting is needed because it adds indexing cost"
+      ]
+    },
+    {
+      "eval_id": 7,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 3,
+        "total": 3,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "Explains that with AddDynamicSchemas(), ISchemaStore/ISchemaAdmin resolve to the storage-backed implementation so in-memory schemas registered by AddSamlDynamicProvider() are not used",
+        "Shows creating the schema in the database with ISchemaAdmin.CreateAsync(BuiltInSchemas.SamlProvider, ...) and checking IsSuccess",
+        "Mentions SchemaId.SamlIdentityProvider (\"idp:saml\")"
+      ]
+    },
+    {
+      "eval_id": 8,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 1,
+        "failed": 5,
+        "total": 6,
+        "pass_rate": 0.16666666666666666
+      },
+      "delta": 0.8333333333333334,
+      "without_skill_failures": [
+        "Says there is no automated migration and to rehearse on a production-like copy",
+        "Migrates configuration through the admin APIs (not direct writes), importing scopes and identity resources before resources and clients",
+        "Explains EF secrets are one-way hashes and must be re-provisioned from a secure source or rotated, not imported as plaintext",
+        "Recommends a controlled reset of operational data (grants, refresh/reference tokens, sessions) because there is no supported transfer tool, noting users must re-authenticate",
+        "Recommends keeping the EF database read-only as a rollback path and not dual-writing"
+      ]
+    },
+    {
+      "eval_id": 9,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 0,
+        "failed": 5,
+        "total": 5,
+        "pass_rate": 0
+      },
+      "delta": 1,
+      "without_skill_failures": [
+        "Installs Duende.Cli (dotnet tool install --global Duende.Cli, .NET 10 runtime) and runs duende storage migrate --provider postgresql, using --dry-run to generate SQL for review",
+        "Passes the connection string via DUENDE_STORAGE_CONNECTION_STRING rather than --connection-string",
+        "States the CLI supports Oracle (--provider oracle, with --schema for the owning schema) and mentions IStorageInstanceSchema.BuildMigrationScript for DBA review when the CLI cannot be used",
+        "Says not to call MigrateAsync at application startup in shared environments (concurrent migrations unsafe); run once as a deployment step and suggests duende storage verify (exit code 2 = migration pending)",
+        "Mentions running the CLI once per storage instance's connection string"
+      ]
+    }
+  ]
+}

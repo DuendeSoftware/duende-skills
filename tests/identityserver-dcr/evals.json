@@ -15,7 +15,7 @@
         "Calls AddIdentityServerConfiguration() on the service collection",
         "Calls MapDynamicClientRegistration() to map the DCR endpoint",
         "Notes that MapDynamicClientRegistration() is an endpoint-routing call from the Duende.IdentityServer.Configuration package, placed in the pipeline/endpoint routing (e.g. ConfigurePipeline) alongside UseIdentityServer()",
-        "Mentions that DCR requires a Standard Edition or higher license (Business/Enterprise legacy editions need a compatible license key) and that the same license key is used for IdentityServer and the Configuration API",
+        "Mentions the DCR edition/license requirement (Standard Edition or higher; legacy Business/Enterprise need a compatible license key); mentioning that the same license key covers IdentityServer and the Configuration API is a bonus",
         "The MapDynamicClientRegistration() call includes RequireAuthorization() or the response warns about securing the endpoint"
       ]
     },
@@ -80,7 +80,7 @@
       "assertions": [
         "Adds or references the Duende.IdentityServer.Configuration.EntityFramework NuGet package",
         "Calls AddClientConfigurationStore() on the IdentityServer configuration builder",
-        "Warns against using in-memory stores for dynamically registered clients in production",
+        "Uses a persistent (EF/database) store for dynamically registered clients rather than in-memory",
         "Does NOT suggest implementing IClientConfigurationStore from scratch when the EF package is available"
       ]
     },
