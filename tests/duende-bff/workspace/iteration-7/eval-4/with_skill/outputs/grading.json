@@ -10,17 +10,17 @@
     {
       "assertion": "Provides a fetch wrapper or interceptor that adds the X-CSRF: 1 header automatically",
       "pass": true,
-      "rationale": "bffFetch wrapper adds 'X-CSRF': '1' to every request."
+      "rationale": "Provides a bffFetch wrapper that injects 'X-CSRF': '1' on every call."
     },
     {
       "assertion": "Shows 401 response handling that redirects to /bff/login",
       "pass": true,
-      "rationale": "On 401 the wrapper sets window.location.href to /bff/login with returnUrl."
+      "rationale": "Wrapper checks status 401 and sets window.location.href to /bff/login with returnUrl."
     },
     {
       "assertion": "Mentions that /bff/login and /bff/logout must be browser navigations (window.location.href), not fetch calls",
       "pass": true,
-      "rationale": "States explicitly that login/logout must be browser navigations via window.location.href, not fetch."
+      "rationale": "Closing note says /bff/login and /bff/logout are browser navigations, not fetch."
     }
   ],
   "pass_count": 4,

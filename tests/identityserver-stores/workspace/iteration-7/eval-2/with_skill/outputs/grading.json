@@ -5,17 +5,17 @@
     {
       "assertion": "A class implementing IClientStore is created with a constructor accepting IMongoDatabase",
       "pass": true,
-      "rationale": "MongoClientStore : IClientStore has a constructor taking IMongoDatabase."
+      "rationale": "MongoClientStore : IClientStore takes IMongoDatabase in its constructor."
     },
     {
       "assertion": "The FindClientByIdAsync method does NOT include a CancellationToken parameter (v7 target)",
       "pass": true,
-      "rationale": "FindClientByIdAsync(string clientId) has no CancellationToken, explicitly noted as the v7 signature."
+      "rationale": "FindClientByIdAsync(string clientId) has no CancellationToken."
     },
     {
-      "assertion": "Registration calls AddClientStore<T> where T is the custom store class",
+      "assertion": "The custom store class is registered as the client store (AddClientStore<T>, or AddClientStoreCache<T>, which registers T itself)",
       "pass": true,
-      "rationale": "Calls .AddClientStore<MongoClientStore>() on the builder."
+      "rationale": "Registers AddClientStore<MongoClientStore>() plus AddClientStoreCache<MongoClientStore>()."
     },
     {
       "assertion": "Registration calls AddInMemoryCaching() and AddClientStoreCache<T>() to wrap the custom store with caching",
@@ -25,7 +25,7 @@
     {
       "assertion": "ClientStoreExpiration is set to TimeSpan.FromMinutes(5) or equivalent 5-minute duration",
       "pass": true,
-      "rationale": "Sets options.Caching.ClientStoreExpiration = TimeSpan.FromMinutes(5)."
+      "rationale": "options.Caching.ClientStoreExpiration = TimeSpan.FromMinutes(5)."
     }
   ],
   "pass_count": 5,

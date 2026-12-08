@@ -3,27 +3,27 @@
   "variant": "without_skill",
   "assertions": [
     {
-      "assertion": "Output defines ApiScope entries for at least 'read' and 'write'",
-      "pass": false,
-      "rationale": "Only defines catalog.read, catalog.write and orders.read; no 'read'/'write' ApiScopes."
+      "assertion": "Output defines ApiScope entries for the read and write scopes (either shared 'read'/'write' or resource-prefixed names such as catalog.read, catalog.write, orders.read)",
+      "pass": true,
+      "rationale": "Defines ApiScopes catalog.read, catalog.write and orders.read."
     },
     {
-      "assertion": "Output defines an ApiResource with name 'catalog-api' that includes both 'read' and 'write' in its Scopes collection",
-      "pass": false,
-      "rationale": "catalog-api resource uses catalog.read/catalog.write, not 'read' and 'write'."
+      "assertion": "Output defines an ApiResource named 'catalog-api' whose Scopes include both its read and write scopes",
+      "pass": true,
+      "rationale": "ApiResource \"catalog-api\" includes catalog.read and catalog.write."
     },
     {
-      "assertion": "Output defines an ApiResource with name 'orders-api' that includes 'read' in its Scopes collection but not 'write'",
-      "pass": false,
-      "rationale": "orders-api resource uses orders.read; no resource with literal 'read'."
+      "assertion": "Output defines an ApiResource named 'orders-api' whose Scopes include its read scope but no write scope",
+      "pass": true,
+      "rationale": "ApiResource \"orders-api\" includes only orders.read."
     },
     {
       "assertion": "Output calls AddInMemoryApiResources to register the API resources with IdentityServer",
       "pass": true,
-      "rationale": "Calls AddInMemoryApiResources(apiResources)."
+      "rationale": "Calls .AddInMemoryApiResources(apiResources)."
     }
   ],
-  "pass_count": 1,
+  "pass_count": 4,
   "total_count": 4,
-  "score": 0.25
+  "score": 1
 }

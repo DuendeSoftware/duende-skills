@@ -5,27 +5,27 @@
     {
       "assertion": "Program.cs sets Authentication.CookieLifetime to 8 hours and CookieSlidingExpiration to false",
       "pass": true,
-      "rationale": "CookieLifetime = 8 hours and CookieSlidingExpiration = false."
+      "rationale": "Sets CookieLifetime = TimeSpan.FromHours(8) and CookieSlidingExpiration = false."
     },
     {
       "assertion": "Program.cs sets ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout = true",
       "pass": true,
-      "rationale": "ExpiredSessionsTriggerBackchannelLogout = true."
+      "rationale": "Sets ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout = true."
     },
     {
       "assertion": "Program.cs calls AddServerSideSessions() on the IdentityServer builder",
       "pass": true,
-      "rationale": "Calls .AddServerSideSessions() on the builder."
+      "rationale": "Calls .AddServerSideSessions() on the IdentityServer builder."
     },
     {
       "assertion": "The web.app client has BackChannelLogoutUri set to a valid HTTPS URL",
       "pass": true,
-      "rationale": "BackChannelLogoutUri = https://app.example.com/bff/backchannel."
+      "rationale": "web.app has BackChannelLogoutUri = https://app.example.com/bff/backchannel."
     },
     {
-      "assertion": "Program.cs sets Authentication.CoordinateClientLifetimesWithUserSession = true",
+      "assertion": "Coordinates client token lifetimes with the user session, either globally (Authentication.CoordinateClientLifetimesWithUserSession = true) or per client (CoordinateLifetimeWithUserSession = true)",
       "pass": true,
-      "rationale": "Sets options.Authentication.CoordinateClientLifetimesWithUserSession = true in code."
+      "rationale": "Sets both the global CoordinateClientLifetimesWithUserSession and per-client CoordinateLifetimeWithUserSession = true."
     }
   ],
   "pass_count": 5,

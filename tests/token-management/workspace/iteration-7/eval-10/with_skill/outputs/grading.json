@@ -5,17 +5,17 @@
     {
       "assertion": "Implements IClientAssertionService with a GetClientAssertionAsync method",
       "pass": true,
-      "rationale": "JwtClientAssertionService implements IClientAssertionService.GetClientAssertionAsync."
+      "rationale": "JwtClientAssertionService implements GetClientAssertionAsync."
     },
     {
       "assertion": "Sets the JWT Audience to the authorization server's issuer URL, NOT the token endpoint URL",
       "pass": true,
-      "rationale": "Audience = issuer, with the comment 'NOT https://sts.example.com/connect/token'."
+      "rationale": "Audience = issuer, with a comment saying not /connect/token."
     },
     {
-      "assertion": "Warns about CVE-2025-27370 or CVE-2025-27371 related to incorrect audience values",
+      "assertion": "Warns about the 2025 client assertion audience vulnerability (CVE-2025-27370/27371) and explains that the aud must be the issuer, not the token endpoint URL",
       "pass": true,
-      "rationale": "Names CVE-2025-27370 and CVE-2025-27371 and explains the token endpoint audience cause."
+      "rationale": "Names CVE-2025-27370/27371 and explains aud must be the issuer, not the token endpoint."
     },
     {
       "assertion": "Returns a ClientAssertion with Type set to OidcConstants.ClientAssertionTypes.JwtBearer (or the equivalent string 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer')",
@@ -30,7 +30,7 @@
     {
       "assertion": "Sets the JWT 'typ' header to 'client-authentication+jwt' (e.g. via AdditionalHeaderClaims) and keeps the issuer as the only audience (RFC 10070)",
       "pass": true,
-      "rationale": "AdditionalHeaderClaims sets typ client-authentication+jwt, and the text says the issuer must be the only audience per RFC 10070."
+      "rationale": "AdditionalHeaderClaims typ = client-authentication+jwt, and the issuer is the only audience per RFC 10070."
     }
   ],
   "pass_count": 6,

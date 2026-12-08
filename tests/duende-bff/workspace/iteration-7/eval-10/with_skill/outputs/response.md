@@ -1,13 +1,12 @@
-# YARP with BFF, configured in code
+# YARP + BFF with in-code configuration
 
-```
+```bash
 dotnet add package Duende.BFF.Yarp
 ```
 
-## Program.cs
-
 ```csharp
 using Duende.Bff;
+using Duende.Bff.AccessTokenManagement;
 using Duende.Bff.Yarp;
 using Yarp.ReverseProxy.Configuration;
 
@@ -23,7 +22,6 @@ builder.Services.AddBff()
         options.ResponseMode = "query";
         options.SaveTokens = true;
         options.MapInboundClaims = false;
-        options.GetClaimsFromUserInfoEndpoint = true;
         options.Scope.Clear();
         options.Scope.Add("openid");
         options.Scope.Add("profile");
@@ -31,7 +29,7 @@ builder.Services.AddBff()
     });
 
 builder.Services.AddReverseProxy()
-    .AddBffExtensions()          // BFF token management for YARP
+    .AddBffExtensions()
     .LoadFromMemory(
         routes:
         [
@@ -41,7 +39,7 @@ builder.Services.AddReverseProxy()
                 ClusterId = "api-cluster",
                 Match = new RouteMatch { Path = "/api/{**catch-all}" }
             }
-            .WithAccessToken(TokenType.User)   // YARP uses TokenType (not RequiredTokenType)
+            .WithAccessToken(RequiredTokenType.User)
             .WithAntiforgeryCheck()
         ],
         clusters:
@@ -51,7 +49,7 @@ builder.Services.AddReverseProxy()
                 ClusterId = "api-cluster",
                 Destinations = new Dictionary<string, DestinationConfig>
                 {
-                    ["default"] = new() { Address = "https://upstream-api.example.com" }
+                    ["default"] = new DestinationConfig { Address = "https://upstream-api.example.com" }
                 }
             }
         ]);
@@ -65,19 +63,15 @@ app.UseAuthentication();
 app.UseBff();
 app.UseAuthorization();
 
-app.MapGet("/", () => "Hello World");
-
-// Anti-forgery is NOT automatic for YARP. Add it to the proxy pipeline.
 app.MapReverseProxy(proxyApp =>
 {
-    proxyApp.UseAntiforgeryCheck();
+    proxyApp.UseAntiforgeryCheck(); // required: enforces X-CSRF on routes marked WithAntiforgeryCheck
 });
 
 app.Run();
 ```
 
-## Notes
-- `WithAntiforgeryCheck()` marks the route. `proxyApp.UseAntiforgeryCheck()` is what enforces it. Without the middleware, requests aren't checked for `X-CSRF: 1`.
-- `TokenType.User` gets the user's access token from the session (refreshing it if needed) and adds it as a bearer token. Anonymous calls are challenged with 401.
-- BFF strips the browser's `Cookie` header on YARP routes (`RemoveCookieHeaderFromYarpRequests = true`, since 4.0.4/4.1.3/4.2.1/4.3.1). The upstream API authenticates with the bearer token only.
-- SPA calls must send `X-CSRF: 1`.
+Notes:
+- `WithAntiforgeryCheck()` marks the route; `UseAntiforgeryCheck()` in the proxy pipeline actually enforces it — omit it and routes are unprotected.
+- The BFF strips the browser `Cookie` header from YARP requests (security patch releases); the upstream API authenticates with the bearer token.
+- SPA must send `X-CSRF: 1`.

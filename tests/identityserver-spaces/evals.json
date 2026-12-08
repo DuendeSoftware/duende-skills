@@ -83,7 +83,7 @@
         "files/begin-state/Program.cs"
       ],
       "assertions": [
-        "Injects ISpaceContextAccessor into a scoped UI service and reads the resolved SpaceId",
+        "Injects ISpaceContextAccessor (into a scoped UI service or the page/controller) and reads the resolved SpaceId",
         "States Spaces do not add per-space UI/branding; you load your own space-aware settings",
         "Advises preferring the resolved space over trusting a client-supplied tenant: acr_values hint",
         "Notes space resolution is independent of acr_values and runs before routing"

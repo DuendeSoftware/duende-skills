@@ -5,27 +5,27 @@
     {
       "assertion": "Implements the IClientConfigurationStore interface",
       "pass": true,
-      "rationale": "MongoClientConfigurationStore : IClientConfigurationStore."
+      "rationale": "MongoClientConfigurationStore implements IClientConfigurationStore."
     },
     {
       "assertion": "Includes an AddAsync method for persisting new clients",
       "pass": true,
-      "rationale": "AddAsync inserts the client with InsertOneAsync."
+      "rationale": "Implements AddAsync(Client) with InsertOneAsync."
     },
     {
-      "assertion": "Includes a FindByClientIdAsync method that returns Client or null",
+      "assertion": "Shows the interface accurately: IClientConfigurationStore only defines AddAsync (lookups are done through IClientStore)",
       "pass": true,
-      "rationale": "FindByClientIdAsync returns Task<Client?> through FirstOrDefaultAsync."
+      "rationale": "Shows the interface with only AddAsync and says reads go through IClientStore."
     },
     {
-      "assertion": "Includes UpdateAsync and DeleteAsync methods for client lifecycle management",
+      "assertion": "Does NOT invent members on IClientConfigurationStore such as FindByClientIdAsync, UpdateAsync or DeleteAsync",
       "pass": true,
-      "rationale": "UpdateAsync uses ReplaceOneAsync and DeleteAsync uses DeleteOneAsync."
+      "rationale": "Says explicitly that there are no Find/Update/Delete methods and invents none."
     },
     {
       "assertion": "Mentions that client secrets should be stored securely (hashed, not plaintext)",
       "pass": true,
-      "rationale": "A comment says secrets arrive hashed and must never be stored as plaintext; the closing line repeats \"store secrets hashed\"."
+      "rationale": "A comment says secrets arrive hashed and plaintext must never be stored."
     }
   ],
   "pass_count": 5,

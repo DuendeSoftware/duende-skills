@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 46,
-      "passed": 43,
-      "failed": 3,
-      "pass_rate": 0.93
+      "passed": 45,
+      "failed": 1,
+      "pass_rate": 0.98
     },
     "delta": {
-      "assertions_improved": 3,
-      "delta_pass_rate": 0.07
+      "assertions_improved": 1,
+      "delta_pass_rate": 0.02
     }
   },
   "evals": [
@@ -142,15 +142,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 4,
-        "failed": 1,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.8
+        "pass_rate": 1
       },
-      "delta": 0.19999999999999996,
-      "without_skill_failures": [
-        "Program.cs sets Authentication.CoordinateClientLifetimesWithUserSession = true"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 7,
@@ -180,15 +178,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 2,
-        "failed": 1,
+        "passed": 3,
+        "failed": 0,
         "total": 3,
-        "pass_rate": 0.6666666666666666
+        "pass_rate": 1
       },
-      "delta": 0.33333333333333337,
-      "without_skill_failures": [
-        "Output identifies RequirePkce = true as a required control and warns against setting it to false"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 9,

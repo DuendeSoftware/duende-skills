@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 47,
-      "passed": 44,
-      "failed": 3,
-      "pass_rate": 0.94
+      "passed": 45,
+      "failed": 2,
+      "pass_rate": 0.96
     },
     "delta": {
-      "assertions_improved": 3,
-      "delta_pass_rate": 0.06
+      "assertions_improved": 2,
+      "delta_pass_rate": 0.04
     }
   },
   "evals": [
@@ -200,15 +200,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 4,
-        "failed": 1,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.8
+        "pass_rate": 1
       },
-      "delta": 0.19999999999999996,
-      "without_skill_failures": [
-        "Calls ClaimActions.Clear() to remove default claim mappings before adding explicit ones"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 9,

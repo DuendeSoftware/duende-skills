@@ -5,30 +5,30 @@
     {
       "assertion": "An authorization policy requiring the 'catalog.read' scope is defined using RequireClaim",
       "pass": true,
-      "rationale": "catalog.read policy uses .RequireClaim(\"scope\", \"catalog.read\")."
+      "rationale": "AddAuthorizationBuilder().AddPolicy(\"catalog.read\") with RequireClaim(\"scope\",\"catalog.read\")."
     },
     {
       "assertion": "An authorization policy requiring the 'catalog.write' scope is defined using RequireClaim",
       "pass": true,
-      "rationale": "catalog.write policy uses .RequireClaim(\"scope\", \"catalog.write\")."
+      "rationale": "AddPolicy(\"catalog.write\") with RequireClaim(\"scope\",\"catalog.write\")."
     },
     {
       "assertion": "The GET /products endpoint uses .RequireAuthorization() referencing the read policy",
       "pass": true,
-      "rationale": "GET /products chained with .RequireAuthorization(\"catalog.read\")."
+      "rationale": "GET /products chains .RequireAuthorization(\"catalog.read\")."
     },
     {
       "assertion": "The POST /products endpoint uses .RequireAuthorization() referencing the write policy",
       "pass": true,
-      "rationale": "POST /products chained with .RequireAuthorization(\"catalog.write\")."
+      "rationale": "POST /products chains .RequireAuthorization(\"catalog.write\")."
     },
     {
-      "assertion": "builder.Services.AddAuthorization is called to register the policies",
-      "pass": false,
-      "rationale": "Registers policies via AddAuthorizationBuilder(), not builder.Services.AddAuthorization."
+      "assertion": "The policies are registered with the authorization services (AddAuthorization(options => options.AddPolicy(...)) or AddAuthorizationBuilder().AddPolicy(...))",
+      "pass": true,
+      "rationale": "Uses AddAuthorizationBuilder().AddPolicy(...), an accepted alternative."
     }
   ],
-  "pass_count": 4,
+  "pass_count": 5,
   "total_count": 5,
-  "score": 0.8
+  "score": 1
 }

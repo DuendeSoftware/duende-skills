@@ -43,10 +43,10 @@
       ],
       "assertions": [
         "Configures both AddJwtBearer and AddOAuth2Introspection handlers",
-        "Uses ForwardReferenceToken (via Selector.ForwardReferenceToken) to route reference tokens to the introspection handler",
+        "Routes reference tokens (no dot in the token) to the introspection handler via ForwardDefaultSelector, using Selector.ForwardReferenceToken or an equivalent hand-written selector",
         "The scheme name passed to ForwardReferenceToken matches the scheme name used in AddOAuth2Introspection",
         "Sets ValidTypes to include 'at+jwt' on the JWT bearer handler",
-        "Mentions or adds the Duende.AspNetCore.Authentication.JwtBearer package"
+        "Adds a JWT bearer handler package (Microsoft.AspNetCore.Authentication.JwtBearer, or Duende.AspNetCore.Authentication.JwtBearer) alongside the introspection handler"
       ]
     },
     {

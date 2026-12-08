@@ -5,27 +5,27 @@
     {
       "assertion": "Creates a static RsaSecurityKey using RSA.Create(2048) or similar",
       "pass": true,
-      "rationale": "`var rsa = RSA.Create(2048); return new RsaSecurityKey(rsa)` held in a static readonly field."
+      "rationale": "new RsaSecurityKey(RSA.Create(2048)) held in a static field."
     },
     {
-      "assertion": "The CreateAccessToken method accepts subject, audience, and claims parameters",
+      "assertion": "The token factory method lets the caller set the audience and claims, with the subject settable (as a parameter or via the claims)",
       "pass": true,
-      "rationale": "`CreateAccessToken(string subject, IEnumerable<Claim> claims, string audience = DefaultAudience, ...)`."
+      "rationale": "CreateAccessToken takes subject, claims and audience parameters."
     },
     {
-      "assertion": "Uses SecurityTokenDescriptor and JsonWebTokenHandler (or JwtSecurityTokenHandler) to create the token",
+      "assertion": "Creates and signs the token with the RSA key using JsonWebTokenHandler or JwtSecurityTokenHandler (via SecurityTokenDescriptor or a JwtSecurityToken)",
       "pass": true,
-      "rationale": "Builds a `SecurityTokenDescriptor` and calls `new JsonWebTokenHandler().CreateToken(descriptor)`."
+      "rationale": "Signs a SecurityTokenDescriptor with JsonWebTokenHandler.CreateToken using the RSA SigningCredentials."
     },
     {
       "assertion": "The WebApplicationFactory replaces JWT Bearer options with TokenValidationParameters that set IssuerSigningKey to the test key",
       "pass": true,
-      "rationale": "`PostConfigure<JwtBearerOptions>` sets TokenValidationParameters with `IssuerSigningKey = TestTokenFactory.SigningKey`."
+      "rationale": "PostConfigure<JwtBearerOptions> sets TokenValidationParameters with IssuerSigningKey = TestTokenFactory.SigningKey."
     },
     {
       "assertion": "Sets ValidAudience to 'my-api' in the token validation parameters",
       "pass": true,
-      "rationale": "`ValidAudience = \"my-api\"` in the TokenValidationParameters."
+      "rationale": "ValidAudience = \"my-api\"."
     }
   ],
   "pass_count": 5,

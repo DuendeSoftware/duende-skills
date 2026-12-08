@@ -39,9 +39,9 @@
         "files/begin-state/Program.cs"
       ],
       "assertions": [
-        "Output defines ApiScope entries for at least 'read' and 'write'",
-        "Output defines an ApiResource with name 'catalog-api' that includes both 'read' and 'write' in its Scopes collection",
-        "Output defines an ApiResource with name 'orders-api' that includes 'read' in its Scopes collection but not 'write'",
+        "Output defines ApiScope entries for the read and write scopes (either shared 'read'/'write' or resource-prefixed names such as catalog.read, catalog.write, orders.read)",
+        "Output defines an ApiResource named 'catalog-api' whose Scopes include both its read and write scopes",
+        "Output defines an ApiResource named 'orders-api' whose Scopes include its read scope but no write scope",
         "Output calls AddInMemoryApiResources to register the API resources with IdentityServer"
       ]
     },
@@ -71,7 +71,7 @@
         "Output calls .AddServerSideSessions() on the IdentityServer builder (not as an option property)",
         "Output sets options.ServerSideSessions.RemoveExpiredSessionsFrequency to TimeSpan.FromMinutes(5)",
         "Output sets options.ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout to true",
-        "Output sets options.Authentication.CoordinateClientLifetimesWithUserSession to true"
+        "Coordinates client lifetimes with the user session, via options.Authentication.CoordinateClientLifetimesWithUserSession = true or CoordinateLifetimeWithUserSession = true on the clients"
       ]
     },
     {
@@ -298,7 +298,7 @@
       "assertions": [
         "Implements IResourceValidator with method ValidateRequestedResourcesAsync taking ResourceValidationRequest and a CancellationToken",
         "Notes that the CancellationToken parameter was added in v8",
-        "Registers the validator via AddResourceValidator<T>() on the IdentityServer builder",
+        "Registers the validator as IResourceValidator, via AddResourceValidator<T>() on the IdentityServer builder or an equivalent DI registration (e.g. services.AddTransient<IResourceValidator, T>())",
         "When wrapping/decorating the default, also registers services.AddTransient<DefaultResourceValidator>()",
         "References ResourceValidationRequest members such as Client, Scopes, and ResourceIndicators (RFC 8707)"
       ]

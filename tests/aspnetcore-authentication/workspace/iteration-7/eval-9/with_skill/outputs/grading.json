@@ -3,19 +3,19 @@
   "variant": "with_skill",
   "assertions": [
     {
-      "assertion": "Sets options.BackchannelHttpHandler to a SocketsHttpHandler with SslOptions.ClientCertificates (SslClientAuthenticationOptions) containing the client certificate",
+      "assertion": "Sets options.BackchannelHttpHandler to a handler that presents the client certificate (e.g. SocketsHttpHandler with SslOptions.ClientCertificates, or HttpClientHandler with ClientCertificates)",
       "pass": true,
-      "rationale": "BackchannelHttpHandler is a SocketsHttpHandler whose SslOptions = new SslClientAuthenticationOptions { ClientCertificates = { clientCert } }."
+      "rationale": "Sets BackchannelHttpHandler to a SocketsHttpHandler with SslOptions.ClientCertificates holding the cert."
     },
     {
       "assertion": "Notes that no ClientSecret is required because the client certificate authenticates the client on back-channel calls",
       "pass": true,
-      "rationale": "Comments that no ClientSecret is needed because the certificate authenticates the client."
+      "rationale": "Comment states no ClientSecret because the certificate authenticates the client."
     },
     {
       "assertion": "Implements a custom IConfigurationManager<OpenIdConnectConfiguration> that rewrites endpoints to the mtls_endpoint_aliases values from discovery",
       "pass": true,
-      "rationale": "Implements MtlsConfigurationManager : IConfigurationManager<OpenIdConnectConfiguration>, which reads mtls_endpoint_aliases."
+      "rationale": "Implements MtlsConfigurationManager : IConfigurationManager<OpenIdConnectConfiguration> reading mtls_endpoint_aliases."
     },
     {
       "assertion": "Rewrites TokenEndpoint, IntrospectionEndpoint, and DeviceAuthorizationEndpoint to their mTLS aliases",
@@ -25,7 +25,7 @@
     {
       "assertion": "Explains that on .NET 9+ the handler auto-uses PAR when advertised, so the PushedAuthorizationRequestEndpoint must also be rewritten to the mTLS alias",
       "pass": true,
-      "rationale": "Rewrites PushedAuthorizationRequestEndpoint and explains that .NET 9+ uses PAR automatically when it is advertised."
+      "rationale": "Comment and notes explain .NET 9+ auto-PAR and rewrites PushedAuthorizationRequestEndpoint."
     }
   ],
   "pass_count": 5,

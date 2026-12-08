@@ -5,27 +5,27 @@
     {
       "assertion": "Program.cs sets options.UserInteraction.CreateAccountUrl to '/Account/Register' in AddIdentityServer",
       "pass": true,
-      "rationale": "options.UserInteraction.CreateAccountUrl = \"/Account/Register\"."
+      "rationale": "Sets options.UserInteraction.CreateAccountUrl = \"/Account/Register\"."
     },
     {
       "assertion": "Response notes that this makes IdentityServer advertise 'create' in prompt_values_supported (discovery) and that prompt=create is ignored if CreateAccountUrl is unset",
       "pass": true,
-      "rationale": "Says it advertises create in prompt_values_supported and prompt=create is ignored without CreateAccountUrl."
+      "rationale": "Notes it advertises create in prompt_values_supported and that prompt=create is ignored without CreateAccountUrl."
     },
     {
-      "assertion": "The client triggers the flow with Results.Challenge using OpenIdConnectChallengeProperties with Prompt = 'create'",
+      "assertion": "The client triggers the flow with a challenge that sends prompt=create (e.g. OpenIdConnectChallengeProperties { Prompt = \"create\" }, AuthenticationProperties.Parameters[\"prompt\"] = \"create\", or setting ProtocolMessage.Prompt in OnRedirectToIdentityProvider)",
       "pass": true,
-      "rationale": "Results.Challenge(new OpenIdConnectChallengeProperties { Prompt = \"create\" }, ...)."
+      "rationale": "Client uses OpenIdConnectChallengeProperties { Prompt = \"create\" }."
     },
     {
       "assertion": "The registration handler calls GetAuthorizationContextAsync(returnUrl) and redirects away when it returns null to prevent open redirect",
       "pass": true,
-      "rationale": "OnGet/OnPost return Redirect(\"~/\") when GetAuthorizationContextAsync returns null."
+      "rationale": "OnGet/OnPost call GetAuthorizationContextAsync and Redirect(\"~/\") when it returns null."
     },
     {
       "assertion": "The handler signs the user in via HttpContext.SignInAsync(new IdentityServerUser(...)) only after email confirmation, then redirects to returnUrl",
       "pass": true,
-      "rationale": "SignInAsync(new IdentityServerUser(...)) happens only in ConfirmEmail after confirmation, then redirects to returnUrl."
+      "rationale": "ConfirmEmail calls HttpContext.SignInAsync(new IdentityServerUser(...)) only after ConfirmEmailAsync succeeds, then redirects to returnUrl."
     }
   ],
   "pass_count": 5,

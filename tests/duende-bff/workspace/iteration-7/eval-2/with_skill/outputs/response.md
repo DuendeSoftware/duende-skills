@@ -1,12 +1,6 @@
-# Local API plus a remote catalog proxy (BFF v4)
+# Local `/api/orders` + remote `/api/catalog` proxy
 
-Add the YARP-based remote API package:
-
-```
-dotnet add package Duende.BFF.Yarp
-```
-
-## Program.cs
+Add the YARP-based remote API package: `dotnet add package Duende.BFF.Yarp`.
 
 ```csharp
 using Duende.Bff;
@@ -23,14 +17,14 @@ builder.Services.AddBff()
         options.ClientSecret = builder.Configuration["Oidc:ClientSecret"];
         options.ResponseType = "code";
         options.ResponseMode = "query";
-        options.GetClaimsFromUserInfoEndpoint = true;
         options.SaveTokens = true;
+        options.GetClaimsFromUserInfoEndpoint = true;
         options.MapInboundClaims = false;
         options.Scope.Clear();
         options.Scope.Add("openid");
         options.Scope.Add("profile");
         options.Scope.Add("offline_access");
-        // options.Scope.Add("catalog"); // the API scope the catalog service expects
+        options.Scope.Add("catalog"); // whatever scope the catalog API needs
     })
     .ConfigureCookies(o => o.Cookie.SameSite = SameSiteMode.Lax)
     .AddRemoteApis();
@@ -44,34 +38,22 @@ app.UseAuthentication();
 app.UseBff();
 app.UseAuthorization();
 
-// Local (embedded) API: authenticated, with X-CSRF enforced
-app.MapGet("/api/orders", (HttpContext ctx) =>
-{
-    var orders = new[]
+// Local (embedded) API: authenticated + CSRF-protected
+app.MapGet("/api/orders", () => Results.Ok(new[]
     {
         new { Id = 1, Product = "Widget", Quantity = 2 },
         new { Id = 2, Product = "Gadget", Quantity = 1 }
-    };
-    return Results.Ok(orders);
-})
-.RequireAuthorization()
-.AsBffApiEndpoint();
+    }))
+    .RequireAuthorization()
+    .AsBffApiEndpoint();
 
-// Remote API: /api/catalog/** → https://catalog-service.internal/api/**
+// Remote API: /api/catalog/** -> https://catalog-service.internal/api/**, with user's access token
 app.MapRemoteBffApiEndpoint("/api/catalog", new Uri("https://catalog-service.internal/api"))
     .WithAccessToken(RequiredTokenType.User);
 
 app.Run();
 ```
 
-## How it works
-- `.AsBffApiEndpoint()` requires the `X-CSRF: 1` header and returns 401/403 instead of redirecting. Without it, the endpoint is open to CSRF.
-- `MapRemoteBffApiEndpoint` enforces anti-forgery automatically. It also takes the user's access token from the session (refreshing it if needed), sends it as `Authorization: Bearer`, and strips the browser's `Cookie` header.
-- `RequiredTokenType.User` challenges (returns 401) when the user is anonymous.
-- The mapping covers the whole sub-path, so `/api/catalog/items/5` goes to `https://catalog-service.internal/api/items/5`. Keep the prefix narrow.
-
-From the SPA, send the header on every call:
-
-```javascript
-fetch('/api/catalog/items', { headers: { 'X-CSRF': '1' } });
-```
+- `.AsBffApiEndpoint()` enforces the `X-CSRF: 1` header and returns 401/403 instead of redirects.
+- `MapRemoteBffApiEndpoint` enforces anti-forgery automatically, forwards all sub-paths, strips the browser Cookie header and attaches/refreshes the user's token (`RequiredTokenType.User` challenges with 401 if not logged in). v3 equivalent was `.RequireAccessToken(TokenType.User)`.
+- SPA calls must send `X-CSRF: 1`.

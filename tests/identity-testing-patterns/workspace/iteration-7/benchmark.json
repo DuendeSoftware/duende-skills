@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 59,
-      "passed": 47,
-      "failed": 12,
-      "pass_rate": 0.8
+      "passed": 56,
+      "failed": 3,
+      "pass_rate": 0.95
     },
     "delta": {
-      "assertions_improved": 12,
-      "delta_pass_rate": 0.2
+      "assertions_improved": 3,
+      "delta_pass_rate": 0.05
     }
   },
   "evals": [
@@ -34,15 +34,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 4,
-        "failed": 1,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.8
+        "pass_rate": 1
       },
-      "delta": 0.19999999999999996,
-      "without_skill_failures": [
-        "Includes an ITestClaimsProvider (or equivalent) interface that allows setting claims per-test"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 10,
@@ -93,18 +91,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 2,
-        "failed": 4,
+        "passed": 6,
+        "failed": 0,
         "total": 6,
-        "pass_rate": 0.3333333333333333
+        "pass_rate": 1
       },
-      "delta": 0.6666666666666667,
-      "without_skill_failures": [
-        "Uses AngleSharp (HtmlParser().ParseDocumentAsync) to parse the login page HTML",
-        "Reads the antiforgery token from input[name='__RequestVerificationToken'] via GetAttribute(\"value\")",
-        "POSTs FormUrlEncodedContent with Username, Password, __RequestVerificationToken, and button=login to the form's resolved action URL",
-        "Asserts success by comparing the final RequestMessage.RequestUri.Host to the original protected host"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 2,
@@ -116,15 +109,14 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 3,
-        "failed": 2,
+        "passed": 4,
+        "failed": 1,
         "total": 5,
-        "pass_rate": 0.6
+        "pass_rate": 0.8
       },
-      "delta": 0.4,
+      "delta": 0.19999999999999996,
       "without_skill_failures": [
-        "The CreateAccessToken method accepts subject, audience, and claims parameters",
-        "Uses SecurityTokenDescriptor and JsonWebTokenHandler (or JwtSecurityTokenHandler) to create the token"
+        "The token factory method lets the caller set the audience and claims, with the subject settable (as a parameter or via the claims)"
       ]
     },
     {
@@ -173,15 +165,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 4,
-        "failed": 1,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.8
+        "pass_rate": 1
       },
-      "delta": 0.19999999999999996,
-      "without_skill_failures": [
-        "Each test sets distinct claims via the TestClaimsProvider before making the request"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 6,
@@ -247,16 +237,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 2,
-        "failed": 2,
+        "passed": 4,
+        "failed": 0,
         "total": 4,
-        "pass_rate": 0.5
+        "pass_rate": 1
       },
-      "delta": 0.5,
-      "without_skill_failures": [
-        "Uses CookieContainer and HttpClientHandler with AllowAutoRedirect = false for cookie-based session simulation",
-        "Test asserts the local API route returns HttpStatusCode.BadRequest (400) when the x-csrf header is missing"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     }
   ]
 }

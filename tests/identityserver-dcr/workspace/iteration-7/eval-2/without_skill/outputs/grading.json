@@ -5,27 +5,27 @@
     {
       "assertion": "Configures AddJwtBearer with an Authority and Audience for the DCR scheme",
       "pass": false,
-      "rationale": "Sets Authority but turns audience validation off (ValidateAudience = false) instead of setting an Audience; an Audience appears only as an optional suggestion in prose."
+      "rationale": "Authority is set, but the code turns audience validation off and sets no Audience. An audience is only suggested in prose."
     },
     {
       "assertion": "Creates an authorization policy that requires an authenticated user and a specific scope claim",
       "pass": true,
-      "rationale": "Policy \"dcr\" requires an authenticated user and the scope claim IdentityServer.Configuration."
+      "rationale": "The policy requires an authenticated user and the scope claim IdentityServer.Configuration."
     },
     {
       "assertion": "Applies RequireAuthorization with the named policy to MapDynamicClientRegistration()",
       "pass": true,
-      "rationale": "MapDynamicClientRegistration().RequireAuthorization(\"dcr\")."
+      "rationale": "Applies .RequireAuthorization(\"dcr\") to MapDynamicClientRegistration()."
     },
     {
       "assertion": "Uses AddAuthentication() and AddAuthorization() with proper policy configuration",
       "pass": true,
-      "rationale": "Configures AddAuthentication().AddJwtBearer(\"dcr-token\") and AddAuthorization with a named policy and AddAuthenticationSchemes."
+      "rationale": "Uses AddAuthentication().AddJwtBearer(\"dcr-token\") and AddAuthorization with the policy bound to that scheme."
     },
     {
       "assertion": "Does NOT expose MapDynamicClientRegistration() without authorization",
       "pass": true,
-      "rationale": "The endpoint is only mapped with RequireAuthorization(\"dcr\")."
+      "rationale": "The endpoint is mapped only with RequireAuthorization(\"dcr\")."
     }
   ],
   "pass_count": 4,

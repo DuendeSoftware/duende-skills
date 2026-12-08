@@ -5,27 +5,27 @@
     {
       "assertion": "Explains the BFF now removes the Cookie request header on every YARP-proxied route so the BFF session cookie never reaches remote APIs",
       "pass": true,
-      "rationale": "Explains the proxy, including YARP, now strips the Cookie header to stop the session cookie leaking."
+      "rationale": "Explains the BFF now strips the browser Cookie header from forwarded requests to avoid leaking the session cookie."
     },
     {
       "assertion": "Recommends authenticating the remote API with the access token the BFF attaches instead of cookies",
       "pass": true,
-      "rationale": "Recommends token-based auth with WithAccessToken and a JwtBearer API."
+      "rationale": "Recommends JWT bearer auth with WithAccessToken."
     },
     {
       "assertion": "Mentions BffOptions.RemoveCookieHeaderFromYarpRequests = false as an opt-out and warns that it forwards the BFF session cookie to proxied APIs (suggesting per-route removal of the Cookie header via a YARP transform is a bonus)",
       "pass": false,
-      "rationale": "Never mentions BffOptions.RemoveCookieHeaderFromYarpRequests; only gestures at release notes."
+      "rationale": "Never mentions RemoveCookieHeaderFromYarpRequests as an opt-out."
     },
     {
       "assertion": "Explains remote APIs defined on a frontend (WithRemoteApis or configuration) now require the X-CSRF: 1 anti-forgery header, otherwise the BFF returns 401",
       "pass": false,
-      "rationale": "Doesn't mention the new X-CSRF requirement on frontend remote APIs and blames the 401s on cookies instead."
+      "rationale": "Attributes 401s to missing tokens; never mentions the new X-CSRF requirement for frontend remote APIs."
     },
     {
       "assertion": "Mentions there is no per-API opt-out and that BffOptions.DisableAntiForgeryCheck is the only delegate-based way to skip the check",
       "pass": false,
-      "rationale": "No mention of DisableAntiForgeryCheck or the lack of a per-API opt-out."
+      "rationale": "Doesn't mention the lack of per-API opt-out or DisableAntiForgeryCheck."
     }
   ],
   "pass_count": 2,

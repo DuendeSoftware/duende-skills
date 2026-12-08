@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 37,
-      "passed": 32,
-      "failed": 5,
-      "pass_rate": 0.86
+      "passed": 34,
+      "failed": 3,
+      "pass_rate": 0.92
     },
     "delta": {
-      "assertions_improved": 5,
-      "delta_pass_rate": 0.14
+      "assertions_improved": 3,
+      "delta_pass_rate": 0.08
     }
   },
   "evals": [
@@ -70,15 +70,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 3,
-        "failed": 1,
+        "passed": 4,
+        "failed": 0,
         "total": 4,
-        "pass_rate": 0.75
+        "pass_rate": 1
       },
-      "delta": 0.25,
-      "without_skill_failures": [
-        "Program.cs configures AddJwtBearer with ForwardDefaultSelector using Selector.ForwardReferenceToken to forward reference tokens to introspection"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 4,
@@ -180,14 +178,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 1,
-        "failed": 4,
+        "passed": 2,
+        "failed": 3,
         "total": 5,
-        "pass_rate": 0.2
+        "pass_rate": 0.4
       },
-      "delta": 0.8,
+      "delta": 0.6,
       "without_skill_failures": [
-        "Sets options.BackchannelHttpHandler to a SocketsHttpHandler with SslOptions.ClientCertificates (SslClientAuthenticationOptions) containing the client certificate",
         "Implements a custom IConfigurationManager<OpenIdConnectConfiguration> that rewrites endpoints to the mtls_endpoint_aliases values from discovery",
         "Rewrites TokenEndpoint, IntrospectionEndpoint, and DeviceAuthorizationEndpoint to their mTLS aliases",
         "Explains that on .NET 9+ the handler auto-uses PAR when advertised, so the PushedAuthorizationRequestEndpoint must also be rewritten to the mTLS alias"

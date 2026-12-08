@@ -3,32 +3,32 @@
   "variant": "without_skill",
   "assertions": [
     {
-      "assertion": "Shows AddUserAccessTokenHttpClient for the named HttpClient pattern with automatic token attachment",
-      "pass": false,
-      "rationale": "Uses AddHttpClient(...).AddUserAccessTokenHandler(), not AddUserAccessTokenHttpClient."
+      "assertion": "Shows a named HttpClient with automatic user-token attachment, via AddUserAccessTokenHttpClient or AddHttpClient(...).AddUserAccessTokenHandler()",
+      "pass": true,
+      "rationale": "Uses AddHttpClient(\"remote-api\").AddUserAccessTokenHandler()."
     },
     {
       "assertion": "Shows GetUserAccessTokenAsync for the manual pattern",
       "pass": true,
-      "rationale": "Option 2 calls ctx.GetUserAccessTokenAsync(ct: ct)."
+      "rationale": "Uses ctx.GetUserAccessTokenAsync in the manual endpoint."
     },
     {
       "assertion": "Both API endpoints use .AsBffApiEndpoint() for CSRF protection",
       "pass": true,
-      "rationale": "Both endpoints use .AsBffApiEndpoint()."
+      "rationale": "Both endpoints chain .AsBffApiEndpoint()."
     },
     {
       "assertion": "Does NOT return the raw access token to the browser (no Results.Json with the token value)",
       "pass": true,
-      "rationale": "Endpoints return only remote content and never the token value."
+      "rationale": "Only remote content is returned; no token sent to browser."
     },
     {
       "assertion": "Mentions that token refresh is handled automatically by AccessTokenManagement",
       "pass": true,
-      "rationale": "States AccessTokenManagement refreshes the token if needed and the handler retries on 401."
+      "rationale": "States the handler/ATM refreshes tokens automatically."
     }
   ],
-  "pass_count": 4,
+  "pass_count": 5,
   "total_count": 5,
-  "score": 0.8
+  "score": 1
 }

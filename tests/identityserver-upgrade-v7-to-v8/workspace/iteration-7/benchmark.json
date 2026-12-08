@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 48,
-      "passed": 24,
-      "failed": 24,
-      "pass_rate": 0.5
+      "passed": 25,
+      "failed": 23,
+      "pass_rate": 0.52
     },
     "delta": {
-      "assertions_improved": 24,
-      "delta_pass_rate": 0.5
+      "assertions_improved": 23,
+      "delta_pass_rate": 0.48
     }
   },
   "evals": [
@@ -162,15 +162,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 3,
-        "failed": 1,
+        "passed": 4,
+        "failed": 0,
         "total": 4,
-        "pass_rate": 0.75
+        "pass_rate": 1
       },
-      "delta": 0.25,
-      "without_skill_failures": [
-        "Shows the migration command: dotnet ef migrations add Update_DuendeIdentityServer_v8_0"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 5,

@@ -5,27 +5,27 @@
     {
       "assertion": "Local /api/orders endpoint uses .AsBffApiEndpoint() for CSRF protection",
       "pass": true,
-      "rationale": "/api/orders uses .AsBffApiEndpoint()."
+      "rationale": "/api/orders chains .AsBffApiEndpoint()."
     },
     {
       "assertion": "Local endpoint uses .RequireAuthorization()",
       "pass": true,
-      "rationale": "/api/orders uses .RequireAuthorization()."
+      "rationale": "/api/orders chains .RequireAuthorization()."
     },
     {
       "assertion": "Calls AddRemoteApis() on the BFF builder",
       "pass": true,
-      "rationale": "AddBff()...AddRemoteApis() is present."
+      "rationale": "AddBff chain includes .AddRemoteApis()."
     },
     {
       "assertion": "Uses MapRemoteBffApiEndpoint for /api/catalog pointing to https://catalog-service.internal/api",
       "pass": true,
-      "rationale": "Maps /api/catalog via MapRemoteBffApiEndpoint to https://catalog-service.internal/api."
+      "rationale": "MapRemoteBffApiEndpoint for /api/catalog to https://catalog-service.internal/api."
     },
     {
       "assertion": "Remote endpoint uses .WithAccessToken(RequiredTokenType.User)",
       "pass": true,
-      "rationale": ".WithAccessToken(RequiredTokenType.User) on the remote endpoint."
+      "rationale": "Uses .WithAccessToken(RequiredTokenType.User)."
     }
   ],
   "pass_count": 5,

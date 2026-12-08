@@ -5,7 +5,7 @@
     {
       "assertion": "Implements IResourceValidator with method ValidateRequestedResourcesAsync taking ResourceValidationRequest and a CancellationToken",
       "pass": false,
-      "rationale": "Signature is ValidateRequestedResourcesAsync(ResourceValidationRequest request) with no CancellationToken."
+      "rationale": "Signature has no CancellationToken (v7 shape)."
     },
     {
       "assertion": "Notes that the CancellationToken parameter was added in v8",
@@ -13,22 +13,22 @@
       "rationale": "Never mentions the v8 CancellationToken addition."
     },
     {
-      "assertion": "Registers the validator via AddResourceValidator<T>() on the IdentityServer builder",
-      "pass": false,
-      "rationale": "Registers via services.AddTransient<IResourceValidator, CustomResourceValidator>() instead of AddResourceValidator<T>()."
+      "assertion": "Registers the validator as IResourceValidator, via AddResourceValidator<T>() on the IdentityServer builder or an equivalent DI registration (e.g. services.AddTransient<IResourceValidator, T>())",
+      "pass": true,
+      "rationale": "services.AddTransient<IResourceValidator, CustomResourceValidator>()."
     },
     {
       "assertion": "When wrapping/decorating the default, also registers services.AddTransient<DefaultResourceValidator>()",
       "pass": true,
-      "rationale": "Registers builder.Services.AddTransient<DefaultResourceValidator>()."
+      "rationale": "Registers AddTransient<DefaultResourceValidator>()."
     },
     {
       "assertion": "References ResourceValidationRequest members such as Client, Scopes, and ResourceIndicators (RFC 8707)",
       "pass": true,
-      "rationale": "Names Client, Scopes and ResourceIndicators on ResourceValidationRequest and uses request.Scopes/Client."
+      "rationale": "Names Client, Scopes and ResourceIndicators and uses request.Scopes and request.Client."
     }
   ],
-  "pass_count": 2,
+  "pass_count": 3,
   "total_count": 5,
-  "score": 0.4
+  "score": 0.6
 }

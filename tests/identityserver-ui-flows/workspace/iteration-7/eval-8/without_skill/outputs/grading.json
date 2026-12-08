@@ -5,30 +5,30 @@
     {
       "assertion": "Program.cs sets options.UserInteraction.CreateAccountUrl to '/Account/Register' in AddIdentityServer",
       "pass": true,
-      "rationale": "Sets CreateAccountUrl = \"/Account/Register\"."
+      "rationale": "Sets options.UserInteraction.CreateAccountUrl = \"/Account/Register\"."
     },
     {
       "assertion": "Response notes that this makes IdentityServer advertise 'create' in prompt_values_supported (discovery) and that prompt=create is ignored if CreateAccountUrl is unset",
       "pass": false,
-      "rationale": "Mentions prompt_values_supported advertisement but never says prompt=create is ignored when CreateAccountUrl is unset."
+      "rationale": "Mentions the discovery advertisement but never says prompt=create is ignored when CreateAccountUrl is unset."
     },
     {
-      "assertion": "The client triggers the flow with Results.Challenge using OpenIdConnectChallengeProperties with Prompt = 'create'",
-      "pass": false,
-      "rationale": "Uses AuthenticationProperties with Parameters[\"prompt\"], not OpenIdConnectChallengeProperties { Prompt = \"create\" }."
+      "assertion": "The client triggers the flow with a challenge that sends prompt=create (e.g. OpenIdConnectChallengeProperties { Prompt = \"create\" }, AuthenticationProperties.Parameters[\"prompt\"] = \"create\", or setting ProtocolMessage.Prompt in OnRedirectToIdentityProvider)",
+      "pass": true,
+      "rationale": "Client sets AuthenticationProperties.Parameters[\"prompt\"] = \"create\" (also mentions ProtocolMessage.Prompt)."
     },
     {
       "assertion": "The registration handler calls GetAuthorizationContextAsync(returnUrl) and redirects away when it returns null to prevent open redirect",
       "pass": false,
-      "rationale": "OnPost resolves ctx but does not redirect away when it is null; it continues creating the user."
+      "rationale": "Register OnPost calls GetAuthorizationContextAsync but continues when it is null and doesn't redirect away; it only filters the returnUrl."
     },
     {
       "assertion": "The handler signs the user in via HttpContext.SignInAsync(new IdentityServerUser(...)) only after email confirmation, then redirects to returnUrl",
       "pass": true,
-      "rationale": "ConfirmEmail signs in via IdentityServerUser only after ConfirmEmailAsync succeeds, then redirects to returnUrl."
+      "rationale": "ConfirmEmail signs in with IdentityServerUser after ConfirmEmailAsync succeeds, then redirects to returnUrl."
     }
   ],
-  "pass_count": 2,
+  "pass_count": 3,
   "total_count": 5,
-  "score": 0.4
+  "score": 0.6
 }

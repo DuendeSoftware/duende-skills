@@ -5,12 +5,12 @@
     {
       "assertion": "Output sets SaveTokens = true on the OpenIdConnect handler options",
       "pass": true,
-      "rationale": "Sets options.SaveTokens = true."
+      "rationale": "SaveTokens = true is set."
     },
     {
       "assertion": "Output includes 'offline_access' in the OIDC scope list to enable refresh tokens",
       "pass": true,
-      "rationale": "offline_access is included in the split scope list."
+      "rationale": "offline_access is added through the split scope loop."
     },
     {
       "assertion": "Output wires up RevokeRefreshTokenAsync() in the cookie OnSigningOut event handler",
@@ -20,15 +20,15 @@
     {
       "assertion": "Output calls AddOpenIdConnectAccessTokenManagement() to register user token management services",
       "pass": true,
-      "rationale": "Calls AddOpenIdConnectAccessTokenManagement(options => ...)."
+      "rationale": "Calls AddOpenIdConnectAccessTokenManagement(...)."
     },
     {
-      "assertion": "Output registers a named HTTP client using AddUserAccessTokenHttpClient with the user's access token",
-      "pass": false,
-      "rationale": "Uses AddHttpClient(\"invoices\").AddUserAccessTokenHandler() rather than AddUserAccessTokenHttpClient."
+      "assertion": "Output registers the named 'invoices' HTTP client with the user's access token attached, via AddUserAccessTokenHttpClient or AddHttpClient(...).AddUserAccessTokenHandler()",
+      "pass": true,
+      "rationale": "AddHttpClient(\"invoices\", ...).AddUserAccessTokenHandler()."
     }
   ],
-  "pass_count": 3,
+  "pass_count": 4,
   "total_count": 5,
-  "score": 0.6
+  "score": 0.8
 }

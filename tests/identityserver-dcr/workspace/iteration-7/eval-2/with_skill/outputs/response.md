@@ -1,33 +1,33 @@
-# Securing `/connect/dcr` with JWT bearer + scope check
+# Securing `/connect/dcr` with JWT bearer + scope
 
-Add `Microsoft.AspNetCore.Authentication.JwtBearer` and `Duende.IdentityServer.Configuration`.
+Prerequisites: `Duende.IdentityServer.Configuration` and `Microsoft.AspNetCore.Authentication.JwtBearer` packages, `AddIdentityServerConfiguration()` registered.
+
+## 1. Make the token audience valid
+
+Add an API resource so access tokens for the `IdentityServer.Configuration` scope carry that audience:
 
 ```csharp
-builder.Services.AddIdentityServer()
-    .AddInMemoryIdentityResources(/* ... */)
-    .AddInMemoryApiScopes(/* includes "IdentityServer.Configuration" */)
-    .AddInMemoryApiResources(new[]
-    {
-        new ApiResource("IdentityServer.Configuration")
-        {
-            Scopes = { "IdentityServer.Configuration" }
-        }
-    })
-    .AddInMemoryClients(/* includes dcr.manager with scope IdentityServer.Configuration */);
+.AddInMemoryApiResources(new[]
+{
+    new ApiResource("IdentityServer.Configuration") { Scopes = { "IdentityServer.Configuration" } }
+})
+```
 
+The existing `dcr.manager` client (client credentials, scope `IdentityServer.Configuration`) is the authorized caller.
+
+## 2. Authentication + authorization policy
+
+```csharp
 builder.Services.AddIdentityServerConfiguration();
 
-// JWT bearer scheme dedicated to DCR
 builder.Services.AddAuthentication()
     .AddJwtBearer("dcr", options =>
     {
         options.Authority = "https://identity.example.com";
         options.Audience = "IdentityServer.Configuration";
-        options.TokenValidationParameters.ValidTypes = ["at+jwt"]; // reject id_tokens etc.
-        options.MapInboundClaims = false;
+        options.TokenValidationParameters.ValidTypes = ["at+jwt"];
     });
 
-// Policy: authenticated via "dcr" scheme AND has the scope
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("dcr", policy =>
@@ -37,36 +37,38 @@ builder.Services.AddAuthorization(options =>
         policy.RequireClaim("scope", "IdentityServer.Configuration");
     });
 });
+```
 
+## 3. Apply it to the endpoint
+
+```csharp
 var app = builder.Build();
 
 app.UseStaticFiles();
 app.UseRouting();
-app.UseIdentityServer();
+app.UseIdentityServer();   // also runs authentication
 app.UseAuthorization();
 
 app.MapRazorPages();
-
 app.MapDynamicClientRegistration()
     .RequireAuthorization("dcr");
 
 app.Run();
 ```
 
-## How it works
-- The `dcr.manager` client (client credentials) requests a token with scope `IdentityServer.Configuration`.
-- The token's `aud` is `IdentityServer.Configuration` (from the ApiResource), `typ` is `at+jwt`, and it contains `scope: IdentityServer.Configuration`.
-- `RequireAuthorization("dcr")` returns 401 with no/invalid token and 403 if the scope is missing.
-- `AddAuthenticationSchemes("dcr")` ensures the bearer scheme is used rather than IdentityServer's cookie scheme.
+Requests without a valid bearer token get 401; tokens without the `IdentityServer.Configuration` scope get 403.
+
+## 4. Test
 
 ```bash
-TOKEN=$(curl -s -d "grant_type=client_credentials&client_id=dcr.manager&client_secret=dcr-secret&scope=IdentityServer.Configuration" https://identity.example.com/connect/token | jq -r .access_token)
-curl -X POST https://identity.example.com/connect/dcr -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"client_name":"App","redirect_uris":["https://app.example.com/cb"],"grant_types":["authorization_code"]}'
+# get token
+curl -X POST https://identity.example.com/connect/token \
+  -d grant_type=client_credentials -d client_id=dcr.manager -d client_secret=dcr-secret \
+  -d scope=IdentityServer.Configuration
+# register
+curl -X POST https://identity.example.com/connect/dcr -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"redirect_uris":["https://app.example.com/cb"],"grant_types":["authorization_code"]}'
 ```
 
-## Hardening tips
-- Never leave `/connect/dcr` anonymous.
-- Use a strong secret (or private_key_jwt) for `dcr.manager`, not `"dcr-secret"`.
-- Combine with a custom `DynamicClientRegistrationValidator` (restrict grant types, enforce PKCE/HTTPS) and you can use `context.Caller` to apply per-caller rules.
-- Persist DCR clients with `AddClientConfigurationStore()` in production.
+Tips: never expose `/connect/dcr` anonymously; the authenticated principal is available as `context.Caller` in a custom `DynamicClientRegistrationValidator`, so you can make per-caller decisions; store the `dcr-secret` securely, not in code.

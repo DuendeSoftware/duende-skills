@@ -5,22 +5,22 @@
     {
       "assertion": "Explains the Duende Storage schema has not been created (or the connection string/SchemaName points at another database or schema)",
       "pass": true,
-      "rationale": "Lists the causes: the schema was never created or migrated, or the connection string/SchemaName points at a different database or schema."
+      "rationale": "Explains the schema was never created or migrated, or the connection string/SchemaName points elsewhere."
     },
     {
       "assertion": "Recommends running `duende storage migrate` or calling IStorageInstanceSchema.MigrateAsync to create or upgrade the schema",
       "pass": true,
-      "rationale": "Gives both `duende storage migrate` and IStorageInstanceSchema.MigrateAsync() code."
+      "rationale": "Recommends duende storage migrate and IStorageInstanceSchema.MigrateAsync."
     },
     {
       "assertion": "Recommends `duende storage verify` to detect missing tables or structural drift before traffic arrives, and notes the error is raised when an operation needs the table, not as a startup check",
       "pass": true,
-      "rationale": "Recommends `duende storage verify` before traffic arrives and says the error is raised lazily, not at startup."
+      "rationale": "Recommends duende storage verify before traffic and says the error is raised lazily, not at startup."
     },
     {
-      "assertion": "Mentions dotnet new templates installed from Duende.Templates, such as duende-is-empty, and links/refers to the templates page",
+      "assertion": "Mentions dotnet new templates installed from Duende.Templates, such as duende-is-empty",
       "pass": true,
-      "rationale": "Installs Duende.Templates, lists duende-is-empty among others, and links docs.duendesoftware.com/identityserver/overview/templates/."
+      "rationale": "Lists Duende.Templates with duende-is-empty and others."
     }
   ],
   "pass_count": 4,

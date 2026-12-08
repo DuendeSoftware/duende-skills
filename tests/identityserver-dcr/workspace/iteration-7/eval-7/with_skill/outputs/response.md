@@ -1,57 +1,30 @@
-# Hosting DCR in a separate application
+# Separate DCR host
 
-Architecture:
-- **IdentityServer** (`https://identity.example.com`): issues tokens, reads clients from a shared database.
-- **DCR host** (e.g. `https://dcr.example.com`): exposes `/connect/dcr`, validates bearer tokens from IdentityServer, writes clients into the **same** database.
+The DCR (Configuration API) host is a separate ASP.NET Core app that references `Duende.IdentityServer.Configuration`, validates access tokens issued by `https://identity.example.com`, and writes clients into the **same database** IdentityServer reads from.
 
-## 1. IdentityServer changes
+## DCR host project
 
-Switch from in-memory clients to the EF configuration store so dynamically registered clients are visible:
-
-```csharp
-builder.Services.AddIdentityServer()
-    .AddConfigurationStore(o => o.ConfigureDbContext = b => b.UseSqlServer(cs))
-    .AddOperationalStore(o => o.ConfigureDbContext = b => b.UseSqlServer(cs));
+```bash
+dotnet new web -n DcrHost
+dotnet add package Duende.IdentityServer.Configuration
+dotnet add package Duende.IdentityServer.Configuration.EntityFramework
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer
 ```
 
-Keep `dcr.manager` (client credentials, scope `IdentityServer.Configuration`) and add an API resource so tokens have the right audience:
+### DcrHost/Program.cs
 
 ```csharp
-new ApiResource("IdentityServer.Configuration") { Scopes = { "IdentityServer.Configuration" } }
-```
+using Duende.IdentityServer.EntityFramework.DbContexts;
+using Microsoft.EntityFrameworkCore;
 
-Remove any `MapDynamicClientRegistration()` from the IdentityServer host.
-
-## 2. DCR host project
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk.Web">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="Duende.IdentityServer.Configuration" Version="8.0.0" />
-    <PackageReference Include="Duende.IdentityServer.Configuration.EntityFramework" Version="8.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
-  </ItemGroup>
-</Project>
-```
-
-```csharp
-// DcrHost/Program.cs
 var builder = WebApplication.CreateBuilder(args);
 var cs = builder.Configuration.GetConnectionString("IdentityServer");
 
-builder.Services.AddIdentityServerConfiguration(options =>
-{
-    options.IdentityServerBaseUrl = "https://identity.example.com";
-})
-.AddClientConfigurationStore(); // EF store - same DB IdentityServer reads
+builder.Services.AddIdentityServerConfiguration(opt => { /* options */ })
+    .AddClientConfigurationStore();
 
-// ConfigurationDbContext for the client store, pointing at the shared DB
+// Shared configuration DB with IdentityServer
 builder.Services.AddConfigurationDbContext<ConfigurationDbContext>(options =>
 {
     options.ConfigureDbContext = b => b.UseSqlServer(cs);
@@ -63,7 +36,6 @@ builder.Services.AddAuthentication("dcr")
         options.Authority = "https://identity.example.com";
         options.Audience = "IdentityServer.Configuration";
         options.TokenValidationParameters.ValidTypes = ["at+jwt"];
-        options.MapInboundClaims = false;
     });
 
 builder.Services.AddAuthorization(options =>
@@ -76,12 +48,8 @@ builder.Services.AddAuthorization(options =>
     });
 });
 
-// Optional: custom validator (restrict grant types, PKCE, HTTPS redirects)
-// builder.Services.AddIdentityServerConfiguration().AddDynamicClientRegistrationValidator<CustomDcrValidator>();
-
 var app = builder.Build();
 
-app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -90,24 +58,14 @@ app.MapDynamicClientRegistration().RequireAuthorization("dcr");
 app.Run();
 ```
 
-```json
-// DcrHost/appsettings.json
-{
-  "ConnectionStrings": { "IdentityServer": "Server=...;Database=IdentityServer;..." }
-}
-```
+## IdentityServer host changes
 
-`IdentityServerBaseUrl` tells the Configuration API where IdentityServer lives (used e.g. for discovery/metadata); the JWT bearer `Authority` lets the host validate tokens issued by IdentityServer.
+- Switch clients to the EF configuration store (`AddConfigurationStore(...)` with the same connection string) instead of `AddInMemoryClients`, so clients registered by the DCR host are visible. Pitfall: if IdentityServer still uses in-memory clients, registrations will never be found.
+- Add `new ApiResource("IdentityServer.Configuration") { Scopes = { "IdentityServer.Configuration" } }` so tokens carry the audience the DCR host expects.
+- Keep the `dcr.manager` client (client credentials, scope `IdentityServer.Configuration`) as the caller.
+- Do **not** call `AddIdentityServerConfiguration()`/`MapDynamicClientRegistration()` in the IdentityServer host anymore.
 
-## 3. Flow
+Optionally, advertise the DCR endpoint in discovery: `options.Discovery.CustomEntries.Add("registration_endpoint", "https://dcr.example.com/connect/dcr");`
 
-1. `dcr.manager` gets a token from `https://identity.example.com/connect/token` (scope `IdentityServer.Configuration`).
-2. Calls `POST https://dcr.example.com/connect/dcr` with the bearer token.
-3. DCR host validates and writes the client to the shared DB.
-4. The new client authenticates at IdentityServer, which reads it from the same DB.
-
-## Notes
-- Both hosts must share the client data store — this is the most common mistake.
-- If IdentityServer caches clients, keep cache durations short.
-- License: same Standard+ license key in both hosts.
-- Never expose the DCR host's endpoint without the authorization policy.
+## License
+The DCR host uses the same license key as IdentityServer (Standard edition or higher); no additional license needed.

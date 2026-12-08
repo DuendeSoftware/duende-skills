@@ -1,14 +1,10 @@
-# Validating software statements in DCR
+# Software statement validation in DCR
 
-Override `ValidateSoftwareStatementAsync` in a `DynamicClientRegistrationValidator`. Reject missing statements, validate signature/issuer/lifetime against trusted keys from `https://trusted-issuer.example.com`, then apply `software_name`.
-
-```bash
-dotnet add package Duende.IdentityServer.Configuration
-dotnet add package Microsoft.IdentityModel.JsonWebTokens
-dotnet add package Microsoft.IdentityModel.Protocols.OpenIdConnect
-```
+Override `ValidateSoftwareStatementAsync` on a `DynamicClientRegistrationValidator` subclass. It runs first in the validation pipeline.
 
 ```csharp
+using Duende.IdentityServer.Configuration.Configuration;
+using Duende.IdentityServer.Configuration.Models.DynamicClientRegistration;
 using Duende.IdentityServer.Configuration.Validation.DynamicClientRegistration;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols;
@@ -18,33 +14,27 @@ using Microsoft.IdentityModel.Tokens;
 public class SoftwareStatementDcrValidator : DynamicClientRegistrationValidator
 {
     private const string TrustedIssuer = "https://trusted-issuer.example.com";
-
-    private static readonly ConfigurationManager<OpenIdConnectConfiguration> _configManager =
-        new($"{TrustedIssuer}/.well-known/openid-configuration",
-            new OpenIdConnectConfigurationRetriever(),
-            new HttpDocumentRetriever { RequireHttps = true });
-
-    private readonly ILogger<SoftwareStatementDcrValidator> _logger;
+    private readonly IConfigurationManager<OpenIdConnectConfiguration> _issuerConfig;
 
     public SoftwareStatementDcrValidator(
         IdentityServerConfigurationOptions options,
-        ILogger<DynamicClientRegistrationValidator> baseLogger,
-        ILogger<SoftwareStatementDcrValidator> logger) : base(options, baseLogger)
+        ILogger<DynamicClientRegistrationValidator> logger) : base(options, logger)
     {
-        _logger = logger;
+        _issuerConfig = new ConfigurationManager<OpenIdConnectConfiguration>(
+            $"{TrustedIssuer}/.well-known/openid-configuration",
+            new OpenIdConnectConfigurationRetriever());
     }
 
-    protected override async Task ValidateSoftwareStatementAsync(
+    protected override async Task<IStepResult> ValidateSoftwareStatementAsync(
         DynamicClientRegistrationContext context)
     {
         var softwareStatement = context.Request.SoftwareStatement;
-        if (string.IsNullOrWhiteSpace(softwareStatement))
+        if (string.IsNullOrEmpty(softwareStatement))
         {
-            context.SetError("Software statement required");
-            return;
+            return await StepResult.Failure("Software statement required", "invalid_software_statement");
         }
 
-        var config = await _configManager.GetConfigurationAsync(CancellationToken.None);
+        var config = await _issuerConfig.GetConfigurationAsync(CancellationToken.None);
 
         var handler = new JsonWebTokenHandler();
         var result = await handler.ValidateTokenAsync(softwareStatement, new TokenValidationParameters
@@ -53,48 +43,36 @@ public class SoftwareStatementDcrValidator : DynamicClientRegistrationValidator
             ValidateIssuer = true,
             IssuerSigningKeys = config.SigningKeys,
             ValidateIssuerSigningKey = true,
-            RequireSignedTokens = true,
-            ValidateLifetime = true,
-            RequireExpirationTime = true,
-            ValidateAudience = false, // or set ValidAudience to your issuer if statements carry aud
-            ClockSkew = TimeSpan.FromMinutes(1),
-            ValidAlgorithms = [SecurityAlgorithms.RsaSha256, SecurityAlgorithms.EcdsaSha256, SecurityAlgorithms.RsaSsaPssSha256]
+            ValidateAudience = false,
+            ValidateLifetime = true
         });
 
         if (!result.IsValid)
         {
-            _logger.LogWarning(result.Exception, "Invalid software statement");
-            context.SetError("Invalid software statement");
-            return;
+            return await StepResult.Failure("Invalid software statement", "invalid_software_statement");
         }
 
+        // Apply claims from the statement to the client being built
         var softwareName = result.ClaimsIdentity.FindFirst("software_name")?.Value;
-        if (string.IsNullOrWhiteSpace(softwareName))
+        if (!string.IsNullOrEmpty(softwareName))
         {
-            context.SetError("Software statement must contain software_name");
-            return;
+            context.Client.ClientName = softwareName;
         }
 
-        // Statement values take precedence over self-asserted request metadata
-        context.Client.ClientName = softwareName;
-
-        await base.ValidateSoftwareStatementAsync(context);
+        return await base.ValidateSoftwareStatementAsync(context);
     }
 }
 ```
 
-If the trusted issuer publishes only a JWKS (no discovery doc), fetch `JsonWebKeySet` from its `jwks_uri` and use `jwks.GetSigningKeys()`, caching it; or pin known public keys from configuration.
+Note: `SetClientNameAsync` runs later and may set the name from the request's `client_name`; if the statement must win, also override `SetClientNameAsync` to keep the value (e.g. stash it in `context.Items` and reapply).
 
-## Registration
+Registration:
 
 ```csharp
-builder.Services.AddIdentityServerConfiguration()
-    .AddDynamicClientRegistrationValidator<SoftwareStatementDcrValidator>();
-
+builder.Services.AddIdentityServerConfiguration();
+builder.Services.AddTransient<IDynamicClientRegistrationValidator, SoftwareStatementDcrValidator>();
+...
 app.MapDynamicClientRegistration().RequireAuthorization("dcr");
 ```
 
-## Notes
-- Only trust statements signed by keys from the trusted issuer; never accept unsigned (`alg: none`) tokens.
-- The software statement complements, not replaces, endpoint authorization on `/connect/dcr`.
-- You can apply other claims too (redirect_uris, grant_types, logo_uri) and override request values with them.
+Security: only trust keys of `https://trusted-issuer.example.com` (never keys embedded in the JWT itself), validate lifetime, and keep the endpoint behind an authorization policy.

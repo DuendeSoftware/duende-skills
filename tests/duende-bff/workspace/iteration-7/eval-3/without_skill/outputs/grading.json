@@ -5,12 +5,12 @@
     {
       "assertion": "Uses AddEntityFrameworkServerSideSessions (not AddServerSideSessions alone)",
       "pass": true,
-      "rationale": "Uses .AddEntityFrameworkServerSideSessions(...)."
+      "rationale": "Uses AddEntityFrameworkServerSideSessions."
     },
     {
       "assertion": "Configures UseSqlServer with the connection string from configuration",
       "pass": true,
-      "rationale": "UseSqlServer(cs) with cs from GetConnectionString(\"BffSessions\")."
+      "rationale": "UseSqlServer with GetConnectionString(\"BffSessions\")."
     },
     {
       "assertion": "Sets SessionCleanupInterval to 10 minutes (TimeSpan.FromMinutes(10))",
@@ -20,12 +20,12 @@
     {
       "assertion": "Calls AddSessionCleanupBackgroundProcess()",
       "pass": false,
-      "rationale": "Uses the removed EnableSessionCleanup option and never calls AddSessionCleanupBackgroundProcess()."
+      "rationale": "Uses the removed v3 EnableSessionCleanup = true instead of AddSessionCleanupBackgroundProcess()."
     },
     {
       "assertion": "Warns against or does NOT use in-memory sessions for production",
       "pass": true,
-      "rationale": "Uses the EF/SQL store, not in-memory sessions."
+      "rationale": "Uses the EF store only; no in-memory sessions."
     }
   ],
   "pass_count": 4,

@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 41,
-      "passed": 16,
-      "failed": 25,
-      "pass_rate": 0.39
+      "passed": 17,
+      "failed": 24,
+      "pass_rate": 0.41
     },
     "delta": {
-      "assertions_improved": 25,
-      "delta_pass_rate": 0.61
+      "assertions_improved": 24,
+      "delta_pass_rate": 0.59
     }
   },
   "evals": [
@@ -164,14 +164,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 1,
-        "failed": 3,
+        "passed": 2,
+        "failed": 2,
         "total": 4,
-        "pass_rate": 0.25
+        "pass_rate": 0.5
       },
-      "delta": 0.75,
+      "delta": 0.5,
       "without_skill_failures": [
-        "Injects ISpaceContextAccessor into a scoped UI service and reads the resolved SpaceId",
         "States Spaces do not add per-space UI/branding; you load your own space-aware settings",
         "Notes space resolution is independent of acr_values and runs before routing"
       ]

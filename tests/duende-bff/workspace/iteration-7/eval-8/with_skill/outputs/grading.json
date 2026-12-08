@@ -3,29 +3,29 @@
   "variant": "with_skill",
   "assertions": [
     {
-      "assertion": "Shows AddUserAccessTokenHttpClient for the named HttpClient pattern with automatic token attachment",
+      "assertion": "Shows a named HttpClient with automatic user-token attachment, via AddUserAccessTokenHttpClient or AddHttpClient(...).AddUserAccessTokenHandler()",
       "pass": true,
-      "rationale": "Registers builder.Services.AddUserAccessTokenHttpClient(\"remoteApi\", ...)."
+      "rationale": "Shows AddUserAccessTokenHttpClient(\"apiClient\", ...) used via factory.CreateClient."
     },
     {
       "assertion": "Shows GetUserAccessTokenAsync for the manual pattern",
       "pass": true,
-      "rationale": "Pattern B calls ctx.GetUserAccessTokenAsync(...)."
+      "rationale": "Second endpoint calls ctx.GetUserAccessTokenAsync() and sets the bearer token manually."
     },
     {
       "assertion": "Both API endpoints use .AsBffApiEndpoint() for CSRF protection",
       "pass": true,
-      "rationale": "Both /api/data and /api/data-manual end with .AsBffApiEndpoint()."
+      "rationale": "Both /api/orders and /api/invoices chain .AsBffApiEndpoint()."
     },
     {
       "assertion": "Does NOT return the raw access token to the browser (no Results.Json with the token value)",
       "pass": true,
-      "rationale": "Neither endpoint returns the token, and it warns against Results.Json(new { token })."
+      "rationale": "Endpoints only return remote API content; token is never returned and response says so."
     },
     {
       "assertion": "Mentions that token refresh is handled automatically by AccessTokenManagement",
       "pass": true,
-      "rationale": "Says Duende.AccessTokenManagement refreshes expired tokens with the refresh token automatically."
+      "rationale": "States Duende.AccessTokenManagement refreshes the token automatically via the refresh token."
     }
   ],
   "pass_count": 5,

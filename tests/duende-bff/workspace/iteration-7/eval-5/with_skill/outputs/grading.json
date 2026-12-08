@@ -5,22 +5,22 @@
     {
       "assertion": "Configures UseForwardedHeaders with ForwardedHeaders.XForwardedFor and ForwardedHeaders.XForwardedProto",
       "pass": true,
-      "rationale": "ForwardedHeadersOptions sets XForwardedFor | XForwardedProto (plus Host)."
+      "rationale": "Configures ForwardedHeadersOptions with XForwardedFor | XForwardedProto (plus Host)."
     },
     {
       "assertion": "Places UseForwardedHeaders before UseAuthentication in the middleware pipeline",
       "pass": true,
-      "rationale": "app.UseForwardedHeaders() is first, before UseAuthentication."
+      "rationale": "app.UseForwardedHeaders() is placed first, before UseAuthentication."
     },
     {
       "assertion": "Configures UsePathBase('/app') for the sub-path mount",
       "pass": true,
-      "rationale": "app.UsePathBase(\"/app\") is configured."
+      "rationale": "app.UsePathBase(\"/app\") is included."
     },
     {
       "assertion": "Mentions SameSite cookie configuration (Lax for cross-site IDP) as a potential contributing factor",
       "pass": true,
-      "rationale": "Sets SameSite Lax for the cross-site IDP and explains Strict drops the cookie on redirect back."
+      "rationale": "Calls out SameSite=Lax for a cross-site IdP since Strict drops the cookie after redirect."
     }
   ],
   "pass_count": 4,

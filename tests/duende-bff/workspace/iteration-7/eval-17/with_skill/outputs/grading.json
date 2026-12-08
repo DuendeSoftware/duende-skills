@@ -5,17 +5,17 @@
     {
       "assertion": "Explains the BFF removes the Cookie header after YARP copies headers and after the route's configured transforms run, so a route transform that sets Cookie has no effect while removal is on",
       "pass": true,
-      "rationale": "Explains removal runs after YARP copies headers and after the route's own transforms, so the transform gets wiped."
+      "rationale": "States removal runs after YARP copies headers and after the route's own transforms, wiping the Cookie transform."
     },
     {
       "assertion": "Notes transforms/transform providers registered after AddBffExtensions (e.g. AddTransforms on the returned IReverseProxyBuilder) run later and can set a specific Cookie",
       "pass": true,
-      "rationale": "Shows AddTransforms on the builder returned by AddBffExtensions, which runs later and can set a specific Cookie."
+      "rationale": "Shows AddTransforms registered after AddBffExtensions running later and setting a specific cookie."
     },
     {
       "assertion": "Warns not to copy the browser's cookies back onto the request",
       "pass": true,
-      "rationale": "Explicitly says not to copy the browser's cookies back."
+      "rationale": "Explicitly says never copy the browser's cookies."
     }
   ],
   "pass_count": 3,

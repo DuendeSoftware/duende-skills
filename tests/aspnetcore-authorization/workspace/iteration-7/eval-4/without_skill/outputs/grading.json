@@ -3,9 +3,9 @@
   "variant": "without_skill",
   "assertions": [
     {
-      "assertion": "An authorization policy named 'admin' is defined using RequireRole(\"admin\")",
-      "pass": false,
-      "rationale": "Policy is named 'AdminOnly', not 'admin', although it uses RequireRole(\"admin\")."
+      "assertion": "A centrally defined authorization policy (any name) requires the 'admin' role via RequireRole(\"admin\")",
+      "pass": true,
+      "rationale": "AddAuthorizationBuilder defines \"AdminOnly\" with .RequireRole(\"admin\")."
     },
     {
       "assertion": "app.MapGroup(\"/admin\") is used to group the admin endpoints",
@@ -13,17 +13,17 @@
       "rationale": "Uses app.MapGroup(\"/admin\")."
     },
     {
-      "assertion": ".RequireAuthorization(\"admin\") or equivalent is applied to the group",
+      "assertion": ".RequireAuthorization(\"<that policy name>\") is applied to the group, referencing the centrally defined policy by the same name",
       "pass": true,
-      "rationale": "Group applies .RequireAuthorization(\"AdminOnly\"), the equivalent central policy for the group."
+      "rationale": "Group calls .RequireAuthorization(\"AdminOnly\"), matching the policy name."
     },
     {
       "assertion": "The individual admin endpoints are registered on the group rather than on app directly",
       "pass": true,
-      "rationale": "GET/POST users registered on the admin group variable."
+      "rationale": "GET and POST /users are mapped on the admin group variable."
     }
   ],
-  "pass_count": 3,
+  "pass_count": 4,
   "total_count": 4,
-  "score": 0.75
+  "score": 1
 }

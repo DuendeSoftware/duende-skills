@@ -5,27 +5,27 @@
     {
       "assertion": "Implements a TestAuthHandler that extends AuthenticationHandler<AuthenticationSchemeOptions>",
       "pass": true,
-      "rationale": "Defines `sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>` with HandleAuthenticateAsync."
+      "rationale": "TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions> is implemented."
     },
     {
-      "assertion": "Includes an ITestClaimsProvider (or equivalent) interface that allows setting claims per-test",
+      "assertion": "Provides a per-test way to set the ClaimsPrincipal's claims (e.g. an injectable ITestClaimsProvider, or claims passed through test request headers read by the handler)",
       "pass": true,
-      "rationale": "Defines `ITestClaimsProvider` plus a TestClaimsProvider with SetClaims/ClearClaims, injected into the handler."
+      "rationale": "Injectable ITestClaimsProvider with SetClaims/ClearClaims controls claims per test."
     },
     {
       "assertion": "The WebApplicationFactory registers the test auth scheme via AddAuthentication and AddScheme",
       "pass": true,
-      "rationale": "ApiFactory's ConfigureTestServices calls `services.AddAuthentication(...).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(\"Test\", ...)`."
+      "rationale": "ApiFactory ConfigureTestServices calls AddAuthentication(...).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>."
     },
     {
       "assertion": "Shows a test that calls ClearClaims (or equivalent) and asserts 401 Unauthorized",
       "pass": true,
-      "rationale": "`Unauthenticated_Returns401` calls `_factory.ClaimsProvider.ClearClaims()` and asserts HttpStatusCode.Unauthorized."
+      "rationale": "Unauthenticated_Returns401 calls ClaimsProvider.ClearClaims() and asserts HttpStatusCode.Unauthorized."
     },
     {
       "assertion": "Does NOT disable authorization entirely — authorization policies remain active",
       "pass": true,
-      "rationale": "Only the auth scheme is swapped; policies stay active, shown by 403 tests, and it says to never disable authorization."
+      "rationale": "Authorization stays active; 403 tests prove policies are enforced and it explicitly warns against disabling it."
     }
   ],
   "pass_count": 5,

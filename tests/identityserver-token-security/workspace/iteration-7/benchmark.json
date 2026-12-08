@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 65,
-      "passed": 38,
-      "failed": 27,
-      "pass_rate": 0.58
+      "passed": 39,
+      "failed": 26,
+      "pass_rate": 0.6
     },
     "delta": {
-      "assertions_improved": 27,
-      "delta_pass_rate": 0.42
+      "assertions_improved": 26,
+      "delta_pass_rate": 0.4
     }
   },
   "evals": [
@@ -282,14 +282,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 2,
-        "failed": 2,
+        "passed": 3,
+        "failed": 1,
         "total": 4,
-        "pass_rate": 0.5
+        "pass_rate": 0.75
       },
-      "delta": 0.5,
+      "delta": 0.25,
       "without_skill_failures": [
-        "Shows JWK generation using RsaSecurityKey with RSA.Create(2048) and JsonWebKeyConverter.ConvertFromSecurityKey, with Alg set to PS256",
         "Warns that the DPoPJsonWebKey is a critical secret — losing it makes bound tokens unusable, leaking it nullifies DPoP security"
       ]
     },

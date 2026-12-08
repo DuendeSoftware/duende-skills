@@ -3,29 +3,29 @@
   "variant": "with_skill",
   "assertions": [
     {
-      "assertion": "Program.cs contains 'AddReverseProxy()' with '.AddBffExtensions()'",
+      "assertion": "Program.cs registers YARP with BFF extensions, either 'AddReverseProxy().AddBffExtensions()' or the BFF 4.x 'AddBff().AddYarpConfig(...)'",
       "pass": true,
-      "rationale": "builder.Services.AddReverseProxy().AddBffExtensions()."
+      "rationale": "Uses AddReverseProxy().AddBffExtensions()."
     },
     {
-      "assertion": "Program.cs contains 'LoadFromMemory' with RouteConfig and ClusterConfig",
+      "assertion": "Routes and clusters are defined in code (RouteConfig and ClusterConfig passed to 'LoadFromMemory' or to 'AddYarpConfig'), not appsettings.json",
       "pass": true,
-      "rationale": "LoadFromMemory with RouteConfig and ClusterConfig arrays."
+      "rationale": "RouteConfig and ClusterConfig are passed to LoadFromMemory in code."
     },
     {
-      "assertion": "Program.cs contains '.WithAccessToken(TokenType.User)' on the RouteConfig (YARP uses TokenType, not RequiredTokenType)",
+      "assertion": "The RouteConfig calls '.WithAccessToken(RequiredTokenType.User)' (or the older TokenType.User) to attach the user's access token",
       "pass": true,
-      "rationale": "RouteConfig has .WithAccessToken(TokenType.User), with a note about TokenType."
+      "rationale": "RouteConfig chains .WithAccessToken(RequiredTokenType.User)."
     },
     {
       "assertion": "Program.cs contains '.WithAntiforgeryCheck()' on the RouteConfig",
       "pass": true,
-      "rationale": "RouteConfig has .WithAntiforgeryCheck()."
+      "rationale": "RouteConfig chains .WithAntiforgeryCheck()."
     },
     {
       "assertion": "Program.cs contains 'MapReverseProxy' with a pipeline that calls 'UseAntiforgeryCheck()'",
       "pass": true,
-      "rationale": "MapReverseProxy(proxyApp => proxyApp.UseAntiforgeryCheck())."
+      "rationale": "MapReverseProxy(proxyApp => proxyApp.UseAntiforgeryCheck()) is present."
     }
   ],
   "pass_count": 5,

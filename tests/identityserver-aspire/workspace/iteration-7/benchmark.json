@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 32,
-      "passed": 31,
-      "failed": 1,
-      "pass_rate": 0.97
+      "passed": 32,
+      "failed": 0,
+      "pass_rate": 1
     },
     "delta": {
-      "assertions_improved": 1,
-      "delta_pass_rate": 0.03
+      "assertions_improved": 0,
+      "delta_pass_rate": 0
     }
   },
   "evals": [
@@ -106,15 +106,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 3,
-        "failed": 1,
+        "passed": 4,
+        "failed": 0,
         "total": 4,
-        "pass_rate": 0.75
+        "pass_rate": 1
       },
-      "delta": 0.25,
-      "without_skill_failures": [
-        "The response recommends using .WithReference(identityServer) on the API project to make the endpoint URL available"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 6,

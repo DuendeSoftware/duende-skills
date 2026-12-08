@@ -1,0 +1,29 @@
+{
+  "assertions": [
+    {
+      "assertion": "Creates a class that extends DynamicClientRegistrationValidator",
+      "pass": true,
+      "rationale": "StrictDcrValidator derives from DynamicClientRegistrationValidator."
+    },
+    {
+      "assertion": "Overrides the grant-type validation step (SetGrantTypesAsync) to reject grant types other than authorization_code, returning a failed step result",
+      "pass": false,
+      "rationale": "Overrides a non-existent ValidateGrantTypesAsync, not SetGrantTypesAsync."
+    },
+    {
+      "assertion": "Overrides the redirect-URI validation step (SetRedirectUrisAsync) to reject non-HTTPS redirect URIs, returning a failed step result",
+      "pass": false,
+      "rationale": "Overrides a non-existent ValidateRedirectUrisAsync, not SetRedirectUrisAsync."
+    },
+    {
+      "assertion": "Ensures the registered client has RequirePkce = true (set in an overridden validation step, e.g. SetPublicClientProperties or after calling the base step)",
+      "pass": true,
+      "rationale": "Sets RequirePkce = true after the base call in an overridden step (SetClientDefaultsAsync)."
+    },
+    {
+      "assertion": "Registers the custom validator as IDynamicClientRegistrationValidator, via AddDynamicClientRegistrationValidator<T>() or services.AddTransient<IDynamicClientRegistrationValidator, T>()",
+      "pass": true,
+      "rationale": "Registers with AddTransient<IDynamicClientRegistrationValidator, StrictDcrValidator>()."
+    }
+  ]
+}

@@ -1,10 +1,6 @@
-# BFF behind nginx at `/app`: why the OIDC callback fails
+# BFF behind nginx at `/app`: fixing the OIDC callback
 
-Behind a TLS-terminating proxy, the app sees `http://internal-host/...` with no `/app` prefix. That causes two problems:
-1. The `redirect_uri` it builds (`http://host/signin-oidc`) doesn't match the one registered at the IDP, or the callback path doesn't match.
-2. Correlation and nonce cookies are issued with the wrong path or without `Secure`. With `SameSite=None`/`Lax` and an HTTP scheme, the browser drops them, so the callback fails with a "correlation failed" error and the user ends up signed out.
-
-## Fix: forwarded headers and a path base
+Behind a TLS-terminating proxy at a sub-path, the BFF thinks it runs on `http://host/` — so the generated `redirect_uri` (`/signin-oidc`) has the wrong scheme/path, the callback doesn't hit the app (or the correlation/nonce cookies with path `/app` aren't matched), and the Secure cookie isn't issued. You need forwarded headers + path base.
 
 ```csharp
 using Microsoft.AspNetCore.HttpOverrides;
@@ -16,9 +12,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
                              | ForwardedHeaders.XForwardedProto
                              | ForwardedHeaders.XForwardedHost;
-    // Trust only your proxy
-    options.KnownProxies.Add(System.Net.IPAddress.Parse("10.0.0.5"));
-    // or options.KnownNetworks.Add(...)
+    // trust your nginx (or clear the defaults if you know the network)
+    options.KnownProxies.Add(System.Net.IPAddress.Parse("10.0.0.10"));
 });
 
 builder.Services.AddBff()
@@ -30,46 +25,43 @@ builder.Services.AddBff()
         options.ResponseType = "code";
         options.ResponseMode = "query";
         options.SaveTokens = true;
-        options.MapInboundClaims = false;
         options.Scope.Clear();
         options.Scope.Add("openid");
         options.Scope.Add("profile");
         options.Scope.Add("offline_access");
     })
-    .ConfigureCookies(o => o.Cookie.SameSite = SameSiteMode.Lax); // IDP on another site
+    .ConfigureCookies(o => o.Cookie.SameSite = SameSiteMode.Lax); // IdP on another site
 
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-app.UseForwardedHeaders();   // FIRST: restores https scheme and host
-app.UsePathBase("/app");     // restores the /app prefix for generated URLs and cookie paths
+app.UseForwardedHeaders();   // FIRST, before anything auth-related
+app.UsePathBase("/app");     // BFF mounted at /app
 
 app.UseRouting();
 app.UseAuthentication();
 app.UseBff();
 app.UseAuthorization();
 
-app.MapGet("/", () => "Hello World");
 app.Run();
 ```
 
-## nginx
-
+nginx:
 ```nginx
 location /app/ {
-    proxy_pass         http://bff_upstream/app/;   # keep the /app prefix (UsePathBase strips it)
-    proxy_set_header   Host              $host;
-    proxy_set_header   X-Forwarded-Proto $scheme;
-    proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
-    proxy_set_header   X-Forwarded-Host  $host;
-    proxy_buffer_size  128k;      # OIDC headers/cookies can be large
-    proxy_buffers      4 256k;
+    proxy_pass http://bff:5000;          # keep /app prefix (UsePathBase strips it)
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_buffer_size 128k;              # large OIDC headers/cookies
+    proxy_buffers 4 256k;
 }
 ```
 
-## Also check
-- At the IDP, register the redirect URIs `https://yourhost/app/signin-oidc` and `https://yourhost/app/signout-callback-oidc`.
-- The SPA must use `/app/bff/login`, `/app/bff/user` and so on.
-- Use `SameSite=Lax`, not `Strict`, when the IDP is on a different site. Otherwise the session cookie isn't sent on the redirect back.
-- Multiple instances: use a shared Data Protection key ring, or cookies fail to decrypt on other nodes.
+Also:
+- Register the redirect URIs including the path: `https://your-host/app/signin-oidc` and `https://your-host/app/signout-callback-oidc` at the IdP.
+- SPA should use `/app/bff/login`, `/app/bff/user`, etc.
+- Use `SameSite=Lax` if the IdP is on a different site — with `Strict` the cookie isn't sent after the cross-site redirect and the user appears logged out.
+- Multiple instances behind nginx: shared Data Protection keys and server-side session store.

@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 37,
-      "passed": 28,
-      "failed": 9,
-      "pass_rate": 0.76
+      "passed": 30,
+      "failed": 7,
+      "pass_rate": 0.81
     },
     "delta": {
-      "assertions_improved": 9,
-      "delta_pass_rate": 0.24
+      "assertions_improved": 7,
+      "delta_pass_rate": 0.19
     }
   },
   "evals": [
@@ -72,16 +72,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 3,
-        "failed": 2,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.6
+        "pass_rate": 1
       },
-      "delta": 0.4,
-      "without_skill_failures": [
-        "Uses ForwardReferenceToken (via Selector.ForwardReferenceToken) to route reference tokens to the introspection handler",
-        "Mentions or adds the Duende.AspNetCore.Authentication.JwtBearer package"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 4,

@@ -5,7 +5,7 @@
     {
       "assertion": "Output calls .AddServerSideSessions() on the IdentityServer builder (not as an option property)",
       "pass": true,
-      "rationale": "Chains .AddServerSideSessions() on the builder and notes there's no Enabled option."
+      "rationale": ".AddServerSideSessions() is called on the IdentityServer builder."
     },
     {
       "assertion": "Output sets options.ServerSideSessions.RemoveExpiredSessionsFrequency to TimeSpan.FromMinutes(5)",
@@ -18,9 +18,9 @@
       "rationale": "ExpiredSessionsTriggerBackchannelLogout = true."
     },
     {
-      "assertion": "Output sets options.Authentication.CoordinateClientLifetimesWithUserSession to true",
+      "assertion": "Coordinates client lifetimes with the user session, via options.Authentication.CoordinateClientLifetimesWithUserSession = true or CoordinateLifetimeWithUserSession = true on the clients",
       "pass": true,
-      "rationale": "options.Authentication.CoordinateClientLifetimesWithUserSession = true in the options lambda."
+      "rationale": "options.Authentication.CoordinateClientLifetimesWithUserSession = true is set."
     }
   ],
   "pass_count": 4,

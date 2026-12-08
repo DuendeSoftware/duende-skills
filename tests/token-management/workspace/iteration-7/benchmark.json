@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 74,
-      "passed": 46,
-      "failed": 28,
-      "pass_rate": 0.62
+      "passed": 50,
+      "failed": 24,
+      "pass_rate": 0.68
     },
     "delta": {
-      "assertions_improved": 28,
-      "delta_pass_rate": 0.38
+      "assertions_improved": 24,
+      "delta_pass_rate": 0.32
     }
   },
   "evals": [
@@ -52,15 +52,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 5,
-        "failed": 1,
+        "passed": 6,
+        "failed": 0,
         "total": 6,
-        "pass_rate": 0.8333333333333334
+        "pass_rate": 1
       },
-      "delta": 0.16666666666666663,
-      "without_skill_failures": [
-        "Warns about CVE-2025-27370 or CVE-2025-27371 related to incorrect audience values"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 11,
@@ -228,32 +226,11 @@
       },
       "delta": 0.33333333333333337,
       "without_skill_failures": [
-        "References RFC 10070 and CVE-2025-27370/27371"
+        "Says SAML bearer assertions should not be used for client authentication in new applications"
       ]
     },
     {
       "eval_id": 2,
-      "prompt_summary": null,
-      "with_skill": {
-        "passed": 5,
-        "failed": 0,
-        "total": 5,
-        "pass_rate": 1
-      },
-      "without_skill": {
-        "passed": 3,
-        "failed": 2,
-        "total": 5,
-        "pass_rate": 0.6
-      },
-      "delta": 0.4,
-      "without_skill_failures": [
-        "Output wires up RevokeRefreshTokenAsync() in the cookie OnSigningOut event handler",
-        "Output registers a named HTTP client using AddUserAccessTokenHttpClient with the user's access token"
-      ]
-    },
-    {
-      "eval_id": 3,
       "prompt_summary": null,
       "with_skill": {
         "passed": 5,
@@ -269,8 +246,26 @@
       },
       "delta": 0.19999999999999996,
       "without_skill_failures": [
-        "Output checks tokenResult.Succeeded before calling .GetToken() instead of directly accessing .Value"
+        "Output wires up RevokeRefreshTokenAsync() in the cookie OnSigningOut event handler"
       ]
+    },
+    {
+      "eval_id": 3,
+      "prompt_summary": null,
+      "with_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "without_skill": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "pass_rate": 1
+      },
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 4,
@@ -300,15 +295,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 3,
-        "failed": 1,
+        "passed": 4,
+        "failed": 0,
         "total": 4,
-        "pass_rate": 0.75
+        "pass_rate": 1
       },
-      "delta": 0.25,
-      "without_skill_failures": [
-        "Output registers a client credentials HTTP client for the master data API using AddClientAccessTokenHttpClient or AddHttpClient with AddClientAccessTokenHandler"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 6,

@@ -1,77 +1,43 @@
-# Custom access token retriever in BFF v4
+# Custom token retriever in BFF v4
 
-## What changed
-In v3 you subclassed `DefaultAccessTokenRetriever` and overrode `GetAccessToken`. In v4 **`DefaultAccessTokenRetriever` is internal**, so you can't inherit from it anymore. Implement **`IAccessTokenRetriever`** directly instead. The context and result types changed too:
-- Input: `GetAccessTokenContext`, which exposes the `HttpContext`, the endpoint metadata, the `UserToken`, the `ApiAddress` / local path, and related values.
-- Output: an `AccessTokenResult` subtype, such as `BearerTokenResult`, `DPoPTokenResult`, `NoAccessTokenResult` or `AccessTokenRetrievalError`.
-- Registration: per endpoint with `.WithAccessTokenRetriever<T>()`.
-
-## Implementation
+**What changed:** in v4 `DefaultAccessTokenRetriever` is `internal`, so you can no longer inherit from it. Implement `IAccessTokenRetriever` directly. The context (`GetAccessTokenContext`) gives you the `HttpContext`, the endpoint metadata, and the user token already resolved by BFF; you return an `AccessTokenResult` (e.g. `BearerTokenResult`, or a no-token/error result).
 
 ```csharp
-using Duende.AccessTokenManagement.OpenIdConnect;
 using Duende.Bff.AccessTokenManagement;
 
-public class HeaderBasedTokenRetriever(
-    IUserTokenManager userTokenManager) : IAccessTokenRetriever
+public class HeaderBasedTokenRetriever : IAccessTokenRetriever
 {
     public async Task<AccessTokenResult> GetAccessToken(GetAccessTokenContext context)
     {
         var http = context.HttpContext;
         var audience = http.Request.Headers["X-Token-Audience"].ToString();
 
-        if (string.IsNullOrEmpty(audience))
+        if (audience == "partner")
         {
-            // default: the user's token BFF already resolved
-            return new BearerTokenResult(context.UserToken, "Bearer");
+            // e.g. a client-credentials or exchanged token for the partner API
+            var partnerToken = await http.RequestServices
+                .GetRequiredService<IPartnerTokenService>()
+                .GetTokenAsync(http.RequestAborted);
+            return new BearerTokenResult(partnerToken, "Bearer");
         }
 
-        // Pick a different token, e.g. a resource-specific user token
-        var token = await userTokenManager.GetAccessTokenAsync(
-            http.User,
-            new UserTokenRequestParameters { Resource = $"urn:{audience}" },
-            http.RequestAborted);
-
-        if (!token.Succeeded)
-        {
-            return new AccessTokenRetrievalError
-            {
-                Error = "token_error",
-                ErrorDescription = "Could not obtain token for " + audience
-            };
-        }
-
-        return new BearerTokenResult(token.Token.AccessToken, "Bearer");
+        // default: the user's access token
+        return new BearerTokenResult(context.UserToken, "Bearer");
     }
 }
 ```
 
-The exact token-manager signatures depend on your Duende.AccessTokenManagement version. The pattern stays the same: read the header from `context.HttpContext`, decide which token to use, and return a `BearerTokenResult`.
-
-Simplest form, matching the docs:
+Register DI + per endpoint:
 
 ```csharp
-public class MyTokenRetriever : IAccessTokenRetriever
-{
-    public Task<AccessTokenResult> GetAccessToken(GetAccessTokenContext context)
-        => Task.FromResult<AccessTokenResult>(new BearerTokenResult(context.UserToken, "Bearer"));
-}
-```
-
-## Registration
-
-```csharp
-builder.Services.AddBff()
-    .ConfigureOpenIdConnect(/* ... SaveTokens = true, offline_access ... */)
-    .AddRemoteApis();
-
 builder.Services.AddTransient<HeaderBasedTokenRetriever>();
 
 app.MapRemoteBffApiEndpoint("/api/custom", new Uri("https://api.example.com"))
     .WithAccessToken(RequiredTokenType.User)
     .WithAccessTokenRetriever<HeaderBasedTokenRetriever>();
+
+// YARP:
+// new RouteConfig { ... }.WithAccessToken(RequiredTokenType.User).WithAccessTokenRetriever<HeaderBasedTokenRetriever>()
 ```
 
-## Notes
-- Any token-selection header the browser sends can be tampered with. Only select among tokens the user is already entitled to, and never take a token from the header itself.
-- If you used `TokenType.OptionalUserToken` in v3, it's now `RequiredTokenType.UserOrNone`. `.RequireAccessToken(TokenType.X)` is now `.WithAccessToken(RequiredTokenType.X)`.
+Migration notes: replace `override GetAccessToken(...)` + `base.GetAccessToken(...)` with your own logic using `context.UserToken`; v3 `TokenType` → `RequiredTokenType`. If the header comes from the browser, validate it (allow-list) — never let the client pick arbitrary tokens.

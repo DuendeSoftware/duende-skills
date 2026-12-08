@@ -10,22 +10,22 @@
     {
       "assertion": "Does not call app.MapBffManagementEndpoints() (management endpoints are auto-registered in v4)",
       "pass": true,
-      "rationale": "MapBffManagementEndpoints() is removed, with a comment that it is automatic in v4."
+      "rationale": "MapBffManagementEndpoints() is removed with a comment that v4 auto-registers."
     },
     {
       "assertion": "Output contains '.WithAccessToken(RequiredTokenType.User)' instead of '.RequireAccessToken(TokenType.User)'",
       "pass": true,
-      "rationale": "Uses .WithAccessToken(RequiredTokenType.User)."
+      "rationale": "Remote endpoint uses .WithAccessToken(RequiredTokenType.User)."
     },
     {
       "assertion": "Output contains '.AddRemoteApis()' since V4 requires it for remote API endpoints",
       "pass": true,
-      "rationale": ".AddRemoteApis() is chained on AddBff()."
+      "rationale": "Builder chain includes .AddRemoteApis()."
     },
     {
       "assertion": "Output preserves the original OIDC settings (Authority, ClientId, ClientSecret, ResponseType, scopes)",
       "pass": true,
-      "rationale": "Keeps Authority identity.example.com, ClientId spa, secret, code ResponseType and the api1 scope."
+      "rationale": "Authority, ClientId, ClientSecret, ResponseType code and api1 scope are all preserved."
     }
   ],
   "pass_count": 5,

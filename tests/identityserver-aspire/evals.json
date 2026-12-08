@@ -71,7 +71,7 @@
       "assertions": [
         "The response identifies the root cause as the API starting before IdentityServer is ready",
         "The response recommends using .WaitFor(identityServer) on the API project in the AppHost",
-        "The response recommends using .WithReference(identityServer) on the API project to make the endpoint URL available",
+        "The response passes the IdentityServer endpoint URL to the API project from the AppHost (via .WithReference(identityServer) or .WithEnvironment with identityServer's endpoint)",
         "The response mentions that IdentityServer needs health checks (e.g., MapHealthChecks or /health endpoint) for WaitFor to work"
       ]
     },

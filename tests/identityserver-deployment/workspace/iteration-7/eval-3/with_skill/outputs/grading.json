@@ -10,22 +10,22 @@
     {
       "assertion": "Output adds AddDbContextCheck<ConfigurationDbContext> and AddDbContextCheck<PersistedGrantDbContext> tagged with a 'ready' tag",
       "pass": true,
-      "rationale": "AddDbContextCheck<ConfigurationDbContext> and <PersistedGrantDbContext> both tagged \"ready\"."
+      "rationale": "Adds AddDbContextCheck<ConfigurationDbContext> and <PersistedGrantDbContext>, both tagged \"ready\"."
     },
     {
-      "assertion": "Output maps /health/live with a Predicate that runs no checks (_ => false) so the liveness probe only confirms IdentityServer middleware is running",
+      "assertion": "Output maps /health/live so it runs no dependency checks (e.g. Predicate = _ => false, or only a trivial always-healthy self check), so the liveness probe only confirms the process/IdentityServer is running",
       "pass": true,
-      "rationale": "Maps /health/live with Predicate = _ => false."
+      "rationale": "/health/live is mapped with Predicate = _ => false."
     },
     {
       "assertion": "Output maps /health/ready with a Predicate filtering on the 'ready' tag",
       "pass": true,
-      "rationale": "Maps /health/ready with Predicate = check => check.Tags.Contains(\"ready\")."
+      "rationale": "/health/ready uses Predicate = check => check.Tags.Contains(\"ready\")."
     },
     {
       "assertion": "Output does NOT rely on custom IHealthCheck classes that invoke the discovery/JWKS endpoint handlers via IEnumerable<Hosting.Endpoint>",
       "pass": true,
-      "rationale": "Explicitly advises against custom IHealthCheck calling discovery/JWKS handlers; uses none."
+      "rationale": "No custom endpoint-invoking IHealthCheck; it explicitly advises against that."
     }
   ],
   "pass_count": 5,

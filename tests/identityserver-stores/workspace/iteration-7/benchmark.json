@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 64,
-      "passed": 51,
-      "failed": 13,
-      "pass_rate": 0.8
+      "passed": 53,
+      "failed": 11,
+      "pass_rate": 0.83
     },
     "delta": {
-      "assertions_improved": 13,
-      "delta_pass_rate": 0.2
+      "assertions_improved": 11,
+      "delta_pass_rate": 0.17
     }
   },
   "evals": [
@@ -70,15 +70,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 4,
-        "failed": 1,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.8
+        "pass_rate": 1
       },
-      "delta": 0.19999999999999996,
-      "without_skill_failures": [
-        "Program.cs calls MigrationsHistoryTable for at least one of the stores with a custom table name and schema"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 12,
@@ -173,14 +171,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 3,
-        "failed": 2,
+        "passed": 4,
+        "failed": 1,
         "total": 5,
-        "pass_rate": 0.6
+        "pass_rate": 0.8
       },
-      "delta": 0.4,
+      "delta": 0.19999999999999996,
       "without_skill_failures": [
-        "Registration calls AddClientStore<T> where T is the custom store class",
         "Registration calls AddInMemoryCaching() and AddClientStoreCache<T>() to wrap the custom store with caching"
       ]
     },

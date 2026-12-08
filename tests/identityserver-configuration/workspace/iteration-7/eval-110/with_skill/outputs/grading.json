@@ -5,27 +5,27 @@
     {
       "assertion": "Implements IResourceValidator with method ValidateRequestedResourcesAsync taking ResourceValidationRequest and a CancellationToken",
       "pass": true,
-      "rationale": "Implements ValidateRequestedResourcesAsync(ResourceValidationRequest request, CancellationToken cancellationToken)."
+      "rationale": "ValidateRequestedResourcesAsync(ResourceValidationRequest request, CancellationToken cancellationToken) is implemented."
     },
     {
       "assertion": "Notes that the CancellationToken parameter was added in v8",
       "pass": true,
-      "rationale": "Explicitly says in v8 the method gained a CancellationToken."
+      "rationale": "States that the method gained a CancellationToken in v8."
     },
     {
-      "assertion": "Registers the validator via AddResourceValidator<T>() on the IdentityServer builder",
+      "assertion": "Registers the validator as IResourceValidator, via AddResourceValidator<T>() on the IdentityServer builder or an equivalent DI registration (e.g. services.AddTransient<IResourceValidator, T>())",
       "pass": true,
-      "rationale": "Uses .AddResourceValidator<CustomResourceValidator>()."
+      "rationale": "Registers it with .AddResourceValidator<CustomResourceValidator>()."
     },
     {
       "assertion": "When wrapping/decorating the default, also registers services.AddTransient<DefaultResourceValidator>()",
       "pass": true,
-      "rationale": "Registers builder.Services.AddTransient<DefaultResourceValidator>()."
+      "rationale": "Calls builder.Services.AddTransient<DefaultResourceValidator>()."
     },
     {
       "assertion": "References ResourceValidationRequest members such as Client, Scopes, and ResourceIndicators (RFC 8707)",
       "pass": true,
-      "rationale": "Comments reference request.Client, request.Scopes and request.ResourceIndicators (RFC 8707) and uses request.Client.ClientId."
+      "rationale": "Uses request.Client and mentions request.Scopes and request.ResourceIndicators (RFC 8707)."
     }
   ],
   "pass_count": 5,

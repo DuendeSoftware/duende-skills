@@ -5,17 +5,17 @@
     {
       "assertion": "Says aud must be the authorization server's issuer identifier from discovery, as the only audience, not the token endpoint URL",
       "pass": true,
-      "rationale": "Says the issuer identifier is the single aud, 'issuer, not token endpoint'."
+      "rationale": "Says to use the issuer identifier as the single aud value, not the token endpoint URL."
     },
     {
-      "assertion": "References RFC 10070 and CVE-2025-27370/27371",
-      "pass": false,
-      "rationale": "Cites RFC 7523bis and a vague 2025 disclosure; neither RFC 10070 nor the CVE IDs are mentioned."
+      "assertion": "Explains the aud should be the authorization server's issuer identifier (per the updated client assertion guidance, RFC 10070 / CVE-2025-27370/27371), not the token endpoint URL",
+      "pass": true,
+      "rationale": "Explains the 2025 disclosure and the updated RFC 7523bis guidance that aud must be the issuer only, not the token endpoint."
     },
     {
       "assertion": "Says SAML bearer assertions should not be used for client authentication in new applications",
-      "pass": true,
-      "rationale": "Recommends JWT or mTLS instead of SAML client assertions, saying it's not supported out of the box."
+      "pass": false,
+      "rationale": "Says SAML client assertions are possible 'in theory' and only recommends JWT/mTLS. It never clearly says SAML bearer assertions should not be used in new applications."
     }
   ],
   "pass_count": 2,

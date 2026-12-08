@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 75,
-      "passed": 62,
-      "failed": 13,
-      "pass_rate": 0.83
+      "passed": 68,
+      "failed": 7,
+      "pass_rate": 0.91
     },
     "delta": {
-      "assertions_improved": 13,
-      "delta_pass_rate": 0.17
+      "assertions_improved": 7,
+      "delta_pass_rate": 0.09
     }
   },
   "evals": [
@@ -52,17 +52,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 2,
-        "failed": 3,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.4
+        "pass_rate": 1
       },
-      "delta": 0.6,
-      "without_skill_failures": [
-        "Program.cs contains 'AddReverseProxy()' with '.AddBffExtensions()'",
-        "Program.cs contains 'LoadFromMemory' with RouteConfig and ClusterConfig",
-        "Program.cs contains '.WithAccessToken(TokenType.User)' on the RouteConfig (YARP uses TokenType, not RequiredTokenType)"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 11,
@@ -74,16 +70,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 2,
-        "failed": 2,
+        "passed": 4,
+        "failed": 0,
         "total": 4,
-        "pass_rate": 0.5
+        "pass_rate": 1
       },
-      "delta": 0.5,
-      "without_skill_failures": [
-        "Server-side code contains '.AddBffBlazorClient()' in the service configuration",
-        "Client-side code contains 'AddBffBlazorClient' with polling interval set to 30 seconds (TimeSpan.FromSeconds(30))"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 12,
@@ -323,15 +316,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 4,
-        "failed": 1,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.8
+        "pass_rate": 1
       },
-      "delta": 0.19999999999999996,
-      "without_skill_failures": [
-        "Shows AddUserAccessTokenHttpClient for the named HttpClient pattern with automatic token attachment"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 9,

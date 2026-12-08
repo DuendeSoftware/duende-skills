@@ -1,69 +1,60 @@
 # Common DCR security mistakes (and fixes)
 
-1. **Unauthenticated `/connect/dcr`** — anyone can register clients. Always:
-   ```csharp
-   app.MapDynamicClientRegistration().RequireAuthorization("dcr");
-   ```
-   with a JWT bearer scheme (`Audience = "IdentityServer.Configuration"`, `ValidTypes = ["at+jwt"]`) and a policy requiring `scope = IdentityServer.Configuration`. Protect the credentials of the client that gets that scope (strong secret / private_key_jwt).
+1. **Unauthenticated `/connect/dcr`.** Open registration lets anyone mint clients. Always `app.MapDynamicClientRegistration().RequireAuthorization("dcr")` with JWT bearer (`Authority`, `Audience = "IdentityServer.Configuration"`, `ValidTypes = ["at+jwt"]`) and a policy requiring the `IdentityServer.Configuration` scope.
 
-2. **Allowing any grant type** — callers registering `client_credentials`, `implicit`, `password`, etc. Restrict in a custom `DynamicClientRegistrationValidator.ValidateGrantTypesAsync` (e.g. only `authorization_code`).
+2. **Allowing any grant type.** Don't let dynamic clients pick `client_credentials`, `password`, implicit etc. Override `SetGrantTypesAsync` in a `DynamicClientRegistrationValidator` subclass to allow only `authorization_code`.
 
-3. **Not enforcing PKCE** — set `client.RequirePkce = true` (and `AllowPlainTextPkce = false`) in `SetClientDefaultsAsync` so requests can't opt out.
+3. **Not enforcing PKCE.** Set `context.Client.RequirePkce = true` (and `AllowPlainTextPkce = false`) after base processing so requests can't opt out.
 
-4. **Weak redirect URI rules** — allowing `http://`, wildcards, or arbitrary hosts enables code interception/open redirects. Enforce HTTPS in `ValidateRedirectUrisAsync`, optionally allow-list hosts per caller (`context.Caller`).
+4. **Weak redirect URI validation.** Require HTTPS (override `SetRedirectUrisAsync`), reject wildcards/HTTP, consider allow-listing hosts.
 
-5. **Generous defaults** — long token lifetimes, offline access, broad scopes. Set short `AccessTokenLifetime`, `AllowOfflineAccess = false`, and restrict allowed scopes to a safe subset.
+5. **Over-broad scopes.** Override `SetScopesAsync` / `SetDefaultScopes` to restrict which scopes dynamic clients may request; never grant admin scopes like `IdentityServer.Configuration`.
 
-6. **In-memory stores in production** — registrations lost on restart and inconsistent across nodes. Use `AddClientConfigurationStore()` (EF) or a custom persistent `IClientConfigurationStore`.
+6. **Generous token settings.** Use short `AccessTokenLifetime`, `AllowOfflineAccess = false` unless needed (`SetAccessTokenProperties`).
 
-7. **Storing client secrets in plaintext** — generated secrets must be persisted hashed; custom stores must not log or store raw secrets.
+7. **Untrusted software statements.** Validate the signature against keys of a known, trusted issuer only, check `iss` and lifetime; reject requests without one if your trust model requires it (`ValidateSoftwareStatementAsync`). Never trust keys embedded in the statement.
 
-8. **Trusting software statements blindly** — validate signature against trusted keys from a known issuer, check issuer, lifetime, algorithms; reject unsigned/unknown-issuer statements; prefer statement values over self-asserted metadata. Require a statement if your trust model depends on it.
+8. **In-memory stores in production.** Registrations vanish on restart and aren't shared across nodes. Use `AddClientConfigurationStore()` (EF) or a persistent custom `IClientConfigurationStore`.
 
-9. **Separate host misconfiguration** — DCR host writing to a different store than IdentityServer reads, or not validating tokens against the correct `Authority`. Share the same database and authority.
+9. **Plaintext secrets.** Generated client secrets must be stored hashed in your store; never log them.
 
-10. **No auditing / rate limiting** — log registrations (caller, client_id), add ASP.NET Core rate limiting on the endpoint, and monitor for abuse.
+10. **Separate host misconfig.** A separate DCR host must write to the same database IdentityServer reads, and validate tokens from the right authority/audience.
 
-11. **Licensing/edition surprises** — DCR requires Standard (or legacy Business/Enterprise with new-format key), Advanced or Custom.
+11. **No HTTPS / no rate limiting / no auditing.** Enforce HTTPS + HSTS, apply rate limiting to `/connect/dcr`, and log who (`context.Caller`) registered what.
 
-## Hardened validator sketch
+12. **Licensing assumptions.** DCR needs Standard edition or higher; Community Edition doesn't support it.
+
+Hardened validator example:
 
 ```csharp
 public class HardenedDcrValidator : DynamicClientRegistrationValidator
 {
-    protected override Task ValidateGrantTypesAsync(DynamicClientRegistrationContext context)
+    public HardenedDcrValidator(IdentityServerConfigurationOptions o, ILogger<DynamicClientRegistrationValidator> l) : base(o, l) { }
+
+    protected override async Task<IStepResult> SetGrantTypesAsync(DynamicClientRegistrationContext ctx)
     {
-        if (context.Request.GrantTypes.Any(gt => gt != "authorization_code"))
-        {
-            context.SetError("Grant type not allowed");
-            return Task.CompletedTask;
-        }
-        return base.ValidateGrantTypesAsync(context);
+        if (ctx.Request.GrantTypes?.Any(g => g != "authorization_code") == true)
+            return await StepResult.Failure("Grant type not allowed");
+        return await base.SetGrantTypesAsync(ctx);
     }
 
-    protected override Task ValidateRedirectUrisAsync(DynamicClientRegistrationContext context)
+    protected override async Task<IStepResult> SetRedirectUrisAsync(DynamicClientRegistrationContext ctx)
     {
-        if (context.Request.RedirectUris.Any(u =>
-                !u.ToString().StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
-        {
-            context.SetError("Redirect URIs must use HTTPS");
-            return Task.CompletedTask;
-        }
-        return base.ValidateRedirectUrisAsync(context);
+        if (ctx.Request.RedirectUris?.Any(u => u.Scheme != Uri.UriSchemeHttps) == true)
+            return await StepResult.Failure("Redirect URIs must use HTTPS");
+        return await base.SetRedirectUrisAsync(ctx);
     }
 
-    protected override Task SetClientDefaultsAsync(DynamicClientRegistrationContext context)
+    protected override async Task<IStepResult> SetAccessTokenProperties(DynamicClientRegistrationContext ctx)
     {
-        var c = context.Client;
-        c.RequirePkce = true;
-        c.AllowPlainTextPkce = false;
-        c.AllowOfflineAccess = false;
-        c.AccessTokenLifetime = 300;
-        return base.SetClientDefaultsAsync(context);
+        var r = await base.SetAccessTokenProperties(ctx);
+        if (r is not SuccessfulStep) return r;
+        ctx.Client.RequirePkce = true;
+        ctx.Client.AllowOfflineAccess = false;
+        ctx.Client.AccessTokenLifetime = 300;
+        return r;
     }
 }
 
-builder.Services.AddIdentityServerConfiguration()
-    .AddDynamicClientRegistrationValidator<HardenedDcrValidator>()
-    .AddClientConfigurationStore();
+builder.Services.AddTransient<IDynamicClientRegistrationValidator, HardenedDcrValidator>();
 ```

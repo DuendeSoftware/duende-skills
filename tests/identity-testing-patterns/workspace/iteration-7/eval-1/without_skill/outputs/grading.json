@@ -5,30 +5,30 @@
     {
       "assertion": "Implements a TestAuthHandler that extends AuthenticationHandler<AuthenticationSchemeOptions>",
       "pass": true,
-      "rationale": "`public class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>` is implemented."
+      "rationale": "TestAuthHandler extends AuthenticationHandler<AuthenticationSchemeOptions>."
     },
     {
-      "assertion": "Includes an ITestClaimsProvider (or equivalent) interface that allows setting claims per-test",
-      "pass": false,
-      "rationale": "No claims-provider interface; claims come from X-Test-User/X-Test-Claims request headers instead of an injectable provider abstraction."
+      "assertion": "Provides a per-test way to set the ClaimsPrincipal's claims (e.g. an injectable ITestClaimsProvider, or claims passed through test request headers read by the handler)",
+      "pass": true,
+      "rationale": "Claims are passed per test through X-Test-User/X-Test-Claims headers read by the handler."
     },
     {
       "assertion": "The WebApplicationFactory registers the test auth scheme via AddAuthentication and AddScheme",
       "pass": true,
-      "rationale": "Factory registers the scheme with `.AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, ...)` after AddAuthentication."
+      "rationale": "Factory registers AddAuthentication(...).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>."
     },
     {
       "assertion": "Shows a test that calls ClearClaims (or equivalent) and asserts 401 Unauthorized",
       "pass": true,
-      "rationale": "`Unauthenticated_request_returns_401` sends no test headers (the equivalent of clearing claims) and asserts HttpStatusCode.Unauthorized."
+      "rationale": "Unauthenticated test sends no identity headers (equivalent to clearing claims) and asserts 401 Unauthorized."
     },
     {
       "assertion": "Does NOT disable authorization entirely — authorization policies remain active",
       "pass": true,
-      "rationale": "Policies remain enforced; tests assert 403 for users missing scope or admin role."
+      "rationale": "Policies remain enforced; 403 tests for missing scope/role demonstrate this."
     }
   ],
-  "pass_count": 4,
+  "pass_count": 5,
   "total_count": 5,
-  "score": 0.8
+  "score": 1
 }

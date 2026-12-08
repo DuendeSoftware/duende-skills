@@ -10,12 +10,12 @@
     {
       "assertion": "Output adds AddDbContextCheck<ConfigurationDbContext> and AddDbContextCheck<PersistedGrantDbContext> tagged with a 'ready' tag",
       "pass": true,
-      "rationale": "Both DbContext checks tagged \"ready\"."
+      "rationale": "Both DbContext checks are added with tags: [\"ready\"]."
     },
     {
-      "assertion": "Output maps /health/live with a Predicate that runs no checks (_ => false) so the liveness probe only confirms IdentityServer middleware is running",
-      "pass": false,
-      "rationale": "Liveness uses a 'live'-tagged self check predicate, not Predicate = _ => false."
+      "assertion": "Output maps /health/live so it runs no dependency checks (e.g. Predicate = _ => false, or only a trivial always-healthy self check), so the liveness probe only confirms the process/IdentityServer is running",
+      "pass": true,
+      "rationale": "/health/live runs only the trivial always-healthy \"self\" check tagged live."
     },
     {
       "assertion": "Output maps /health/ready with a Predicate filtering on the 'ready' tag",
@@ -25,10 +25,10 @@
     {
       "assertion": "Output does NOT rely on custom IHealthCheck classes that invoke the discovery/JWKS endpoint handlers via IEnumerable<Hosting.Endpoint>",
       "pass": true,
-      "rationale": "Custom DiscoveryHealthCheck uses IKeyMaterialService, not discovery/JWKS endpoint handlers via IEnumerable<Endpoint>."
+      "rationale": "The custom DiscoveryHealthCheck uses IKeyMaterialService, not discovery/JWKS endpoint handlers via IEnumerable<Hosting.Endpoint>."
     }
   ],
-  "pass_count": 4,
+  "pass_count": 5,
   "total_count": 5,
-  "score": 0.8
+  "score": 1
 }

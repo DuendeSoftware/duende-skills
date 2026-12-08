@@ -127,7 +127,7 @@
       "assertions": [
         "Program.cs sets options.UserInteraction.CreateAccountUrl to '/Account/Register' in AddIdentityServer",
         "Response notes that this makes IdentityServer advertise 'create' in prompt_values_supported (discovery) and that prompt=create is ignored if CreateAccountUrl is unset",
-        "The client triggers the flow with Results.Challenge using OpenIdConnectChallengeProperties with Prompt = 'create'",
+        "The client triggers the flow with a challenge that sends prompt=create (e.g. OpenIdConnectChallengeProperties { Prompt = \"create\" }, AuthenticationProperties.Parameters[\"prompt\"] = \"create\", or setting ProtocolMessage.Prompt in OnRedirectToIdentityProvider)",
         "The registration handler calls GetAuthorizationContextAsync(returnUrl) and redirects away when it returns null to prevent open redirect",
         "The handler signs the user in via HttpContext.SignInAsync(new IdentityServerUser(...)) only after email confirmation, then redirects to returnUrl"
       ]
@@ -159,7 +159,7 @@
       ],
       "assertions": [
         "Reads the tenant from AuthorizationRequest.Tenant returned by IIdentityServerInteractionService.GetAuthorizationContextAsync",
-        "Issues the tenant claim by setting IdentityServerUser.Tenant when signing in",
+        "Issues the tenant claim when signing in (IdentityServerUser.Tenant, or an equivalent claim of type \"tenant\" in AdditionalClaims)",
         "Sets IdentityServerOptions.ValidateTenantOnAuthorization = true so a mismatching or missing session tenant shows the login page again",
         "Warns the tenant value is an untrusted client-supplied hint and the user's membership must be verified server-side",
         "Notes the tenant claim is only in the session cookie and must be emitted by the profile service to appear in tokens, and that this is not the same as Spaces"

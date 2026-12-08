@@ -5,30 +5,30 @@
     {
       "assertion": "Overrides ValidateSoftwareStatementAsync in a DynamicClientRegistrationValidator subclass",
       "pass": true,
-      "rationale": "SoftwareStatementValidator overrides ValidateSoftwareStatementAsync."
+      "rationale": "Overrides ValidateSoftwareStatementAsync in a subclass of DynamicClientRegistrationValidator."
     },
     {
-      "assertion": "Calls context.SetError when the software statement is missing or invalid",
-      "pass": false,
-      "rationale": "Returns StepResult.Failure(...) on missing or invalid statements; never calls context.SetError."
+      "assertion": "Fails the step when the software statement is missing or invalid (e.g. returning StepResult.Failure(...))",
+      "pass": true,
+      "rationale": "Returns StepResult.Failure when the statement is missing or invalid."
     },
     {
       "assertion": "Validates the JWT software statement using JsonWebTokenHandler or equivalent with ValidIssuer set to the trusted issuer URL",
       "pass": true,
-      "rationale": "Uses JsonWebTokenHandler with ValidIssuer = TrustedIssuer, pointing at the trusted-issuer URL."
+      "rationale": "Uses JsonWebTokenHandler with ValidIssuer set to TrustedIssuer (https://trusted-issuer.example.com)."
     },
     {
       "assertion": "Maps claims from the software statement (e.g. software_name) to context.Client properties",
       "pass": true,
-      "rationale": "Maps the software_name claim to context.Client.ClientName."
+      "rationale": "Maps software_name to context.Client.ClientName."
     },
     {
-      "assertion": "Calls base.ValidateSoftwareStatementAsync at the end of successful validation",
-      "pass": false,
-      "rationale": "Returns StepResult.Success() and never calls base.ValidateSoftwareStatementAsync."
+      "assertion": "Returns a successful step result after successful validation (StepResult.Success() or the result of base.ValidateSoftwareStatementAsync)",
+      "pass": true,
+      "rationale": "Returns StepResult.Success() after validation."
     }
   ],
-  "pass_count": 3,
+  "pass_count": 5,
   "total_count": 5,
-  "score": 0.6
+  "score": 1
 }

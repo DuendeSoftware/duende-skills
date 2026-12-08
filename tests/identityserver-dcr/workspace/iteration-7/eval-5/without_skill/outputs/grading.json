@@ -5,22 +5,22 @@
     {
       "assertion": "Adds or references the Duende.IdentityServer.Configuration.EntityFramework NuGet package",
       "pass": true,
-      "rationale": "PackageReference to Duende.IdentityServer.Configuration.EntityFramework 8.0.0."
+      "rationale": "Has a PackageReference for Duende.IdentityServer.Configuration.EntityFramework."
     },
     {
       "assertion": "Calls AddClientConfigurationStore() on the IdentityServer configuration builder",
       "pass": true,
-      "rationale": "Chains .AddClientConfigurationStore() on AddIdentityServerConfiguration()."
+      "rationale": "Calls .AddClientConfigurationStore() after AddIdentityServerConfiguration()."
     },
     {
       "assertion": "Uses a persistent (EF/database) store for dynamically registered clients rather than in-memory",
       "pass": true,
-      "rationale": "Replaces AddInMemoryClients with the EF AddConfigurationStore on SQL Server, plus migrations."
+      "rationale": "Uses the EF configuration store on SQL Server for clients."
     },
     {
       "assertion": "Does NOT suggest implementing IClientConfigurationStore from scratch when the EF package is available",
       "pass": true,
-      "rationale": "Uses the EF implementation only; no custom store is suggested."
+      "rationale": "Does not suggest a custom implementation and uses the EF one."
     }
   ],
   "pass_count": 4,

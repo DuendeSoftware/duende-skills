@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 40,
-      "passed": 33,
-      "failed": 7,
-      "pass_rate": 0.83
+      "passed": 34,
+      "failed": 6,
+      "pass_rate": 0.85
     },
     "delta": {
-      "assertions_improved": 7,
-      "delta_pass_rate": 0.18
+      "assertions_improved": 6,
+      "delta_pass_rate": 0.15
     }
   },
   "evals": [
@@ -74,14 +74,16 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 4,
-        "failed": 1,
+        "passed": 2,
+        "failed": 3,
         "total": 5,
-        "pass_rate": 0.8
+        "pass_rate": 0.4
       },
-      "delta": 0.19999999999999996,
+      "delta": 0.6,
       "without_skill_failures": [
-        "Registers the validator using AddDynamicClientRegistrationValidator<T>() on the configuration builder"
+        "Overrides the grant-type validation step (SetGrantTypesAsync) to reject grant types other than authorization_code, returning a failed step result",
+        "Overrides the redirect-URI validation step (SetRedirectUrisAsync) to reject non-HTTPS redirect URIs, returning a failed step result",
+        "Ensures the registered client has RequirePkce = true (set in an overridden validation step, e.g. SetPublicClientProperties or after calling the base step)"
       ]
     },
     {
@@ -94,16 +96,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 3,
-        "failed": 2,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.6
+        "pass_rate": 1
       },
-      "delta": 0.4,
-      "without_skill_failures": [
-        "Calls context.SetError when the software statement is missing or invalid",
-        "Calls base.ValidateSoftwareStatementAsync at the end of successful validation"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 5,
@@ -133,16 +132,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 3,
-        "failed": 2,
+        "passed": 5,
+        "failed": 0,
         "total": 5,
-        "pass_rate": 0.6
+        "pass_rate": 1
       },
-      "delta": 0.4,
-      "without_skill_failures": [
-        "Includes a FindByClientIdAsync method that returns Client or null",
-        "Includes UpdateAsync and DeleteAsync methods for client lifecycle management"
-      ]
+      "delta": 0,
+      "without_skill_failures": []
     },
     {
       "eval_id": 7,
@@ -154,13 +150,15 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 5,
-        "failed": 0,
+        "passed": 4,
+        "failed": 1,
         "total": 5,
-        "pass_rate": 1
+        "pass_rate": 0.8
       },
-      "delta": 0,
-      "without_skill_failures": []
+      "delta": 0.19999999999999996,
+      "without_skill_failures": [
+        "Calls AddIdentityServerConfiguration() on the separate host's service collection (and does not invent a base-URL option such as IdentityServerBaseUrl, which doesn't exist)"
+      ]
     },
     {
       "eval_id": 8,

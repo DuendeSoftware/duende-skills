@@ -10,25 +10,25 @@
     {
       "assertion": "Includes an AddAsync method for persisting new clients",
       "pass": true,
-      "rationale": "AddAsync inserts a MongoClientDocument that wraps the client."
+      "rationale": "Implements AddAsync, which inserts a document."
     },
     {
-      "assertion": "Includes a FindByClientIdAsync method that returns Client or null",
-      "pass": false,
-      "rationale": "Shows an interface with only AddAsync; there is no FindByClientIdAsync (only IClientStore.FindClientByIdAsync on a separate class)."
+      "assertion": "Shows the interface accurately: IClientConfigurationStore only defines AddAsync (lookups are done through IClientStore)",
+      "pass": true,
+      "rationale": "Shows the interface with only AddAsync and says IdentityServer reads through IClientStore."
     },
     {
-      "assertion": "Includes UpdateAsync and DeleteAsync methods for client lifecycle management",
-      "pass": false,
-      "rationale": "No UpdateAsync or DeleteAsync; the interface shown has only AddAsync."
+      "assertion": "Does NOT invent members on IClientConfigurationStore such as FindByClientIdAsync, UpdateAsync or DeleteAsync",
+      "pass": true,
+      "rationale": "No extra interface members are invented; FindClientByIdAsync appears only on IClientStore."
     },
     {
       "assertion": "Mentions that client secrets should be stored securely (hashed, not plaintext)",
       "pass": true,
-      "rationale": "A comment in AddAsync says secrets arrive hashed and should never be stored as plaintext."
+      "rationale": "A comment says secrets arrive hashed and plaintext must never be stored."
     }
   ],
-  "pass_count": 3,
+  "pass_count": 5,
   "total_count": 5,
-  "score": 0.6
+  "score": 1
 }

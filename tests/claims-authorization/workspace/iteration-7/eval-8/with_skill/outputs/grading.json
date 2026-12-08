@@ -5,17 +5,17 @@
     {
       "assertion": "Configures an OpenID Connect handler for Azure AD with MapInboundClaims = false",
       "pass": true,
-      "rationale": "AddOpenIdConnect(\"aad\") with options.MapInboundClaims = false."
+      "rationale": "AddOpenIdConnect(\"aad\") against login.microsoftonline.com with MapInboundClaims = false."
     },
     {
-      "assertion": "Calls ClaimActions.Clear() to remove default claim mappings before adding explicit ones",
+      "assertion": "Explicitly controls the default ClaimActions before adding explicit mappings (e.g. ClaimActions.Clear(), or targeted Remove/DeleteClaim calls)",
       "pass": true,
-      "rationale": "Calls options.ClaimActions.Clear() before mappings."
+      "rationale": "Calls options.ClaimActions.Clear() before explicit mappings."
     },
     {
       "assertion": "Uses ClaimActions.MapJsonKey to map specific claims like 'oid' and 'groups'",
       "pass": true,
-      "rationale": "MapJsonKey(\"oid\",\"oid\") and MapJsonKey(\"groups\",\"groups\")."
+      "rationale": "MapJsonKey(\"oid\",\"oid\") and MapJsonKey(\"groups\",\"groups\") are shown."
     },
     {
       "assertion": "Sets SignInScheme to IdentityServerConstants.ExternalCookieAuthenticationScheme",
@@ -25,7 +25,7 @@
     {
       "assertion": "Shows mapping AAD 'groups' claims to role claims in either the callback or ClaimActions",
       "pass": true,
-      "rationale": "MapAzureAdClaims maps groups via AadGroupRoleMap to JwtClaimTypes.Role."
+      "rationale": "MapAzureAdClaims maps group IDs via AadGroupRoleMap to JwtClaimTypes.Role claims in the callback."
     }
   ],
   "pass_count": 5,

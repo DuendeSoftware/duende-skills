@@ -5,32 +5,32 @@
     {
       "assertion": "Adds or references the Duende.IdentityServer.Configuration NuGet package",
       "pass": true,
-      "rationale": "PackageReference to Duende.IdentityServer.Configuration 8.0.0 is added, and the response says DCR ships in that package."
+      "rationale": "PackageReference to Duende.IdentityServer.Configuration is included."
     },
     {
       "assertion": "Calls AddIdentityServerConfiguration() on the service collection",
       "pass": true,
-      "rationale": "Calls builder.Services.AddIdentityServerConfiguration(opt => ...)."
+      "rationale": "Calls builder.Services.AddIdentityServerConfiguration(...)."
     },
     {
       "assertion": "Calls MapDynamicClientRegistration() to map the DCR endpoint",
       "pass": true,
-      "rationale": "Calls app.MapDynamicClientRegistration().RequireAuthorization(\"DCR\")."
+      "rationale": "Calls app.MapDynamicClientRegistration()."
     },
     {
-      "assertion": "Notes that MapDynamicClientRegistration() is an endpoint-routing call from the Duende.IdentityServer.Configuration package, placed in the pipeline/endpoint routing (e.g. ConfigurePipeline) alongside UseIdentityServer()",
+      "assertion": "Places MapDynamicClientRegistration() in the app's request pipeline / endpoint mapping (e.g. after UseIdentityServer() when sharing the IdentityServer host), not in service registration",
       "pass": true,
-      "rationale": "Says the separate Configuration package adds the /connect/dcr endpoint, and maps it after UseIdentityServer() in the pipeline."
+      "rationale": "Maps the endpoint after UseIdentityServer()/UseAuthorization() in the pipeline, not during service registration."
     },
     {
       "assertion": "Mentions the DCR edition/license requirement (Standard Edition or higher; legacy Business/Enterprise need a compatible license key); mentioning that the same license key covers IdentityServer and the Configuration API is a bonus",
       "pass": false,
-      "rationale": "Never mentions an edition or license requirement for DCR."
+      "rationale": "Never mentions the DCR edition/license requirement or the license key."
     },
     {
       "assertion": "The MapDynamicClientRegistration() call includes RequireAuthorization() or the response warns about securing the endpoint",
       "pass": true,
-      "rationale": "Uses RequireAuthorization(\"DCR\") and warns never to map the endpoint without it."
+      "rationale": "Chains .RequireAuthorization(\"DCR\") and warns against mapping it without authorization."
     }
   ],
   "pass_count": 5,

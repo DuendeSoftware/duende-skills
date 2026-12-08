@@ -1,18 +1,18 @@
 # Adding Dynamic Client Registration (DCR)
 
-> Requires a **Standard** (or legacy Business/Enterprise with a new-format key), Advanced or Custom edition license. Community Edition does not include DCR. The same license key covers IdentityServer and the Configuration API.
+DCR needs the separate `Duende.IdentityServer.Configuration` package and a **Standard edition or higher** license (Business/Enterprise legacy with a new-format key, Standard, Advanced, Custom). Community Edition does not include DCR. The same license key covers IdentityServer and the Configuration API.
 
 ## 1. NuGet package
 
 ```bash
 dotnet add package Duende.IdentityServer.Configuration
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
 ```
 
 ```xml
 <ItemGroup>
   <PackageReference Include="Duende.IdentityServer" Version="8.0.0" />
   <PackageReference Include="Duende.IdentityServer.Configuration" Version="8.0.0" />
+  <PackageReference Include="Duende.IdentityServer.Configuration.EntityFramework" Version="8.0.0" />
   <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
   <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
 </ItemGroup>
@@ -27,28 +27,25 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseSerilog((ctx, lc) => lc
-    .WriteTo.Console()
-    .ReadFrom.Configuration(ctx.Configuration));
+builder.Host.UseSerilog((ctx, lc) => lc.WriteTo.Console().ReadFrom.Configuration(ctx.Configuration));
 
 builder.Services.AddIdentityServer()
-    .AddInMemoryIdentityResources(/* unchanged */)
-    .AddInMemoryApiScopes(/* unchanged, includes "IdentityServer.Configuration" */)
-    .AddInMemoryClients(/* unchanged, includes "dcr.manager" */);
+    .AddInMemoryIdentityResources(/* ...unchanged... */)
+    .AddInMemoryApiScopes(/* ...includes "IdentityServer.Configuration"... */)
+    .AddInMemoryClients(/* ...unchanged, includes dcr.manager... */);
 
-// DCR services
+// Registers the DCR services (validator, request processor, response generator)
 builder.Services.AddIdentityServerConfiguration();
-// Production: persist DCR clients (Duende.IdentityServer.Configuration.EntityFramework)
-//   .AddClientConfigurationStore();
+// For production, persist registered clients (requires the EF package + a configured ConfigurationDbContext):
+//   builder.Services.AddIdentityServerConfiguration().AddClientConfigurationStore();
 
-// Secure the DCR endpoint
+// Secure the DCR endpoint: JWT bearer + scope check
 builder.Services.AddAuthentication()
     .AddJwtBearer("dcr", options =>
     {
-        options.Authority = builder.Configuration["IdentityServer:IssuerUri"]; // https://identity.example.com
+        options.Authority = "https://identity.example.com";
         options.Audience = "IdentityServer.Configuration";
         options.TokenValidationParameters.ValidTypes = ["at+jwt"];
-        options.MapInboundClaims = false;
     });
 
 builder.Services.AddAuthorization(options =>
@@ -67,7 +64,7 @@ var app = builder.Build();
 
 app.UseStaticFiles();
 app.UseRouting();
-app.UseIdentityServer();   // also runs authentication
+app.UseIdentityServer();
 app.UseAuthorization();
 
 app.MapRazorPages();
@@ -79,33 +76,25 @@ app.MapDynamicClientRegistration()
 app.Run();
 ```
 
-Note: for the API resource audience `IdentityServer.Configuration` to appear in the token, add an `ApiResource("IdentityServer.Configuration") { Scopes = { "IdentityServer.Configuration" } }` (via `AddInMemoryApiResources`), or drop the audience check and rely on the scope policy (`options.TokenValidationParameters.ValidateAudience = false`).
+`AddIdentityServerConfiguration()` registers services; `MapDynamicClientRegistration()` (from `Duende.IdentityServer.Configuration`) maps `/connect/dcr`. Both are required. Never leave the endpoint unauthenticated.
 
-## 3. Test
+For the API resource audience: add an `ApiResource("IdentityServer.Configuration") { Scopes = { "IdentityServer.Configuration" } }` so tokens carry the audience.
+
+## 3. Calling it
+
+`dcr.manager` gets a token via client credentials with scope `IdentityServer.Configuration`, then:
 
 ```http
-# 1. Get a token with dcr.manager / client_credentials, scope=IdentityServer.Configuration
-POST /connect/token
-grant_type=client_credentials&client_id=dcr.manager&client_secret=dcr-secret&scope=IdentityServer.Configuration
-
-# 2. Register
 POST /connect/dcr
 Authorization: Bearer <token>
 Content-Type: application/json
 
-{
-  "client_name": "My Dynamic App",
-  "redirect_uris": ["https://app.example.com/callback"],
-  "grant_types": ["authorization_code"],
-  "response_types": ["code"],
-  "token_endpoint_auth_method": "client_secret_basic"
-}
+{ "client_name": "My Dynamic App", "redirect_uris": ["https://app.example.com/callback"],
+  "grant_types": ["authorization_code"], "response_types": ["code"] }
 ```
 
-Response (RFC 7591) contains `client_id`, `client_secret`, echoed metadata, etc.
+Response: `client_id`, generated `client_secret`, echoed metadata.
 
-## Key points
-- `AddIdentityServerConfiguration()` registers services; `MapDynamicClientRegistration()` maps `/connect/dcr` — both required.
-- Never expose `/connect/dcr` without an authorization policy.
-- In-memory clients are fine for static config, but use a persistent `IClientConfigurationStore` (EF) for dynamically registered clients in production.
-- Consider a custom `DynamicClientRegistrationValidator` to restrict grant types and require PKCE.
+## Notes
+- In-memory clients are lost on restart; use `AddClientConfigurationStore()` (EF) or a custom `IClientConfigurationStore` in production.
+- Customize validation by subclassing `DynamicClientRegistrationValidator` (restrict grant types, enforce PKCE, HTTPS redirect URIs).

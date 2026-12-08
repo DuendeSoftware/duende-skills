@@ -10,22 +10,22 @@
     {
       "assertion": "Uses ConfigureOpenIdConnect with Authority, ClientId, ClientSecret, ResponseType='code', and SaveTokens=true",
       "pass": true,
-      "rationale": "ConfigureOpenIdConnect sets Authority, ClientId, ClientSecret, ResponseType=\"code\" and SaveTokens=true."
+      "rationale": "ConfigureOpenIdConnect sets Authority, ClientId, ClientSecret, ResponseType code and SaveTokens = true."
     },
     {
       "assertion": "Adds 'offline_access' to the OIDC scopes",
       "pass": true,
-      "rationale": "Scope.Add(\"offline_access\") is present."
+      "rationale": "Adds offline_access to the scopes."
     },
     {
       "assertion": "Middleware order is UseRouting -> UseAuthentication -> UseBff -> UseAuthorization",
       "pass": true,
-      "rationale": "Order UseRouting -> UseAuthentication -> UseBff -> UseAuthorization in code and notes."
+      "rationale": "Order is UseRouting, UseAuthentication, UseBff, UseAuthorization."
     },
     {
       "assertion": "Does NOT manually call AddAuthentication().AddCookie().AddOpenIdConnect() — uses the v4 fluent API instead",
       "pass": true,
-      "rationale": "Uses the v4 fluent ConfigureOpenIdConnect/ConfigureCookies; no manual AddCookie/AddOpenIdConnect."
+      "rationale": "Uses ConfigureOpenIdConnect/ConfigureCookies; no manual AddCookie/AddOpenIdConnect."
     }
   ],
   "pass_count": 5,

@@ -31,7 +31,7 @@
         "Output includes 'offline_access' in the OIDC scope list to enable refresh tokens",
         "Output wires up RevokeRefreshTokenAsync() in the cookie OnSigningOut event handler",
         "Output calls AddOpenIdConnectAccessTokenManagement() to register user token management services",
-        "Output registers a named HTTP client using AddUserAccessTokenHttpClient with the user's access token"
+        "Output registers the named 'invoices' HTTP client with the user's access token attached, via AddUserAccessTokenHttpClient or AddHttpClient(...).AddUserAccessTokenHandler()"
       ]
     },
     {
@@ -42,7 +42,7 @@
       "assertions": [
         "Output replaces IClientCredentialsTokenManagementService with IClientCredentialsTokenManager",
         "Output uses ClientCredentialsClientName.Parse() for the client name argument instead of a raw string",
-        "Output checks tokenResult.Succeeded before calling .GetToken() instead of directly accessing .Value",
+        "Output checks the token result for success (Succeeded then GetToken(), or WasSuccessful(out token, out failure)) instead of directly accessing .Value",
         "Output removes or notes that AddDistributedMemoryCache() is no longer required because v4 uses HybridCache automatically",
         "Output uses strongly-typed property setters like ClientId.Parse(), ClientSecret.Parse(), and Scope.Parse()"
       ]
@@ -77,7 +77,7 @@
       ],
       "assertions": [
         "Output registers a user token HTTP client for the invoice API using AddUserAccessTokenHttpClient or AddHttpClient with AddUserAccessTokenHandler",
-        "Output registers a client credentials HTTP client for the master data API using AddClientAccessTokenHttpClient or AddHttpClient with AddClientAccessTokenHandler",
+        "Output registers a client credentials HTTP client for the master data API using AddClientAccessTokenHttpClient or AddHttpClient with AddClientAccessTokenHandler/AddClientCredentialsTokenHandler",
         "Output calls AddOpenIdConnectAccessTokenManagement() to enable both user and client token management",
         "Output sets distinct named or typed clients for each API with the correct BaseAddress"
       ]
@@ -156,7 +156,7 @@
       "assertions": [
         "Implements IClientAssertionService with a GetClientAssertionAsync method",
         "Sets the JWT Audience to the authorization server's issuer URL, NOT the token endpoint URL",
-        "Warns about CVE-2025-27370 or CVE-2025-27371 related to incorrect audience values",
+        "Warns about the 2025 client assertion audience vulnerability (CVE-2025-27370/27371) and explains that the aud must be the issuer, not the token endpoint URL",
         "Returns a ClientAssertion with Type set to OidcConstants.ClientAssertionTypes.JwtBearer (or the equivalent string 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer')",
         "Registers the IClientAssertionService implementation with DI (e.g., AddSingleton or AddTransient)",
         "Sets the JWT 'typ' header to 'client-authentication+jwt' (e.g. via AdditionalHeaderClaims) and keeps the issuer as the only audience (RFC 10070)"
@@ -274,7 +274,7 @@
       "files": [],
       "assertions": [
         "Says aud must be the authorization server's issuer identifier from discovery, as the only audience, not the token endpoint URL",
-        "References RFC 10070 and CVE-2025-27370/27371",
+        "Explains the aud should be the authorization server's issuer identifier (per the updated client assertion guidance, RFC 10070 / CVE-2025-27370/27371), not the token endpoint URL",
         "Says SAML bearer assertions should not be used for client authentication in new applications"
       ]
     }

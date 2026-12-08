@@ -8,27 +8,27 @@
       "rationale": "Reads context?.Tenant from GetAuthorizationContextAsync."
     },
     {
-      "assertion": "Issues the tenant claim by setting IdentityServerUser.Tenant when signing in",
-      "pass": false,
-      "rationale": "Adds tenant via AdditionalClaims instead of IdentityServerUser.Tenant."
+      "assertion": "Issues the tenant claim when signing in (IdentityServerUser.Tenant, or an equivalent claim of type \"tenant\" in AdditionalClaims)",
+      "pass": true,
+      "rationale": "Adds a \"tenant\" claim in AdditionalClaims of IdentityServerUser."
     },
     {
       "assertion": "Sets IdentityServerOptions.ValidateTenantOnAuthorization = true so a mismatching or missing session tenant shows the login page again",
       "pass": false,
-      "rationale": "Builds a custom interaction response generator; no ValidateTenantOnAuthorization."
+      "rationale": "Uses a custom AuthorizeInteractionResponseGenerator instead of ValidateTenantOnAuthorization = true."
     },
     {
       "assertion": "Warns the tenant value is an untrusted client-supplied hint and the user's membership must be verified server-side",
       "pass": false,
-      "rationale": "No warning that tenant is untrusted or that membership must be verified."
+      "rationale": "No warning that the tenant is an untrusted hint needing server-side membership checks."
     },
     {
       "assertion": "Notes the tenant claim is only in the session cookie and must be emitted by the profile service to appear in tokens, and that this is not the same as Spaces",
       "pass": false,
-      "rationale": "Does not mention profile service emission or distinction from Spaces."
+      "rationale": "Doesn't mention profile-service emission into tokens or the Spaces distinction."
     }
   ],
-  "pass_count": 1,
+  "pass_count": 2,
   "total_count": 5,
-  "score": 0.2
+  "score": 0.4
 }

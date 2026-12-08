@@ -95,7 +95,7 @@
       "assertions": [
         "Program.cs registers CustomClaimsPrincipalFactory as IUserClaimsPrincipalFactory<ApplicationUser> BEFORE calling AddAspNetIdentity",
         "Program.cs calls AddAspNetIdentity<ApplicationUser>() which will wrap and call through to the custom factory",
-        "A CustomProfileService class inherits from ProfileService<ApplicationUser> and overrides IsUserActiveAsync",
+        "A CustomProfileService class inherits from ProfileService<ApplicationUser> and overrides IsUserActiveAsync or IsActiveAsync(IsActiveContext, ApplicationUser) to apply the custom active check",
         "The IsUserActiveAsync override checks a property on the user (e.g., user.IsEnabled or user.IsActive) to determine if the user is active",
         "The CustomProfileService is registered in DI as the IProfileService implementation"
       ]
@@ -141,7 +141,7 @@
         "Explains the Duende Storage schema has not been created (or the connection string/SchemaName points at another database or schema)",
         "Recommends running `duende storage migrate` or calling IStorageInstanceSchema.MigrateAsync to create or upgrade the schema",
         "Recommends `duende storage verify` to detect missing tables or structural drift before traffic arrives, and notes the error is raised when an operation needs the table, not as a startup check",
-        "Mentions dotnet new templates installed from Duende.Templates, such as duende-is-empty, and links/refers to the templates page"
+        "Mentions dotnet new templates installed from Duende.Templates, such as duende-is-empty"
       ],
       "files": []
     }

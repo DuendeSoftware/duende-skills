@@ -5,30 +5,30 @@
     {
       "assertion": "Program.cs registers CustomClaimsPrincipalFactory as IUserClaimsPrincipalFactory<ApplicationUser> BEFORE calling AddAspNetIdentity",
       "pass": true,
-      "rationale": "AddClaimsPrincipalFactory<CustomClaimsPrincipalFactory>() is on AddIdentity, which comes before AddAspNetIdentity."
+      "rationale": "AddClaimsPrincipalFactory<CustomClaimsPrincipalFactory>() is registered on AddIdentity before AddAspNetIdentity."
     },
     {
       "assertion": "Program.cs calls AddAspNetIdentity<ApplicationUser>() which will wrap and call through to the custom factory",
       "pass": true,
-      "rationale": "Calls AddAspNetIdentity<ApplicationUser>() and explains that its ProfileService uses Identity's claims factory."
+      "rationale": "Calls .AddAspNetIdentity<ApplicationUser>()."
     },
     {
-      "assertion": "A CustomProfileService class inherits from ProfileService<ApplicationUser> and overrides IsUserActiveAsync",
-      "pass": false,
-      "rationale": "It inherits ProfileService<ApplicationUser> but overrides IsActiveAsync(IsActiveContext, ApplicationUser), not IsUserActiveAsync."
+      "assertion": "A CustomProfileService class inherits from ProfileService<ApplicationUser> and overrides IsUserActiveAsync or IsActiveAsync(IsActiveContext, ApplicationUser) to apply the custom active check",
+      "pass": true,
+      "rationale": "Overrides IsActiveAsync(IsActiveContext, ApplicationUser) in a ProfileService<ApplicationUser> subclass."
     },
     {
       "assertion": "The IsUserActiveAsync override checks a property on the user (e.g., user.IsEnabled or user.IsActive) to determine if the user is active",
       "pass": true,
-      "rationale": "Its active-check override tests !user.IsActive to set context.IsActive = false. That satisfies the user-property check, even though the method is not IsUserActiveAsync."
+      "rationale": "The override checks user.IsActive to set context.IsActive = false."
     },
     {
       "assertion": "The CustomProfileService is registered in DI as the IProfileService implementation",
       "pass": true,
-      "rationale": "Registered with .AddProfileService<CustomProfileService>()."
+      "rationale": "Registered via .AddProfileService<CustomProfileService>()."
     }
   ],
-  "pass_count": 4,
+  "pass_count": 5,
   "total_count": 5,
-  "score": 0.8
+  "score": 1
 }

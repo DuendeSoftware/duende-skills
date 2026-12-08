@@ -115,58 +115,57 @@ Authorization: Bearer <access_token>
 
 ### Customizing DCR Validation
 
-Extend `DynamicClientRegistrationValidator` to add custom validation logic:
+Extend `DynamicClientRegistrationValidator` and override its virtual step methods. Each step takes a `DynamicClientRegistrationContext` and returns `Task<IStepResult>`; return `StepResult.Success()` or `StepResult.Failure(errorDescription[, error])` (default error code `invalid_client_metadata`). Step names, in order: `ValidateSoftwareStatementAsync`, `SetGrantTypesAsync`, `SetRedirectUrisAsync`, `SetScopesAsync`, `SetDefaultScopes`, `SetSecretsAsync`, `SetClientNameAsync`, `SetLogoutParametersAsync`, `SetMaxAgeAsync`, `SetUserInterfaceProperties`, `SetPublicClientProperties`, `SetAccessTokenProperties`, `SetIdTokenProperties`, `SetServerSideSessionProperties` (reference/v8/dcr/validation.md).
 
 ```csharp
 public class CustomDcrValidator : DynamicClientRegistrationValidator
 {
-    protected override Task ValidateGrantTypesAsync(
+    protected override async Task<IStepResult> SetGrantTypesAsync(
         DynamicClientRegistrationContext context)
     {
         // Only allow authorization_code
-        var grantTypes = context.Request.GrantTypes;
-        if (grantTypes.Any(gt => gt != "authorization_code"))
+        if (context.Request.GrantTypes?.Any(gt => gt != "authorization_code") == true)
         {
-            context.SetError("Grant type not allowed");
-            return Task.CompletedTask;
+            return await StepResult.Failure("Grant type not allowed");
         }
 
-        return base.ValidateGrantTypesAsync(context);
+        return await base.SetGrantTypesAsync(context);
     }
 
-    protected override Task ValidateRedirectUrisAsync(
+    protected override async Task<IStepResult> SetRedirectUrisAsync(
         DynamicClientRegistrationContext context)
     {
         // Enforce HTTPS redirect URIs
-        var uris = context.Request.RedirectUris;
-        if (uris.Any(u => !u.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+        if (context.Request.RedirectUris?.Any(
+                u => !u.ToString().StartsWith("https://", StringComparison.OrdinalIgnoreCase)) == true)
         {
-            context.SetError("Redirect URIs must use HTTPS");
-            return Task.CompletedTask;
+            return await StepResult.Failure("Redirect URIs must use HTTPS");
         }
 
-        return base.ValidateRedirectUrisAsync(context);
+        return await base.SetRedirectUrisAsync(context);
     }
 
-    protected override Task SetClientDefaultsAsync(
+    protected override async Task<IStepResult> SetAccessTokenProperties(
         DynamicClientRegistrationContext context)
     {
-        // Set defaults for dynamically registered clients
-        var client = context.Client;
-        client.RequirePkce = true;
-        client.AllowOfflineAccess = false;
-        client.AccessTokenLifetime = 300; // 5 minutes
+        var result = await base.SetAccessTokenProperties(context);
+        if (result is not SuccessfulStep) return result;
 
-        return base.SetClientDefaultsAsync(context);
+        // Set defaults for dynamically registered clients
+        context.Client.RequirePkce = true;
+        context.Client.AllowOfflineAccess = false;
+        context.Client.AccessTokenLifetime = 300; // 5 minutes
+
+        return result;
     }
 }
 ```
 
-Register:
+Register it as the validator implementation with standard DI (the docs don't define a dedicated builder extension):
 
 ```csharp
-builder.Services.AddIdentityServerConfiguration()
-    .AddDynamicClientRegistrationValidator<CustomDcrValidator>();
+builder.Services.AddIdentityServerConfiguration();
+builder.Services.AddTransient<IDynamicClientRegistrationValidator, CustomDcrValidator>();
 ```
 
 ### DynamicClientRegistrationContext
@@ -180,14 +179,13 @@ Software statements are signed JWTs that contain pre-approved client metadata. V
 ```csharp
 public class SoftwareStatementDcrValidator : DynamicClientRegistrationValidator
 {
-    protected override async Task ValidateSoftwareStatementAsync(
+    protected override async Task<IStepResult> ValidateSoftwareStatementAsync(
         DynamicClientRegistrationContext context)
     {
         var softwareStatement = context.Request.SoftwareStatement;
         if (string.IsNullOrEmpty(softwareStatement))
         {
-            context.SetError("Software statement required");
-            return;
+            return await StepResult.Failure("Software statement required");
         }
 
         var handler = new JsonWebTokenHandler();
@@ -202,15 +200,14 @@ public class SoftwareStatementDcrValidator : DynamicClientRegistrationValidator
 
         if (!validationResult.IsValid)
         {
-            context.SetError("Invalid software statement");
-            return;
+            return await StepResult.Failure("Invalid software statement");
         }
 
         // Apply claims from software statement to the client
         var claims = validationResult.ClaimsIdentity;
         context.Client.ClientName = claims.FindFirst("software_name")?.Value;
 
-        await base.ValidateSoftwareStatementAsync(context);
+        return await base.ValidateSoftwareStatementAsync(context);
     }
 }
 ```
@@ -235,7 +232,7 @@ builder.Services.AddIdentityServerConfiguration()
     .AddClientConfigurationStore();
 ```
 
-Or implement `IClientConfigurationStore` for a custom backing store:
+Or implement `IClientConfigurationStore` for a custom backing store. Per the docs (reference/v8/dcr/store.md) the interface has a single member, `AddAsync(...)`; there are no Find/Update/Delete methods:
 
 ```csharp
 public class CustomClientConfigurationStore : IClientConfigurationStore
@@ -243,21 +240,6 @@ public class CustomClientConfigurationStore : IClientConfigurationStore
     public async Task AddAsync(Client client)
     {
         // Persist the dynamically registered client
-    }
-
-    public async Task<Client?> FindByClientIdAsync(string clientId)
-    {
-        // Retrieve a dynamically registered client
-    }
-
-    public async Task UpdateAsync(Client client)
-    {
-        // Update client configuration
-    }
-
-    public async Task DeleteAsync(string clientId)
-    {
-        // Remove a dynamically registered client
     }
 }
 ```
@@ -268,10 +250,8 @@ DCR can be hosted in a separate application from IdentityServer:
 
 ```csharp
 // Separate DCR host — Program.cs
-builder.Services.AddIdentityServerConfiguration(options =>
-{
-    options.IdentityServerBaseUrl = "https://identity.example.com";
-});
+builder.Services.AddIdentityServerConfiguration()
+    .AddClientConfigurationStore();
 
 builder.Services.AddAuthentication()
     .AddJwtBearer("dcr", options =>

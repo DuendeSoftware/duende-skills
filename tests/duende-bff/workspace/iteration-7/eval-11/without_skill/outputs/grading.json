@@ -3,27 +3,27 @@
   "variant": "without_skill",
   "assertions": [
     {
-      "assertion": "Server-side code contains '.AddBffBlazorClient()' in the service configuration",
-      "pass": false,
-      "rationale": "Server chain uses .AddBlazorServer(), not .AddBffBlazorClient()."
+      "assertion": "Server-side code registers BFF Blazor support ('.AddBlazorServer()' on the AddBff() builder per the docs, or '.AddBffBlazorClient()' if the response explains it), with AddBffBlazorClient used on the WASM client",
+      "pass": true,
+      "rationale": "Server chains .AddBlazorServer(); client uses AddBffBlazorClient."
     },
     {
-      "assertion": "Client-side code contains 'AddBffBlazorClient' with polling interval set to 30 seconds (TimeSpan.FromSeconds(30))",
-      "pass": false,
-      "rationale": "Sets WebAssemblyStateProviderPollingInterval = 30_000 ms, not TimeSpan.FromSeconds(30)."
+      "assertion": "Client-side code calls 'AddBffBlazorClient' and sets the polling interval to 30 seconds (e.g. WebAssemblyStateProviderPollingInterval = 30000 ms, or TimeSpan.FromSeconds(30) where the option is a TimeSpan)",
+      "pass": true,
+      "rationale": "Sets WebAssemblyStateProviderPollingInterval = 30_000."
     },
     {
       "assertion": "Client-side code contains 'AddLocalApiHttpClient<WeatherClient>()'",
       "pass": true,
-      "rationale": "Chains .AddLocalApiHttpClient<WeatherClient>()."
+      "rationale": "Calls .AddLocalApiHttpClient<WeatherClient>()."
     },
     {
       "assertion": "Server-side code contains 'AddBff()' with '.ConfigureOpenIdConnect'",
       "pass": true,
-      "rationale": "Server uses AddBff().ConfigureOpenIdConnect(...)."
+      "rationale": "Server uses AddBff().ConfigureOpenIdConnect."
     }
   ],
-  "pass_count": 2,
+  "pass_count": 4,
   "total_count": 4,
-  "score": 0.5
+  "score": 1
 }

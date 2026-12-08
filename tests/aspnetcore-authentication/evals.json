@@ -45,7 +45,7 @@
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "Program.cs configures AddJwtBearer with ForwardDefaultSelector using Selector.ForwardReferenceToken to forward reference tokens to introspection",
+        "Program.cs configures AddJwtBearer with a ForwardDefaultSelector that forwards reference (non-JWT, no '.') bearer tokens to the introspection scheme (Selector.ForwardReferenceToken or an equivalent custom selector)",
         "Program.cs configures AddOAuth2Introspection with ClientId and ClientSecret for the API",
         "Program.cs registers two authentication scheme handlers (JWT Bearer and introspection)",
         "Program.cs sets MapInboundClaims = false on the JWT Bearer handler"
@@ -139,7 +139,7 @@
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "Sets options.BackchannelHttpHandler to a SocketsHttpHandler with SslOptions.ClientCertificates (SslClientAuthenticationOptions) containing the client certificate",
+        "Sets options.BackchannelHttpHandler to a handler that presents the client certificate (e.g. SocketsHttpHandler with SslOptions.ClientCertificates, or HttpClientHandler with ClientCertificates)",
         "Notes that no ClientSecret is required because the client certificate authenticates the client on back-channel calls",
         "Implements a custom IConfigurationManager<OpenIdConnectConfiguration> that rewrites endpoints to the mtls_endpoint_aliases values from discovery",
         "Rewrites TokenEndpoint, IntrospectionEndpoint, and DeviceAuthorizationEndpoint to their mTLS aliases",

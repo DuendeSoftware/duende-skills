@@ -5,27 +5,27 @@
     {
       "assertion": "Output contains 'AddBff()' with '.ConfigureOpenIdConnect' replacing the manual AddAuthentication/AddCookie/AddOpenIdConnect setup",
       "pass": true,
-      "rationale": "Uses AddBff().ConfigureOpenIdConnect(...) in place of AddAuthentication/AddCookie/AddOpenIdConnect."
+      "rationale": "Uses AddBff().ConfigureOpenIdConnect(...).ConfigureCookies(...)."
     },
     {
       "assertion": "Does not call app.MapBffManagementEndpoints() (management endpoints are auto-registered in v4)",
       "pass": true,
-      "rationale": "Does not call MapBffManagementEndpoints(); the code comment says it was removed."
+      "rationale": "MapBffManagementEndpoints removed with comment."
     },
     {
       "assertion": "Output contains '.WithAccessToken(RequiredTokenType.User)' instead of '.RequireAccessToken(TokenType.User)'",
       "pass": true,
-      "rationale": "Remote endpoint uses .WithAccessToken(RequiredTokenType.User)."
+      "rationale": "Uses .WithAccessToken(RequiredTokenType.User)."
     },
     {
       "assertion": "Output contains '.AddRemoteApis()' since V4 requires it for remote API endpoints",
       "pass": true,
-      "rationale": "Contains .AddRemoteApis()."
+      "rationale": "Includes .AddRemoteApis()."
     },
     {
       "assertion": "Output preserves the original OIDC settings (Authority, ClientId, ClientSecret, ResponseType, scopes)",
       "pass": true,
-      "rationale": "Keeps Authority, ClientId, ClientSecret, ResponseType code and the api1 scope."
+      "rationale": "Preserves Authority, ClientId, ClientSecret, code and api1 scope."
     }
   ],
   "pass_count": 5,

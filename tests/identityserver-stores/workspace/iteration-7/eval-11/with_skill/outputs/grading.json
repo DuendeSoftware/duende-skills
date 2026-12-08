@@ -5,27 +5,27 @@
     {
       "assertion": "Program.cs uses different connection strings for configuration store and operational store",
       "pass": true,
-      "rationale": "Configuration store uses ConfigDb and operational uses OpsDb."
+      "rationale": "Uses ConfigDb for the configuration store and OpsDb for the operational store."
     },
     {
       "assertion": "Program.cs sets DefaultSchema = 'config' or similar on the configuration store options",
       "pass": true,
-      "rationale": "DefaultSchema = \"config\" on the configuration store."
+      "rationale": "options.DefaultSchema = \"config\" on the configuration store."
     },
     {
       "assertion": "Program.cs sets DefaultSchema = 'ops' or similar on the operational store options",
       "pass": true,
-      "rationale": "DefaultSchema = \"ops\" on the operational store."
+      "rationale": "options.DefaultSchema = \"ops\" on the operational store."
     },
     {
-      "assertion": "Program.cs calls MigrationsHistoryTable for at least one of the stores with a custom table name and schema",
+      "assertion": "Program.cs calls MigrationsHistoryTable to place each store's migration history table in its schema ('config' and 'ops'); the table name may be custom or the default",
       "pass": true,
-      "rationale": "MigrationsHistoryTable(\"__ConfigMigrationsHistory\", \"config\") and (\"__OperationalMigrationsHistory\", \"ops\") use custom names and schemas."
+      "rationale": "Calls MigrationsHistoryTable with the custom tables in the \"config\" and \"ops\" schemas."
     },
     {
       "assertion": "appsettings.json contains both ConfigDb and OpsDb connection strings under ConnectionStrings",
       "pass": true,
-      "rationale": "appsettings.json shows ConfigDb and OpsDb under ConnectionStrings."
+      "rationale": "appsettings ConnectionStrings has both ConfigDb and OpsDb."
     }
   ],
   "pass_count": 5,

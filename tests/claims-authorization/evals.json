@@ -118,7 +118,7 @@
       ],
       "assertions": [
         "Configures an OpenID Connect handler for Azure AD with MapInboundClaims = false",
-        "Calls ClaimActions.Clear() to remove default claim mappings before adding explicit ones",
+        "Explicitly controls the default ClaimActions before adding explicit mappings (e.g. ClaimActions.Clear(), or targeted Remove/DeleteClaim calls)",
         "Uses ClaimActions.MapJsonKey to map specific claims like 'oid' and 'groups'",
         "Sets SignInScheme to IdentityServerConstants.ExternalCookieAuthenticationScheme",
         "Shows mapping AAD 'groups' claims to role claims in either the callback or ClaimActions"

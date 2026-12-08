@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 64,
-      "passed": 49,
-      "failed": 15,
-      "pass_rate": 0.77
+      "passed": 50,
+      "failed": 14,
+      "pass_rate": 0.78
     },
     "delta": {
-      "assertions_improved": 15,
-      "delta_pass_rate": 0.23
+      "assertions_improved": 14,
+      "delta_pass_rate": 0.22
     }
   },
   "evals": [
@@ -285,16 +285,15 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 1,
-        "failed": 4,
+        "passed": 2,
+        "failed": 3,
         "total": 5,
-        "pass_rate": 0.2
+        "pass_rate": 0.4
       },
-      "delta": 0.8,
+      "delta": 0.6,
       "without_skill_failures": [
-        "The notification service implements SendLoginRequestAsync(BackchannelUserLoginRequest request, CancellationToken) and is registered via AddBackchannelAuthenticationUserNotificationService<T>()",
+        "The notification service implements SendLoginRequestAsync(BackchannelUserLoginRequest request, CancellationToken) and is registered via AddBackchannelAuthenticationUserNotificationService<T>() or services.AddTransient<IBackchannelAuthenticationUserNotificationService, T>()",
         "Code uses request.BindingMessage and treats request.InternalId as sensitive (not exposed in the notification)",
-        "Ownership is verified by comparing request.Subject.GetSubjectId() to the current user before completing",
         "Approval calls CompleteLoginRequestAsync with a CompleteBackchannelLoginRequest whose ScopesValuesConsented is set (empty/null to deny), and the response notes the server rejects scopes not in the original CIBA request"
       ]
     }

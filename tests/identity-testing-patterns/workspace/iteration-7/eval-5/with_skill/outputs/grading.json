@@ -5,27 +5,27 @@
     {
       "assertion": "Test with role=admin claims asserts HttpStatusCode.NoContent (204)",
       "pass": true,
-      "rationale": "`DeleteProduct_AsAdmin_Returns204` sets role=admin and asserts HttpStatusCode.NoContent."
+      "rationale": "Admin test asserts HttpStatusCode.NoContent."
     },
     {
       "assertion": "Test with role=viewer claims asserts HttpStatusCode.Forbidden (403)",
       "pass": true,
-      "rationale": "`DeleteProduct_AsViewer_Returns403` sets role=viewer and asserts HttpStatusCode.Forbidden."
+      "rationale": "Viewer test asserts HttpStatusCode.Forbidden."
     },
     {
       "assertion": "Test with no claims (unauthenticated) asserts HttpStatusCode.Unauthorized (401)",
       "pass": true,
-      "rationale": "`DeleteProduct_Unauthenticated_Returns401` clears claims and asserts HttpStatusCode.Unauthorized."
+      "rationale": "Unauthenticated test clears claims and asserts HttpStatusCode.Unauthorized."
     },
     {
-      "assertion": "Each test sets distinct claims via the TestClaimsProvider before making the request",
+      "assertion": "Each test sets distinct claims/roles for its request through the TestAuthHandler mechanism (e.g. a TestClaimsProvider or per-request test headers)",
       "pass": true,
-      "rationale": "Each test calls `_factory.ClaimsProvider.SetClaims(...)` or `ClearClaims()` with distinct claims before the request."
+      "rationale": "Each test sets its own claims through TestClaimsProvider.SetClaims/ClearClaims used by TestAuthHandler."
     },
     {
       "assertion": "Uses IClassFixture<T> or equivalent to share the WebApplicationFactory across tests",
       "pass": true,
-      "rationale": "`DeleteProductAuthorizationTests : IClassFixture<ApiFactory>` shares the factory."
+      "rationale": "Test class implements IClassFixture<ApiFactory>."
     }
   ],
   "pass_count": 5,

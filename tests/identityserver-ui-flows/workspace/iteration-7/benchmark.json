@@ -14,13 +14,13 @@
     },
     "without_skill": {
       "total_assertions": 63,
-      "passed": 39,
-      "failed": 24,
-      "pass_rate": 0.62
+      "passed": 41,
+      "failed": 22,
+      "pass_rate": 0.65
     },
     "delta": {
-      "assertions_improved": 24,
-      "delta_pass_rate": 0.38
+      "assertions_improved": 22,
+      "delta_pass_rate": 0.35
     }
   },
   "evals": [
@@ -52,14 +52,13 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 1,
-        "failed": 4,
+        "passed": 2,
+        "failed": 3,
         "total": 5,
-        "pass_rate": 0.2
+        "pass_rate": 0.4
       },
-      "delta": 0.8,
+      "delta": 0.6,
       "without_skill_failures": [
-        "Issues the tenant claim by setting IdentityServerUser.Tenant when signing in",
         "Sets IdentityServerOptions.ValidateTenantOnAuthorization = true so a mismatching or missing session tenant shows the login page again",
         "Warns the tenant value is an untrusted client-supplied hint and the user's membership must be verified server-side",
         "Notes the tenant claim is only in the session cookie and must be emitted by the profile service to appear in tokens, and that this is not the same as Spaces"
@@ -294,15 +293,14 @@
         "pass_rate": 1
       },
       "without_skill": {
-        "passed": 2,
-        "failed": 3,
+        "passed": 3,
+        "failed": 2,
         "total": 5,
-        "pass_rate": 0.4
+        "pass_rate": 0.6
       },
-      "delta": 0.6,
+      "delta": 0.4,
       "without_skill_failures": [
         "Response notes that this makes IdentityServer advertise 'create' in prompt_values_supported (discovery) and that prompt=create is ignored if CreateAccountUrl is unset",
-        "The client triggers the flow with Results.Challenge using OpenIdConnectChallengeProperties with Prompt = 'create'",
         "The registration handler calls GetAuthorizationContextAsync(returnUrl) and redirects away when it returns null to prevent open redirect"
       ]
     },

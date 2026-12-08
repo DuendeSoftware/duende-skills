@@ -659,7 +659,7 @@ proxyBuilder.LoadFromMemory(
             ClusterId = "api-cluster",
             Match = new RouteMatch { Path = "/api/{**catch-all}" }
         }
-        .WithAccessToken(TokenType.User)      // Note: YARP uses TokenType, not RequiredTokenType
+        .WithAccessToken(RequiredTokenType.User)      // v4: same RequiredTokenType enum as remote APIs
         .WithAntiforgeryCheck()
     ],
     clusters:
@@ -732,13 +732,14 @@ When using JSON configuration instead of `LoadFromMemory`, set BFF behavior via 
 
 ### YARP Code Configuration Extensions
 
-Note: YARP routes use `TokenType` (not `RequiredTokenType` which is used by `MapRemoteBffApiEndpoint`).
+In v4, YARP routes and remote APIs both use `RequiredTokenType` (namespace `Duende.Bff.AccessTokenManagement`); the old `TokenType` enum was renamed (bff-v3-to-v4.md:64). JSON metadata values (`User`, `Client`, `UserOrClient`, `UserOrNone`, `None`) are unchanged.
 
-| Extension                         | Purpose                        |
-| --------------------------------- | ------------------------------ |
-| `WithAccessToken(TokenType.User)` | Attach user access token       |
-| `WithAntiforgeryCheck()`          | Enable anti-forgery validation |
-| `WithOptionalUserAccessToken()`   | Attach user token if available |
+| Extension                                   | Purpose                        |
+| ------------------------------------------- | ------------------------------ |
+| `WithAccessToken(RequiredTokenType.User)`   | Require user access token      |
+| `WithAccessToken(RequiredTokenType.UserOrNone)` | Attach user token if available |
+| `WithAccessTokenRetriever<T>()`             | Custom token retriever         |
+| `WithAntiforgeryCheck()`                    | Enable anti-forgery validation |
 
 ---
 

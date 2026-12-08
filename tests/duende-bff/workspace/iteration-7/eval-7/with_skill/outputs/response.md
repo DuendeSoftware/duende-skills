@@ -1,69 +1,35 @@
 # Random logouts across 3 BFF instances
 
-There are two independent causes, and you probably need to fix both.
+Two per-instance state stores are breaking you:
 
-## 1. Data Protection keys aren't shared (the main cause)
-The auth cookie (and the OIDC correlation and nonce cookies) is encrypted with ASP.NET Core Data Protection. By default, each instance generates its own key ring, so a cookie issued by instance A can't be decrypted by B. B sees an anonymous user, and the user appears logged out.
+1. **Data Protection keys** – the auth cookie (and OIDC correlation/nonce cookies) are encrypted with Data Protection. By default every instance has its own key ring, so a cookie issued by instance A can't be decrypted by B → user seen as anonymous.
+2. **Server-side sessions** – if you use `AddServerSideSessions()` (in-memory), the session only exists on the instance that created it.
 
-Fix: share and protect one key ring, with the same application name everywhere.
+## Fix
 
 ```csharp
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
+
+// 1. Shared, protected key ring + common application name
 builder.Services.AddDataProtection()
     .SetApplicationName("my-bff")
-    .PersistKeysToAzureBlobStorage(new Uri(builder.Configuration["DataProtection:BlobUri"]!), new DefaultAzureCredential())
-    .ProtectKeysWithAzureKeyVault(new Uri(builder.Configuration["DataProtection:KeyUri"]!), new DefaultAzureCredential());
+    .PersistKeysToDbContext<DataProtectionKeysContext>();   // or:
+    // .PersistKeysToAzureBlobStorage(...).ProtectKeysWithAzureKeyVault(...)
+    // .PersistKeysToStackExchangeRedis(...)
 
-// or, with a database:
-// builder.Services.AddDataProtection()
-//     .SetApplicationName("my-bff")
-//     .PersistKeysToDbContext<DataProtectionKeysDbContext>();
-```
-
-## 2. Server-side sessions in memory
-If you use `.AddServerSideSessions()` without a persistent store, each node keeps its own in-memory sessions. The cookie only holds a session ID, so another node can't find the session. Sessions are also lost on restart. Use a shared store:
-
-```csharp
+// 2. Shared, durable server-side session store
 builder.Services.AddBff()
-    .ConfigureOpenIdConnect(/* ... */)
+    .ConfigureOpenIdConnect(options => { /* ... */ })
     .AddEntityFrameworkServerSideSessions(options =>
         options.UseSqlServer(builder.Configuration.GetConnectionString("BffSessions")))
     .AddSessionCleanupBackgroundProcess();
 ```
 
-(Package `Duende.BFF.EntityFramework`, then run `dotnet ef migrations add UserSessions -c SessionDbContext` and `dotnet ef database update`.)
-
-## Full sketch
-
 ```csharp
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddDataProtection()
-    .SetApplicationName("my-bff")
-    .PersistKeysToDbContext<DataProtectionKeysDbContext>();
-
-builder.Services.AddBff()
-    .ConfigureOpenIdConnect(options =>
-    {
-        options.Authority = "https://idp.example.com";
-        options.ClientId = "spa-bff-client";
-        options.ClientSecret = "secret";
-        options.ResponseType = "code";
-        options.SaveTokens = true;
-        options.Scope.Add("offline_access");
-    })
-    .AddEntityFrameworkServerSideSessions(o =>
-        o.UseSqlServer(builder.Configuration.GetConnectionString("BffSessions")))
-    .AddSessionCleanupBackgroundProcess();
-
-builder.Services.AddAuthorization();
-
-var app = builder.Build();
-app.UseForwardedHeaders();   // behind a load balancer
-app.UseRouting();
-app.UseAuthentication();
-app.UseBff();
-app.UseAuthorization();
-app.Run();
+// ❌ broken in clusters
+builder.Services.AddDataProtection();           // keys per instance
+builder.Services.AddBff().AddServerSideSessions(); // in-memory sessions
 ```
 
-Sticky sessions only hide the problem: restarts and failover still log users out. Use shared keys and a shared session store instead. Also upgrade all nodes together when the session schema changes.
+Also: every instance must use the same keys (not ephemeral/container-local filesystem) and protect them at rest; if behind a TLS-terminating LB configure forwarded headers. Sticky sessions only mask the problem (restarts/scale-out still log people out). See https://docs.duendesoftware.com/general/data-protection/.

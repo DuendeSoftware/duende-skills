@@ -5,30 +5,30 @@
     {
       "assertion": "Creates a class that extends DynamicClientRegistrationValidator",
       "pass": true,
-      "rationale": "StrictDcrValidator : DynamicClientRegistrationValidator."
+      "rationale": "StrictDcrValidator derives from DynamicClientRegistrationValidator."
     },
     {
-      "assertion": "Overrides ValidateGrantTypesAsync to reject grant types other than authorization_code",
-      "pass": true,
-      "rationale": "ValidateGrantTypesAsync returns a failure for anything other than authorization_code."
-    },
-    {
-      "assertion": "Overrides ValidateRedirectUrisAsync to enforce HTTPS on all redirect URIs",
-      "pass": true,
-      "rationale": "ValidateRedirectUrisAsync requires absolute HTTPS URIs."
-    },
-    {
-      "assertion": "Sets RequirePkce = true in SetClientDefaultsAsync or equivalent override",
-      "pass": true,
-      "rationale": "SetClientDefaultsAsync sets context.Client.RequirePkce = true."
-    },
-    {
-      "assertion": "Registers the validator using AddDynamicClientRegistrationValidator<T>() on the configuration builder",
+      "assertion": "Overrides the grant-type validation step (SetGrantTypesAsync) to reject grant types other than authorization_code, returning a failed step result",
       "pass": false,
-      "rationale": "Registers it with services.AddTransient<IDynamicClientRegistrationValidator, StrictDcrValidator>() instead of AddDynamicClientRegistrationValidator<T>()."
+      "rationale": "Overrides ValidateGrantTypesAsync, which is not a step on the base class (the documented step is SetGrantTypesAsync), so the override would not compile."
+    },
+    {
+      "assertion": "Overrides the redirect-URI validation step (SetRedirectUrisAsync) to reject non-HTTPS redirect URIs, returning a failed step result",
+      "pass": false,
+      "rationale": "Overrides ValidateRedirectUrisAsync, which does not exist (documented: SetRedirectUrisAsync)."
+    },
+    {
+      "assertion": "Ensures the registered client has RequirePkce = true (set in an overridden validation step, e.g. SetPublicClientProperties or after calling the base step)",
+      "pass": false,
+      "rationale": "Sets RequirePkce in an override of SetClientDefaultsAsync, which is not a documented validation step, so the PKCE enforcement would not compile/run."
+    },
+    {
+      "assertion": "Registers the custom validator as IDynamicClientRegistrationValidator, via AddDynamicClientRegistrationValidator<T>() or services.AddTransient<IDynamicClientRegistrationValidator, T>()",
+      "pass": true,
+      "rationale": "Registers it with AddTransient<IDynamicClientRegistrationValidator, StrictDcrValidator>()."
     }
   ],
-  "pass_count": 4,
+  "pass_count": 2,
   "total_count": 5,
-  "score": 0.8
+  "score": 0.4
 }

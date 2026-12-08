@@ -3,32 +3,32 @@
   "variant": "without_skill",
   "assertions": [
     {
-      "assertion": "Program.cs contains 'AddReverseProxy()' with '.AddBffExtensions()'",
-      "pass": false,
-      "rationale": "Main Program.cs uses AddBff().AddYarpConfig; AddReverseProxy().AddBffExtensions() appears only in a comment and a fallback snippet."
+      "assertion": "Program.cs registers YARP with BFF extensions, either 'AddReverseProxy().AddBffExtensions()' or the BFF 4.x 'AddBff().AddYarpConfig(...)'",
+      "pass": true,
+      "rationale": "Uses AddBff().AddYarpConfig(...), with AddReverseProxy().AddBffExtensions() alternative."
     },
     {
-      "assertion": "Program.cs contains 'LoadFromMemory' with RouteConfig and ClusterConfig",
-      "pass": false,
-      "rationale": "The main code passes routes to AddYarpConfig; LoadFromMemory appears only in an alternative snippet."
+      "assertion": "Routes and clusters are defined in code (RouteConfig and ClusterConfig passed to 'LoadFromMemory' or to 'AddYarpConfig'), not appsettings.json",
+      "pass": true,
+      "rationale": "RouteConfig/ClusterConfig are defined in code passed to AddYarpConfig."
     },
     {
-      "assertion": "Program.cs contains '.WithAccessToken(TokenType.User)' on the RouteConfig (YARP uses TokenType, not RequiredTokenType)",
-      "pass": false,
-      "rationale": "Uses .WithAccessToken(RequiredTokenType.User) instead of TokenType.User."
+      "assertion": "The RouteConfig calls '.WithAccessToken(RequiredTokenType.User)' (or the older TokenType.User) to attach the user's access token",
+      "pass": true,
+      "rationale": "RouteConfig chains .WithAccessToken(RequiredTokenType.User)."
     },
     {
       "assertion": "Program.cs contains '.WithAntiforgeryCheck()' on the RouteConfig",
       "pass": true,
-      "rationale": "RouteConfig has .WithAntiforgeryCheck()."
+      "rationale": "RouteConfig chains .WithAntiforgeryCheck()."
     },
     {
       "assertion": "Program.cs contains 'MapReverseProxy' with a pipeline that calls 'UseAntiforgeryCheck()'",
       "pass": true,
-      "rationale": "MapReverseProxy pipeline calls proxyApp.UseAntiforgeryCheck()."
+      "rationale": "MapReverseProxy pipeline calls UseAntiforgeryCheck()."
     }
   ],
-  "pass_count": 2,
+  "pass_count": 5,
   "total_count": 5,
-  "score": 0.4
+  "score": 1
 }

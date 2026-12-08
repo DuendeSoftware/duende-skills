@@ -1,15 +1,13 @@
-# Production server-side sessions with EF Core and SQL Server (BFF v4)
+# Production server-side sessions with EF Core + SQL Server
 
-## Packages
-
-```
+Packages:
+```bash
 dotnet add package Duende.BFF.EntityFramework
 dotnet add package Microsoft.EntityFrameworkCore.SqlServer
 dotnet add package Microsoft.EntityFrameworkCore.Design
 ```
 
-## Program.cs
-
+`Program.cs`:
 ```csharp
 using Duende.Bff;
 using Microsoft.EntityFrameworkCore;
@@ -17,11 +15,10 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("BffSessions");
-var migrationsAssembly = typeof(Program).Assembly.GetName().Name;
 
 builder.Services.AddBff(options =>
     {
-        options.SessionCleanupInterval = TimeSpan.FromMinutes(10);
+        options.SessionCleanupInterval = TimeSpan.FromMinutes(10); // default is 10 min, set explicitly
     })
     .ConfigureOpenIdConnect(options =>
     {
@@ -30,21 +27,20 @@ builder.Services.AddBff(options =>
         options.ClientSecret = builder.Configuration["Oidc:ClientSecret"];
         options.ResponseType = "code";
         options.ResponseMode = "query";
-        options.GetClaimsFromUserInfoEndpoint = true;
         options.SaveTokens = true;
+        options.GetClaimsFromUserInfoEndpoint = true;
         options.MapInboundClaims = false;
         options.Scope.Clear();
         options.Scope.Add("openid");
         options.Scope.Add("profile");
         options.Scope.Add("offline_access");
     })
-    .ConfigureCookies(o => o.Cookie.SameSite = SameSiteMode.Lax)
     .AddEntityFrameworkServerSideSessions(options =>
     {
         options.UseSqlServer(connectionString,
-            sql => sql.MigrationsAssembly(migrationsAssembly));
+            sql => sql.MigrationsAssembly(typeof(Program).Assembly.GetName().Name));
     })
-    .AddSessionCleanupBackgroundProcess();   // v4: replaces the removed EnableSessionCleanup option
+    .AddSessionCleanupBackgroundProcess(); // v4: replaces EnableSessionCleanup
 
 builder.Services.AddAuthorization();
 
@@ -55,28 +51,24 @@ app.UseAuthentication();
 app.UseBff();
 app.UseAuthorization();
 
-app.MapGet("/", () => "Hello World");
-
 app.Run();
 ```
 
-## appsettings.json
-
+`appsettings.json`:
 ```json
 "ConnectionStrings": {
   "BffSessions": "Server=...;Database=BffSessions;Trusted_Connection=True;TrustServerCertificate=True"
 }
 ```
 
-## Create the schema
-
+Create the schema:
 ```bash
 dotnet ef migrations add UserSessions -o Migrations -c SessionDbContext
 dotnet ef database update -c SessionDbContext
 ```
 
-## Notes
-- With server-side sessions, the cookie holds only a session ID. Claims, access tokens and refresh tokens live in SQL Server, which keeps the cookie small and lets you revoke sessions from the server.
-- `SessionCleanupInterval` defaults to 10 minutes. It's set explicitly above to match your requirement. In v4 the cleanup job only runs if you call `.AddSessionCleanupBackgroundProcess()`.
-- If you run more than one instance, also configure a shared Data Protection key ring (for example `PersistKeysToDbContext<...>()`).
-- Schema upgrades to the session store don't support rolling upgrades. Upgrade all instances together.
+Notes:
+- With server-side sessions the cookie holds only a session id; tokens (incl. refresh tokens) live in SQL Server.
+- v4 removed `EnableSessionCleanup`; use `.AddSessionCleanupBackgroundProcess()`.
+- In a multi-instance deployment, also configure a shared Data Protection key ring.
+- Schema-changing upgrades don't support rolling upgrades; upgrade all instances together.

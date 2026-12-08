@@ -29,7 +29,7 @@
       "assertions": [
         "A class implementing IClientStore is created with a constructor accepting IMongoDatabase",
         "The FindClientByIdAsync method does NOT include a CancellationToken parameter (v7 target)",
-        "Registration calls AddClientStore<T> where T is the custom store class",
+        "The custom store class is registered as the client store (AddClientStore<T>, or AddClientStoreCache<T>, which registers T itself)",
         "Registration calls AddInMemoryCaching() and AddClientStoreCache<T>() to wrap the custom store with caching",
         "ClientStoreExpiration is set to TimeSpan.FromMinutes(5) or equivalent 5-minute duration"
       ]
@@ -178,7 +178,7 @@
         "Program.cs uses different connection strings for configuration store and operational store",
         "Program.cs sets DefaultSchema = 'config' or similar on the configuration store options",
         "Program.cs sets DefaultSchema = 'ops' or similar on the operational store options",
-        "Program.cs calls MigrationsHistoryTable for at least one of the stores with a custom table name and schema",
+        "Program.cs calls MigrationsHistoryTable to place each store's migration history table in its schema ('config' and 'ops'); the table name may be custom or the default",
         "appsettings.json contains both ConfigDb and OpsDb connection strings under ConnectionStrings"
       ]
     },

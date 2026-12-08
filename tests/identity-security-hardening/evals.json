@@ -92,7 +92,7 @@
         "Program.cs sets ServerSideSessions.ExpiredSessionsTriggerBackchannelLogout = true",
         "Program.cs calls AddServerSideSessions() on the IdentityServer builder",
         "The web.app client has BackChannelLogoutUri set to a valid HTTPS URL",
-        "Program.cs sets Authentication.CoordinateClientLifetimesWithUserSession = true"
+        "Coordinates client token lifetimes with the user session, either globally (Authentication.CoordinateClientLifetimesWithUserSession = true) or per client (CoordinateLifetimeWithUserSession = true)"
       ]
     },
     {
@@ -118,7 +118,7 @@
       "expected_output": "PKCE required on all authorization code clients (RequirePkce = true, never disabled), exact-match redirect URIs (no wildcards), and principle of least grant (no unused grant types, no implicit flow).",
       "files": [],
       "assertions": [
-        "Output identifies RequirePkce = true as a required control and warns against setting it to false",
+        "Output identifies PKCE (RequirePkce = true, code flow) as a required control for clients",
         "Output identifies exact-match fully-qualified redirect URIs with no wildcards as required",
         "Output identifies restricting grant types to only what a client needs (principle of least grant) and removing implicit flow"
       ]

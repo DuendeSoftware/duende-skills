@@ -5,22 +5,22 @@
     {
       "assertion": "Explains that DefaultAccessTokenRetriever is internal in v4 and cannot be inherited",
       "pass": true,
-      "rationale": "Says the default implementation is now internal/sealed and can't be subclassed."
+      "rationale": "States the default implementation is internal/sealed and can't be subclassed."
     },
     {
       "assertion": "Shows implementing IAccessTokenRetriever interface directly",
       "pass": true,
-      "rationale": "Class implements IAccessTokenRetriever directly."
+      "rationale": "Implements IAccessTokenRetriever directly."
     },
     {
       "assertion": "Shows registration via WithAccessTokenRetriever<T>() on the remote API endpoint",
       "pass": true,
-      "rationale": "Uses .WithAccessTokenRetriever<HeaderBasedTokenRetriever>() on MapRemoteBffApiEndpoint."
+      "rationale": "Registers .WithAccessTokenRetriever<HeaderBasedTokenRetriever>()."
     },
     {
       "assertion": "Mentions AccessTokenResult and its implementations (BearerTokenResult, DPoPTokenResult, NoAccessTokenResult, or AccessTokenRetrievalError)",
       "pass": true,
-      "rationale": "Names AccessTokenResult types BearerTokenResult, DPoPTokenResult, NoAccessTokenResult and AccessTokenRetrievalError."
+      "rationale": "Mentions BearerTokenResult, DPoPTokenResult and AccessTokenRetrievalError."
     }
   ],
   "pass_count": 4,

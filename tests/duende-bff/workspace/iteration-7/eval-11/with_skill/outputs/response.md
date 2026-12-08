@@ -1,8 +1,6 @@
-# Blazor WASM with BFF
+# Blazor WASM + BFF
 
-Packages: the server project needs `Duende.BFF` and `Duende.BFF.Blazor`. The client project needs `Duende.BFF.Blazor.Client`.
-
-## Server: `Program.cs` (host project)
+## Server project `Program.cs`
 
 ```csharp
 using Duende.Bff;
@@ -27,28 +25,23 @@ builder.Services.AddBff()
         options.Scope.Clear();
         options.Scope.Add("openid");
         options.Scope.Add("profile");
+        options.Scope.Add("api1");
         options.Scope.Add("offline_access");
     })
-    .ConfigureCookies(o => o.Cookie.SameSite = SameSiteMode.Lax)
-    .AddBffBlazorClient();       // auth state provider for prerendering and server-side Blazor
+    .AddBffBlazorClient();   // (Duende.BFF.Blazor) server-side support for WASM clients
 
-builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-app.UseWebAssemblyDebugging(); // dev only
-app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseBff();
 app.UseAuthorization();
 app.UseAntiforgery();
 
-// Local API that WeatherClient calls
-app.MapGet("/WeatherForecast", () =>
-        Enumerable.Range(1, 5).Select(i => new WeatherForecast(
-            DateOnly.FromDateTime(DateTime.Now.AddDays(i)), Random.Shared.Next(-20, 55), "Mild")))
+// local API used by WeatherClient
+app.MapGet("/api/weather", () => Results.Ok(new[] { new { Date = DateTime.Today, TempC = 21 } }))
     .RequireAuthorization()
     .AsBffApiEndpoint();
 
@@ -59,7 +52,7 @@ app.MapRazorComponents<App>()
 app.Run();
 ```
 
-## Client: `Program.cs` (WASM project)
+## Client (WASM) `Program.cs`
 
 ```csharp
 using Duende.Bff.Blazor.Client;
@@ -69,34 +62,19 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
 builder.Services.AddBffBlazorClient(options =>
 {
-    options.Polling = new BffBlazorClientPollingOptions
-    {
-        Interval = TimeSpan.FromSeconds(30)   // default is 5 seconds
-    };
+    options.WebAssemblyStateProviderPollingInterval = 30000; // ms = 30 seconds (default 5000)
 });
 
-builder.Services.AddCascadingAuthenticationState();
-builder.Services.AddAuthorizationCore();
-
-// Typed client for local BFF API calls: base address is the host, X-CSRF header added automatically
+// typed HttpClient that calls local APIs on the BFF host (adds X-CSRF, sends cookie)
 builder.Services.AddLocalApiHttpClient<WeatherClient>();
 
 await builder.Build().RunAsync();
-```
 
-## WeatherClient
-
-```csharp
 public class WeatherClient(HttpClient client)
 {
-    public Task<WeatherForecast[]?> GetForecasts() =>
-        client.GetFromJsonAsync<WeatherForecast[]>("WeatherForecast");
+    public Task<WeatherForecast[]?> GetAsync() =>
+        client.GetFromJsonAsync<WeatherForecast[]>("api/weather");
 }
-
-public record WeatherForecast(DateOnly Date, int TemperatureC, string Summary);
 ```
 
-## Notes
-- The WASM client never sees tokens. It polls `/bff/user` every 30 s to keep its authentication state in sync and notice when the session expires.
-- Clients from `AddLocalApiHttpClient<T>` send the `X-CSRF: 1` header that `.AsBffApiEndpoint()` requires.
-- For remote APIs proxied by the host, use `AddRemoteApiHttpClient<T>`. Its base path comes from `RemoteApiPath` (default `/api/remote`).
+Packages: `Duende.BFF.Blazor` (server) and `Duende.BFF.Blazor.Client` (WASM). The polling interval controls how often `/bff/user` is polled to detect session expiry; `WebAssemblyStateProviderPollingDelay` (default 1000 ms) sets the initial delay. For remote APIs use `RemoteApiPath` + `AddRemoteApiHttpClient<T>()`.

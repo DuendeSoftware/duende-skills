@@ -54,7 +54,7 @@
       ],
       "assertions": [
         "States that EF migrations are required even if not using SAML",
-        "Shows the migration command: dotnet ef migrations add Update_DuendeIdentityServer_v8_0",
+        "Shows the dotnet ef migrations add command(s) to create the v8 migration (any migration name) for the IdentityServer DbContexts",
         "Mentions that v8 adds SAML-related tables to the schema",
         "Includes dotnet ef database update or equivalent to apply the migration"
       ]

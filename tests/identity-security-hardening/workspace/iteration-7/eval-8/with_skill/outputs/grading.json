@@ -3,19 +3,19 @@
   "variant": "with_skill",
   "assertions": [
     {
-      "assertion": "Output identifies RequirePkce = true as a required control and warns against setting it to false",
+      "assertion": "Output identifies PKCE (RequirePkce = true, code flow) as a required control for clients",
       "pass": true,
-      "rationale": "Step 1 is RequirePkce = true, with 'Never set it to false'."
+      "rationale": "Step 1 requires PKCE on code clients with RequirePkce = true and never disabling it."
     },
     {
       "assertion": "Output identifies exact-match fully-qualified redirect URIs with no wildcards as required",
       "pass": true,
-      "rationale": "Step 3 is exact-match, fully qualified redirect URIs with no wildcards."
+      "rationale": "Step 3 mandates exact-match fully qualified redirect URIs and shows the wildcard as wrong."
     },
     {
       "assertion": "Output identifies restricting grant types to only what a client needs (principle of least grant) and removing implicit flow",
       "pass": true,
-      "rationale": "Step 2 is restricting grant types per client, with no implicit flow."
+      "rationale": "Step 2 restricts grant types per client (least grant) and rejects implicit flow per RFC 9700."
     }
   ],
   "pass_count": 3,

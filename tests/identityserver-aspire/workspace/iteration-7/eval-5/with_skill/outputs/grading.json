@@ -5,22 +5,22 @@
     {
       "assertion": "The response identifies the root cause as the API starting before IdentityServer is ready",
       "pass": true,
-      "rationale": "Cause section: Aspire starts projects in parallel so the API comes up before IdentityServer is ready."
+      "rationale": "States the API starts before IdentityServer is ready because Aspire starts projects in parallel."
     },
     {
       "assertion": "The response recommends using .WaitFor(identityServer) on the API project in the AppHost",
       "pass": true,
-      "rationale": "API has `.WaitFor(identityServer)` marked as the key fix."
+      "rationale": "AppHost chains .WaitFor(identityServer) on the API, called the key fix."
     },
     {
-      "assertion": "The response recommends using .WithReference(identityServer) on the API project to make the endpoint URL available",
+      "assertion": "The response passes the IdentityServer endpoint URL to the API project from the AppHost (via .WithReference(identityServer) or .WithEnvironment with identityServer's endpoint)",
       "pass": true,
-      "rationale": "API uses `.WithReference(identityServer)`, explained as providing the URL."
+      "rationale": "Uses both .WithReference(identityServer) and WithEnvironment with identityServer.GetEndpoint(\"https\")."
     },
     {
       "assertion": "The response mentions that IdentityServer needs health checks (e.g., MapHealthChecks or /health endpoint) for WaitFor to work",
       "pass": true,
-      "rationale": "Section 'IdentityServer: health checks' says WaitFor needs it and shows MapHealthChecks(\"/health\")."
+      "rationale": "Says WaitFor needs a readiness signal and shows app.MapHealthChecks(\"/health\")."
     }
   ],
   "pass_count": 4,

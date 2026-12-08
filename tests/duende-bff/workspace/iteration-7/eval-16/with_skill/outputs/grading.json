@@ -5,27 +5,27 @@
     {
       "assertion": "Explains the BFF now removes the Cookie request header on every YARP-proxied route so the BFF session cookie never reaches remote APIs",
       "pass": true,
-      "rationale": "Explains every YARP route now strips Cookie so the BFF session cookie never leaves."
+      "rationale": "Explains 4.3.1 removes the browser Cookie header from every YARP request so the session cookie doesn't leak."
     },
     {
       "assertion": "Recommends authenticating the remote API with the access token the BFF attaches instead of cookies",
       "pass": true,
-      "rationale": "Recommends having the API authenticate with the access token BFF attaches."
+      "rationale": "Recommends authenticating the API with the attached access token via WithAccessToken."
     },
     {
       "assertion": "Mentions BffOptions.RemoveCookieHeaderFromYarpRequests = false as an opt-out and warns that it forwards the BFF session cookie to proxied APIs (suggesting per-route removal of the Cookie header via a YARP transform is a bonus)",
       "pass": true,
-      "rationale": "Shows RemoveCookieHeaderFromYarpRequests = false with a warning that it forwards the session cookie, plus per-route removal."
+      "rationale": "Shows RemoveCookieHeaderFromYarpRequests = false with a warning it forwards the session cookie, plus per-route removal."
     },
     {
       "assertion": "Explains remote APIs defined on a frontend (WithRemoteApis or configuration) now require the X-CSRF: 1 anti-forgery header, otherwise the BFF returns 401",
       "pass": true,
-      "rationale": "Explains frontend remote APIs (AddRemoteApi/WithRemoteApis/config) now require X-CSRF: 1 or return 401."
+      "rationale": "Explains frontend remote APIs now require X-CSRF: 1 or return 401."
     },
     {
       "assertion": "Mentions there is no per-API opt-out and that BffOptions.DisableAntiForgeryCheck is the only delegate-based way to skip the check",
       "pass": true,
-      "rationale": "States there's no per-API opt-out and names the BffOptions.DisableAntiForgeryCheck delegate."
+      "rationale": "States there is no per-API skip and DisableAntiForgeryCheck delegate is the way."
     }
   ],
   "pass_count": 5,

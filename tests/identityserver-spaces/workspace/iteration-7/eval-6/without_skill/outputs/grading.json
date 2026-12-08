@@ -3,27 +3,27 @@
   "variant": "without_skill",
   "assertions": [
     {
-      "assertion": "Injects ISpaceContextAccessor into a scoped UI service and reads the resolved SpaceId",
-      "pass": false,
-      "rationale": "Injects ISpaceContextAccessor directly into the PageModel (not a scoped UI service) and uses an invented .Current instead of reading SpaceId."
+      "assertion": "Injects ISpaceContextAccessor (into a scoped UI service or the page/controller) and reads the resolved SpaceId",
+      "pass": true,
+      "rationale": "LoginModel injects ISpaceContextAccessor and reads space.Id from the resolved space."
     },
     {
       "assertion": "States Spaces do not add per-space UI/branding; you load your own space-aware settings",
       "pass": false,
-      "rationale": "Doesn't say Spaces lack built-in branding, though it uses its own _brandingStore."
+      "rationale": "Never states that Spaces provide no per-space branding; it just assumes a _brandingStore without explaining this."
     },
     {
       "assertion": "Advises preferring the resolved space over trusting a client-supplied tenant: acr_values hint",
       "pass": true,
-      "rationale": "Says the resolved space is authoritative and acr_values shouldn't be trusted."
+      "rationale": "Explicitly says not to trust client-supplied acr_values and to use the resolved space as authoritative."
     },
     {
       "assertion": "Notes space resolution is independent of acr_values and runs before routing",
       "pass": false,
-      "rationale": "Says middleware resolves before the page runs, but never ties this to routing or says it's independent of acr_values."
+      "rationale": "Says the space is resolved by middleware before the page runs, but never says it runs before routing; the independence from acr_values is only implied."
     }
   ],
-  "pass_count": 1,
+  "pass_count": 2,
   "total_count": 4,
-  "score": 0.25
+  "score": 0.5
 }

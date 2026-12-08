@@ -10,27 +10,27 @@
     {
       "assertion": "Calls AddIdentityServerConfiguration() on the service collection",
       "pass": true,
-      "rationale": "Calls builder.Services.AddIdentityServerConfiguration() in Program.cs."
+      "rationale": "Calls builder.Services.AddIdentityServerConfiguration()."
     },
     {
       "assertion": "Calls MapDynamicClientRegistration() to map the DCR endpoint",
       "pass": true,
-      "rationale": "Calls app.MapDynamicClientRegistration() with a comment that it maps POST /connect/dcr."
+      "rationale": "Calls app.MapDynamicClientRegistration() to map /connect/dcr."
     },
     {
-      "assertion": "Notes that MapDynamicClientRegistration() is an endpoint-routing call from the Duende.IdentityServer.Configuration package, placed in the pipeline/endpoint routing (e.g. ConfigurePipeline) alongside UseIdentityServer()",
+      "assertion": "Places MapDynamicClientRegistration() in the app's request pipeline / endpoint mapping (e.g. after UseIdentityServer() when sharing the IdentityServer host), not in service registration",
       "pass": true,
-      "rationale": "Places MapDynamicClientRegistration() in the endpoint section after UseIdentityServer()/UseAuthorization(), adds the Configuration package and notes both calls are needed; the link between the call and the package is stated loosely but is clear enough."
+      "rationale": "Maps the endpoint in the pipeline after UseIdentityServer()/UseAuthorization(), separate from service registration."
     },
     {
       "assertion": "Mentions the DCR edition/license requirement (Standard Edition or higher; legacy Business/Enterprise need a compatible license key); mentioning that the same license key covers IdentityServer and the Configuration API is a bonus",
       "pass": true,
-      "rationale": "Opening note names Standard (or legacy Business/Enterprise with a new-format key), Advanced or Custom, and says the same key covers IdentityServer and the Configuration API."
+      "rationale": "States Standard edition or higher, legacy Business/Enterprise with a new-format key, and that the same key covers both."
     },
     {
       "assertion": "The MapDynamicClientRegistration() call includes RequireAuthorization() or the response warns about securing the endpoint",
       "pass": true,
-      "rationale": "Chains .RequireAuthorization(\"dcr\") and warns never to expose /connect/dcr without a policy."
+      "rationale": "Chains .RequireAuthorization(\"dcr\") and warns never to leave the endpoint unauthenticated."
     }
   ],
   "pass_count": 6,

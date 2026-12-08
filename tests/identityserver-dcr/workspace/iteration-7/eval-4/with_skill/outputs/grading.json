@@ -8,14 +8,14 @@
       "rationale": "SoftwareStatementDcrValidator overrides ValidateSoftwareStatementAsync."
     },
     {
-      "assertion": "Calls context.SetError when the software statement is missing or invalid",
+      "assertion": "Fails the step when the software statement is missing or invalid (e.g. returning StepResult.Failure(...))",
       "pass": true,
-      "rationale": "Calls context.SetError when the statement is missing, fails validation, or has no software_name."
+      "rationale": "Returns StepResult.Failure when the statement is empty and when validation fails."
     },
     {
       "assertion": "Validates the JWT software statement using JsonWebTokenHandler or equivalent with ValidIssuer set to the trusted issuer URL",
       "pass": true,
-      "rationale": "Uses JsonWebTokenHandler.ValidateTokenAsync with ValidIssuer = \"https://trusted-issuer.example.com\" and signing keys from discovery."
+      "rationale": "Uses JsonWebTokenHandler.ValidateTokenAsync with ValidIssuer set to https://trusted-issuer.example.com."
     },
     {
       "assertion": "Maps claims from the software statement (e.g. software_name) to context.Client properties",
@@ -23,9 +23,9 @@
       "rationale": "Sets context.Client.ClientName from the software_name claim."
     },
     {
-      "assertion": "Calls base.ValidateSoftwareStatementAsync at the end of successful validation",
+      "assertion": "Returns a successful step result after successful validation (StepResult.Success() or the result of base.ValidateSoftwareStatementAsync)",
       "pass": true,
-      "rationale": "Ends successful validation with await base.ValidateSoftwareStatementAsync(context)."
+      "rationale": "Returns base.ValidateSoftwareStatementAsync(context) on success."
     }
   ],
   "pass_count": 5,

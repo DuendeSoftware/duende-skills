@@ -30,7 +30,7 @@
         "Output includes .SetApplicationName() with a consistent explicit name across all instances",
         "Output mentions that the signing key store must also be shared (e.g., EF operational store instead of default file-system) for multi-instance deployments",
         "Output does NOT recommend using the default ephemeral or file-system-based Data Protection keys for multi-instance",
-        "Output references the general data protection documentation or mentions this is a cross-cutting concern for all Duende SDKs"
+        "Output treats Data Protection as an ASP.NET Core-level concern (shared key ring and application name across all instances/apps using it), not something specific to IdentityServer configuration"
       ]
     },
     {
@@ -44,7 +44,7 @@
       "assertions": [
         "Output registers health checks using builder.Services.AddHealthChecks()",
         "Output adds AddDbContextCheck<ConfigurationDbContext> and AddDbContextCheck<PersistedGrantDbContext> tagged with a 'ready' tag",
-        "Output maps /health/live with a Predicate that runs no checks (_ => false) so the liveness probe only confirms IdentityServer middleware is running",
+        "Output maps /health/live so it runs no dependency checks (e.g. Predicate = _ => false, or only a trivial always-healthy self check), so the liveness probe only confirms the process/IdentityServer is running",
         "Output maps /health/ready with a Predicate filtering on the 'ready' tag",
         "Output does NOT rely on custom IHealthCheck classes that invoke the discovery/JWKS endpoint handlers via IEnumerable<Hosting.Endpoint>"
       ]

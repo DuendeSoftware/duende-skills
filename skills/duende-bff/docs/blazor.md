@@ -45,10 +45,7 @@ builder.Services.AddBff()
 builder.Services.AddBffBlazorClient(options =>
 {
     options.RemoteApiPath = "/api/remote";
-    options.Polling = new BffBlazorClientPollingOptions
-    {
-        Interval = TimeSpan.FromSeconds(30) // Default is 5 seconds
-    };
+    options.WebAssemblyStateProviderPollingInterval = 30000; // milliseconds (default 5000)
 });
 
 // AddLocalApiHttpClient<T>() creates a typed HTTP client that routes through the BFF host
@@ -57,16 +54,22 @@ builder.Services.AddLocalApiHttpClient<WeatherClient>();
 
 ### BffBlazorServerOptions
 
-| Option            | Default   | Purpose                           |
-| ----------------- | --------- | --------------------------------- |
-| `PollingInterval` | 5 seconds | How often to check session status |
+Configured via `AddBlazorServer(opt => ...)` (options.mdx:324-339).
+
+| Option                               | Default | Purpose                                   |
+| ------------------------------------ | ------- | ----------------------------------------- |
+| `ServerStateProviderPollingInterval` | 5000 ms | Delay (ms) between `/bff/user` polls      |
 
 ### BffBlazorClientOptions
 
-| Option             | Default       | Purpose                         |
-| ------------------ | ------------- | ------------------------------- |
-| `RemoteApiPath`    | `/api/remote` | Base path for remote API calls  |
-| `BaseAddress`      | (from host)   | Base address for API calls      |
-| `Polling.Interval` | 5 seconds     | Session status polling interval |
+Configured via `AddBffBlazorClient(opt => ...)` (options.mdx:343-378).
+
+| Option                                   | Default     | Purpose                                         |
+| ---------------------------------------- | ----------- | ----------------------------------------------- |
+| `RemoteApiPath`                          | —           | Base path for remote APIs                       |
+| `RemoteApiBaseAddress`                   | (from host) | Base address for remote APIs                    |
+| `StateProviderBaseAddress`               | (from host) | Base address for `/bff/user` calls              |
+| `WebAssemblyStateProviderPollingDelay`   | 1000 ms     | Delay (ms) before polling starts                |
+| `WebAssemblyStateProviderPollingInterval`| 5000 ms     | Delay (ms) between `/bff/user` polls            |
 
 ---

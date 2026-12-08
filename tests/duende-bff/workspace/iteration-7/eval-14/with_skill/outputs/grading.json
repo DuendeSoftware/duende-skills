@@ -10,17 +10,17 @@
     {
       "assertion": "Explains that by default BFF converts 401/403 to JSON-friendly responses instead of redirects",
       "pass": true,
-      "rationale": "Explains AsBffApiEndpoint converts challenges and forbids to 401/403 instead of a 302 redirect."
+      "rationale": "Explains AsBffApiEndpoint turns challenges/forbids into plain 401/403 instead of redirects for fetch."
     },
     {
       "assertion": "Endpoint still uses .AsBffApiEndpoint() for CSRF protection",
       "pass": true,
-      "rationale": "Keeps .AsBffApiEndpoint() and notes it still enforces X-CSRF."
+      "rationale": "Endpoint keeps .AsBffApiEndpoint() and notes X-CSRF is still enforced."
     },
     {
       "assertion": "Endpoint uses .RequireAuthorization() to trigger the challenge",
       "pass": true,
-      "rationale": "Endpoint has .RequireAuthorization()."
+      "rationale": "Endpoint calls .RequireAuthorization()."
     }
   ],
   "pass_count": 4,

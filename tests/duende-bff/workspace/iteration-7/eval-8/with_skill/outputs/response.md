@@ -1,6 +1,6 @@
-# Calling a remote API from a local BFF endpoint with the user's token
+# Calling a remote API manually from a local BFF endpoint
 
-Both approaches rely on Duende.AccessTokenManagement, which BFF wires up for you. It reads the token from the session and refreshes it with the refresh token when it has expired. That requires `SaveTokens = true` and the `offline_access` scope.
+Both approaches use `Duende.AccessTokenManagement` (integrated with BFF), which refreshes the access token automatically using the refresh token — so request `offline_access` and set `SaveTokens = true`.
 
 ```csharp
 using Duende.AccessTokenManagement.OpenIdConnect;
@@ -11,32 +11,31 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddBff()
     .ConfigureOpenIdConnect(options =>
     {
-        options.Authority = builder.Configuration["Oidc:Authority"];
-        options.ClientId = builder.Configuration["Oidc:ClientId"];
-        options.ClientSecret = builder.Configuration["Oidc:ClientSecret"];
+        options.Authority = "https://idp.example.com";
+        options.ClientId = "spa-bff-client";
+        options.ClientSecret = "secret";
         options.ResponseType = "code";
         options.ResponseMode = "query";
-        options.SaveTokens = true;
+        options.SaveTokens = true;          // required
         options.MapInboundClaims = false;
-        options.GetClaimsFromUserInfoEndpoint = true;
         options.Scope.Clear();
         options.Scope.Add("openid");
         options.Scope.Add("profile");
-        options.Scope.Add("offline_access");
         options.Scope.Add("api");
+        options.Scope.Add("offline_access"); // required for refresh
     });
 
-// Pattern A: named HttpClient, token attached and refreshed automatically
-builder.Services.AddUserAccessTokenHttpClient("remoteApi", configureClient: client =>
+// Option 1: named HttpClient with automatic user token (preferred)
+builder.Services.AddUserAccessTokenHttpClient("apiClient", configureClient: client =>
 {
-    client.BaseAddress = new Uri("https://remote-service.example.com/");
+    client.BaseAddress = new Uri("https://remote-service/");
 });
 
-// (alternative: typed client)
-// builder.Services.AddHttpClient<RemoteApiClient>(c => c.BaseAddress = new Uri("https://remote-service.example.com/"))
+// (alternative typed client)
+// builder.Services.AddHttpClient<RemoteApiClient>(c => c.BaseAddress = new Uri("https://remote-service/"))
 //     .AddUserAccessTokenHandler();
 
-builder.Services.AddHttpClient(); // plain factory for Pattern B
+builder.Services.AddHttpClient(); // for option 2
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
@@ -46,30 +45,27 @@ app.UseAuthentication();
 app.UseBff();
 app.UseAuthorization();
 
-// Pattern A (preferred)
-app.MapGet("/api/data", async (IHttpClientFactory factory, CancellationToken ct) =>
+// Option 1
+app.MapGet("/api/orders", async (IHttpClientFactory factory) =>
 {
-    var client = factory.CreateClient("remoteApi");
-    var response = await client.GetAsync("data", ct);
-    return Results.Content(await response.Content.ReadAsStringAsync(ct),
-        "application/json", statusCode: (int)response.StatusCode);
+    var client = factory.CreateClient("apiClient"); // token attached + refreshed automatically
+    var response = await client.GetAsync("orders");
+    response.EnsureSuccessStatusCode();
+    return Results.Text(await response.Content.ReadAsStringAsync(), "application/json");
 })
 .RequireAuthorization()
 .AsBffApiEndpoint();
 
-// Pattern B: get the token manually
-app.MapGet("/api/data-manual", async (HttpContext ctx, IHttpClientFactory factory, CancellationToken ct) =>
+// Option 2: manual token retrieval
+app.MapGet("/api/invoices", async (HttpContext ctx, IHttpClientFactory factory) =>
 {
-    var token = await ctx.GetUserAccessTokenAsync(cancellationToken: ct); // refreshes if expired
-    if (!token.Succeeded)   // ATM v4 result type; refresh failed → force re-login
-        return Results.Unauthorized();
+    var token = await ctx.GetUserAccessTokenAsync(); // refreshes if expired
+    if (!token.Succeeded) return Results.Unauthorized();   // ATM v4 result type
 
     var client = factory.CreateClient();
     client.SetBearerToken(token.Token.AccessToken.ToString());
-
-    var response = await client.GetAsync("https://remote-service.example.com/data", ct);
-    return Results.Content(await response.Content.ReadAsStringAsync(ct),
-        "application/json", statusCode: (int)response.StatusCode);
+    var response = await client.GetAsync("https://remote-service/invoices");
+    return Results.Text(await response.Content.ReadAsStringAsync(), "application/json");
 })
 .RequireAuthorization()
 .AsBffApiEndpoint();
@@ -77,8 +73,8 @@ app.MapGet("/api/data-manual", async (HttpContext ctx, IHttpClientFactory factor
 app.Run();
 ```
 
-Notes:
-- `.AsBffApiEndpoint()` enforces `X-CSRF: 1` and turns challenges into 401 responses. Keep it on.
-- On older ATM versions, `GetUserAccessTokenAsync()` returns a `UserToken` with `.AccessToken` and `.IsError`. Adjust the check to match your version.
-- Never return the token to the browser, for example with `Results.Json(new { token })`. That defeats the purpose of BFF.
-- Prefer Pattern A. Token handling stays in the pipeline, and on a 401 the handler retries once with a refreshed token.
+(On older ATM versions `GetUserAccessTokenAsync()` returns a `UserToken` with `.AccessToken`/`.IsError`.)
+
+Key points:
+- `.AsBffApiEndpoint()` keeps the `X-CSRF` requirement and 401-instead-of-redirect behavior.
+- Never return the token to the browser.

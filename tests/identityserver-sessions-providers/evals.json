@@ -144,10 +144,10 @@
         "files/begin-state/appsettings.json"
       ],
       "assertions": [
-        "The notification service implements SendLoginRequestAsync(BackchannelUserLoginRequest request, CancellationToken) and is registered via AddBackchannelAuthenticationUserNotificationService<T>()",
+        "The notification service implements SendLoginRequestAsync(BackchannelUserLoginRequest request, CancellationToken) and is registered via AddBackchannelAuthenticationUserNotificationService<T>() or services.AddTransient<IBackchannelAuthenticationUserNotificationService, T>()",
         "Code uses request.BindingMessage and treats request.InternalId as sensitive (not exposed in the notification)",
         "The approval UI calls GetPendingLoginRequestsForCurrentUserAsync and GetLoginRequestByInternalIdAsync on IBackchannelAuthenticationInteractionService",
-        "Ownership is verified by comparing request.Subject.GetSubjectId() to the current user before completing",
+        "Ownership is verified by comparing the request's subject id (request.Subject.GetSubjectId() or its 'sub' claim) to the current user before completing",
         "Approval calls CompleteLoginRequestAsync with a CompleteBackchannelLoginRequest whose ScopesValuesConsented is set (empty/null to deny), and the response notes the server rejects scopes not in the original CIBA request"
       ]
     },

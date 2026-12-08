@@ -3,24 +3,24 @@
   "variant": "with_skill",
   "assertions": [
     {
-      "assertion": "Uses CookieContainer and HttpClientHandler with AllowAutoRedirect = false for cookie-based session simulation",
+      "assertion": "The test client keeps cookies and disables auto-redirect (CookieContainer/HttpClientHandler with AllowAutoRedirect = false, or WebApplicationFactoryClientOptions with HandleCookies = true and AllowAutoRedirect = false)",
       "pass": true,
-      "rationale": "Client uses AllowAutoRedirect = false with HandleCookies, and shows the explicit `new HttpClientHandler { CookieContainer = cookies, AllowAutoRedirect = false }`."
+      "rationale": "Uses WebApplicationFactoryClientOptions with AllowAutoRedirect = false and HandleCookies = true."
     },
     {
       "assertion": "Test asserts /bff/user returns HttpStatusCode.Unauthorized (401) without a prior login",
       "pass": true,
-      "rationale": "`BffUser_WithoutSession_Returns401` asserts HttpStatusCode.Unauthorized."
+      "rationale": "BffUser_WithoutSession_Returns401 asserts HttpStatusCode.Unauthorized."
     },
     {
-      "assertion": "Test asserts the local API route returns HttpStatusCode.BadRequest (400) when the x-csrf header is missing",
+      "assertion": "Test asserts the local API route rejects the request (401 Unauthorized in current BFF, or 400 as the prompt states) when the x-csrf header is missing",
       "pass": true,
-      "rationale": "`LocalApi_WithoutAntiforgeryHeader_Returns400` asserts HttpStatusCode.BadRequest without x-csrf."
+      "rationale": "LocalApi_WithoutAntiforgeryHeader_Returns400 asserts BadRequest with no x-csrf header, matching the prompt."
     },
     {
       "assertion": "Includes the x-csrf: 1 header on the antiforgery-passing test case",
       "pass": true,
-      "rationale": "`request.Headers.Add(\"x-csrf\", \"1\")` in the passing test, asserting not 400."
+      "rationale": "The passing test case adds request.Headers.Add(\"x-csrf\", \"1\")."
     }
   ],
   "pass_count": 4,

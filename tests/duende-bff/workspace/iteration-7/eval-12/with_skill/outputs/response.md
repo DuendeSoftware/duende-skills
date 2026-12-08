@@ -1,40 +1,13 @@
-# BFF v4 multi-frontend: `admin` and `portal`
-
-Each frontend gets its own path, its own index.html from the CDN, its own OIDC client and cookie, and its own remote API.
-
-```
-dotnet add package Duende.BFF.Yarp
-```
-
-## Program.cs
+# BFF v4 multi-frontend: admin + portal
 
 ```csharp
 using Duende.Bff;
 using Duende.Bff.AccessTokenManagement;
-using Duende.Bff.DynamicFrontends;
 using Duende.Bff.Yarp;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddBff(options =>
-    {
-        options.IndexHtmlDefaultCacheDuration = TimeSpan.FromMinutes(5);
-    })
-    // shared defaults for all frontends
-    .ConfigureOpenIdConnect(options =>
-    {
-        options.Authority = "https://idp.example.com";
-        options.ResponseType = "code";
-        options.ResponseMode = "query";
-        options.SaveTokens = true;
-        options.MapInboundClaims = false;
-        options.GetClaimsFromUserInfoEndpoint = true;
-        options.Scope.Clear();
-        options.Scope.Add("openid");
-        options.Scope.Add("profile");
-        options.Scope.Add("offline_access");
-    })
-    .ConfigureCookies(o => o.Cookie.SameSite = SameSiteMode.Lax)
+builder.Services.AddBff()
     .AddRemoteApis()
     .AddFrontend("admin", frontend =>
     {
@@ -43,13 +16,22 @@ builder.Services.AddBff(options =>
 
         frontend.ConfigureOpenIdConnect(options =>
         {
+            options.Authority = "https://idp.example.com";
             options.ClientId = "admin-client";
-            options.ClientSecret = builder.Configuration["Frontends:admin:ClientSecret"];
+            options.ClientSecret = "admin-secret";
+            options.ResponseType = "code";
+            options.ResponseMode = "query";
+            options.SaveTokens = true;
+            options.Scope.Clear();
+            options.Scope.Add("openid");
+            options.Scope.Add("profile");
+            options.Scope.Add("admin-api");
+            options.Scope.Add("offline_access");
         });
 
-        frontend.AddRemoteApi("admin-api", remote =>
+        frontend.AddRemoteApi("api", remote =>
         {
-            remote.PathMatch = "/api";                  // → /admin/api/**
+            remote.PathMatch = "/api";             // => /admin/api/**
             remote.TargetUri = new Uri("https://admin-api.example.com");
             remote.RequiredTokenType = RequiredTokenType.User;
         });
@@ -61,13 +43,22 @@ builder.Services.AddBff(options =>
 
         frontend.ConfigureOpenIdConnect(options =>
         {
+            options.Authority = "https://idp.example.com";
             options.ClientId = "portal-client";
-            options.ClientSecret = builder.Configuration["Frontends:portal:ClientSecret"];
+            options.ClientSecret = "portal-secret";
+            options.ResponseType = "code";
+            options.ResponseMode = "query";
+            options.SaveTokens = true;
+            options.Scope.Clear();
+            options.Scope.Add("openid");
+            options.Scope.Add("profile");
+            options.Scope.Add("portal-api");
+            options.Scope.Add("offline_access");
         });
 
-        frontend.AddRemoteApi("portal-api", remote =>
+        frontend.AddRemoteApi("api", remote =>
         {
-            remote.PathMatch = "/api";                  // → /portal/api/**
+            remote.PathMatch = "/api";
             remote.TargetUri = new Uri("https://portal-api.example.com");
             remote.RequiredTokenType = RequiredTokenType.User;
         });
@@ -79,49 +70,15 @@ var app = builder.Build();
 
 app.UseRouting();
 app.UseAuthentication();
-app.UseBff();      // with AutomaticallyRegisterBffMiddleware = true (default), selection, path mapping,
-                   // OIDC callbacks and CDN index.html proxying are wired automatically
+app.UseBff();
 app.UseAuthorization();
 
 app.Run();
 ```
 
-### What you get
-- `/admin/bff/login`, `/admin/bff/user`, `/admin/bff/logout` use `admin-client` and an admin-scoped cookie. The `/portal/...` endpoints do the same for `portal-client`.
-- `/admin` and its deep links serve the CDN index.html (cached according to `IndexHtmlDefaultCacheDuration`).
-- `/admin/api/**` goes to `https://admin-api.example.com` with the admin user's token, and `/portal/api/**` goes to the portal API.
-- At the IDP, register the redirect URIs for each client: `https://host/admin/signin-oidc` and `https://host/portal/signin-oidc`, plus their signout callbacks.
-
-### Manual middleware (optional)
-If you need finer control, turn off automatic registration:
-
-```csharp
-builder.Services.AddBff(o => o.AutomaticallyRegisterBffMiddleware = false) /* ...same... */;
-
-app.UseRouting();
-app.UseAuthentication();
-app.UseBffPreProcessing();
-app.UseBffFrontendSelection();
-app.UseBffPathMapping();
-app.UseBffOpenIdCallbacks();
-app.UseAuthorization();
-app.UseBffStaticFileProxying();
-```
-
-### Injecting per-frontend config into index.html (optional)
-
-```csharp
-public class FrontendConfigTransformer : IIndexHtmlTransformer
-{
-    public Task<string> TransformAsync(string indexHtml, HttpContext context)
-    {
-        var script = "<script>window.__CONFIG__ = { api: 'api' };</script>";
-        return Task.FromResult(indexHtml.Replace("</head>", script + "</head>"));
-    }
-}
-```
-
-### Anti-forgery
-Calls to the frontends' remote APIs **must send `X-CSRF: 1`**. Since 4.0.4, 4.1.3, 4.2.1 and 4.3.1, BFF returns 401 before attaching a token otherwise. There is no per-API opt-out. If you really need one, use the `BffOptions.DisableAntiForgeryCheck` delegate.
-
-Each SPA should use relative paths (`bff/user`, `api/...`) under its own base path, for example `<base href="/admin/">`.
+How it works:
+- Requests under `/admin` select the admin frontend; under `/portal` the portal frontend. Each has its own OIDC client and cookie, and its own management endpoints (`/admin/bff/login`, `/portal/bff/user`, …). Register redirect URIs like `https://host/admin/signin-oidc` at the IdP.
+- `index.html` is fetched from the CDN and served (cached 5 min by default; tune `IndexHtmlDefaultCacheDuration`). Use an `IIndexHtmlTransformer` to inject runtime config.
+- Frontend remote API calls **must send `X-CSRF: 1`** or get 401 (enforced since 4.0.4/4.1.3/4.2.1/4.3.1); there's no per-API `SkipAntiforgery` — use `BffOptions.DisableAntiForgeryCheck` if needed.
+- For fine-grained middleware ordering set `AutomaticallyRegisterBffMiddleware = false` and call `UseBffPreProcessing()`, `UseBffFrontendSelection()`, `UseBffPathMapping()`, `UseBffOpenIdCallbacks()`, `UseBffStaticFileProxying()` yourself.
+- Frontends can also be loaded from configuration (`Frontends:<name>`).
